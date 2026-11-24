@@ -1,0 +1,50 @@
+# Κανάλια διανομής: τι πακέτο παίρνει κάθε πλατφόρμα και σε τι κατάσταση
+# δοκιμής βρίσκεται. Το docs/PLATFORMS.md είναι ο αναγνώσιμος οδηγός· εδώ
+# βρίσκονται οι τιμές που ελέγχει αυτόματα το scripts/check.py.
+#
+# status:
+#   pilot-tested  = δοκιμάστηκε από εκπαιδευτικούς στην πιλοτική
+#   tested        = έτρεξαν τα σενάρια αποδοχής (evals/results/...)
+#   untested      = δεν έχει δοκιμαστεί ακόμη· μην το θεωρείτε δεδομένο
+#
+# Όρια πλατφορμών: αλλάζουν. Κάθε όριο έχει ημερομηνία ελέγχου και πηγή.
+
+[channels.chatgpt-plugin]
+title = "ChatGPT — Upload Plugin (ZIP)"
+package = "chatgpt-plugin"
+status = "pilot-tested"
+evidence = "Πιλοτική δοκιμή από εκπαιδευτικούς, Νοέμβριος 2026 (προηγούμενες εκδόσεις 1.x)"
+
+[channels.agent-skill]
+title = "Agent Skill (SKILL.md): claude.ai, Claude Code, Codex, Copilot, Gemini CLI κ.ά."
+package = "agent-skill"
+status = "untested"
+evidence = ""
+
+[channels.custom-gpt]
+title = "ChatGPT — Custom GPT ή Project"
+package = "custom-gpt"
+status = "untested"
+evidence = ""
+limit_field = "instructions"
+limit_chars = 8000
+limit_checked = "2026-11-24"
+limit_source = "Μήνυμα σφάλματος του GPT Builder και community.openai.com"
+
+[channels.gemini-gem]
+title = "Gemini — Gem"
+package = "gemini-gem"
+status = "untested"
+evidence = ""
+
+[channels.universal-prompt]
+title = "Οποιαδήποτε συνομιλία (επικόλληση στην αρχή)"
+package = "universal-prompt"
+status = "untested"
+evidence = ""
+
+[channels.ollama]
+title = "Τοπικά ανοιχτά μοντέλα (Ollama / Open WebUI / LM Studio)"
+package = "ollama"
+status = "untested"
+evidence = ""

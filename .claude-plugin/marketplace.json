@@ -1,0 +1,14 @@
+{
+  "name": "voithos-prosomoioseon-fysikis",
+  "owner": {
+    "name": "Αθανάσιος Βελέντζας, Ιωάννης Θεοδώνης"
+  },
+  "plugins": [
+    {
+      "name": "voithos-prosomoioseon-fysikis",
+      "source": "./",
+      "description": "Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
+      "version": "1.1.2"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Βοηθός Προσομοιώσεων Φυσικής v{version} για Ollama.
+# 1. Αντικαταστήστε το ΟΝΟΜΑ_ΜΟΝΤΕΛΟΥ με ένα μοντέλο που έχετε κατεβάσει
+#    (`ollama list`). Προτιμήστε μοντέλο με καλά ελληνικά, καλή ικανότητα
+#    στον κώδικα και μεγάλο παράθυρο συμφραζομένων.
+# 2. ollama create voithos-fysikis -f Modelfile
+# 3. ollama run voithos-fysikis
+FROM ΟΝΟΜΑ_ΜΟΝΤΕΛΟΥ
+PARAMETER num_ctx 16384
+SYSTEM """
+{system}
+"""

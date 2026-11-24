@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Αν χρησιμοποιήσετε τον βοηθό, παρακαλούμε αναφέρετέ τον ως εξής."
+title: "Βοηθός Προσομοιώσεων και Εικονικών Πειραμάτων Φυσικής"
+version: 1.1.2
+date-released: 2026-11-21
+type: software
+license: CC-BY-4.0
+authors:
+  - family-names: Βελέντζας
+    given-names: Αθανάσιος
+    affiliation: "Σχολή Εφαρμοσμένων Μαθηματικών και Φυσικών Επιστημών, Εθνικό Μετσόβιο Πολυτεχνείο"
+  - family-names: Θεοδώνης
+    given-names: Ιωάννης
+    affiliation: "Σχολή Εφαρμοσμένων Μαθηματικών και Φυσικών Επιστημών, Εθνικό Μετσόβιο Πολυτεχνείο"
+keywords:
+  - physics education
+  - simulations
+  - virtual labs
+  - generative AI
+  - agent skills

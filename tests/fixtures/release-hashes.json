@@ -1,0 +1,13 @@
+{
+  "1.1.2": {
+    "source": "Voithos_Fysikis_v1.1.2_Pilot_Teachers.zip (email 2026-11-21)",
+    "chatgpt_plugin_files": {
+      ".codex-plugin/plugin.json": "d919a53398f811266bad0bb753264f5d5bfe098f58b3c0c192ef08315843deba",
+      "README_EL.md": "a885aff82618cd2a12b35b6e2a98c1615904ddb249f141b50a6131f6a3f236d7",
+      "plugin.json": "769eb0abbee158ca09fef6ce9f700ae9c43309df03d6585365ab608a1f0a7e25",
+      "skills/physics-simulation-designer/SKILL.md": "9712e5a59500048a76dcf5df60f44a48e8211209b152027eb8b0f78971c37d5a",
+      "skills/physics-simulation-designer/references/quality-checklist.md": "0fc596ef3b232478659005920277edd465c6cd97df7335f758c760192aa8b501",
+      "skills/physics-simulation-designer/references/test-scenarios.md": "e79e7c5237c36818e1c57c9cb8ab592d5d3857e547a9f360884c187e2ebf98b2"
+    }
+  }
+}

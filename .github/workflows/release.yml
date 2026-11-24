@@ -1,0 +1,30 @@
+name: Έκδοση
+
+# Τρέχει όταν σπρωχτεί tag της μορφής v1.2.0. Φτιάχνει όλα τα πακέτα και
+# τα ανεβάζει σε GitHub Release με το ίδιο όνομα.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Το tag συμφωνεί με το metadata.toml
+        run: |
+          v=$(python -c "import tomllib;print(tomllib.load(open('metadata.toml','rb'))['version'])")
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME ≠ v$v"; exit 1; }
+      - run: python scripts/check.py
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/build.py
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes "Δείτε το CHANGELOG.md και το docs/PLATFORMS.md για το ποιο πακέτο ταιριάζει σε κάθε πλατφόρμα."

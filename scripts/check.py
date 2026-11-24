@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Έλεγχοι συνέπειας. Τρέχει τοπικά και σε κάθε push/PR (GitHub Actions).
+
+Επιστρέφει 0 αν όλα είναι εντάξει, 1 αν υπάρχει σφάλμα. Οι προειδοποιήσεις
+δεν αποτυγχάνουν τον έλεγχο.
+
+  1. Το SKILL.md ακολουθεί το πρότυπο Agent Skills (name, description).
+  2. Η έκδοση είναι ίδια σε metadata.toml, SKILL.md, references και CHANGELOG.
+  3. Κάθε references/... που αναφέρεται υπάρχει, και κάθε αρχείο του references/
+     είναι δηλωμένο στο metadata.toml.
+  4. Το περιεχόμενο του skill δεν αναφέρει συγκεκριμένη πλατφόρμα.
+  5. Τα manifests της ρίζας είναι ενημερωμένα (= ό,τι παράγει το build).
+  6. Τα πακέτα χωρούν στα γνωστά όρια των πλατφορμών.
+  7. Οι σχετικοί σύνδεσμοι στα .md οδηγούν σε αρχεία που υπάρχουν.
+  8. Κάθε κανάλι στο channels.toml έχει πακέτο και γνωστή κατάσταση.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build  # noqa: E402
+
+ROOT = build.ROOT
+errors: list[str] = []
+warnings: list[str] = []
+
+NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+# Λέξεις που δεν πρέπει να εμφανίζονται στο κοινό περιεχόμενο του βοηθού.
+PLATFORM_TERMS = [
+    "ChatGPT", "OpenAI", "GPT-", "Claude", "Anthropic", "Gemini", "Google",
+    "Copilot", "Microsoft", "Codex", "Ollama", "Upload Plugin",
+]
+STATUSES = {"pilot-tested", "tested", "untested"}
+
+
+def err(msg: str) -> None:
+    errors.append(msg)
+
+
+def warn(msg: str) -> None:
+    warnings.append(msg)
+
+
+def check_skill(meta: dict) -> None:
+    sdir = build.skill_dir(meta)
+    skill_md = sdir / "SKILL.md"
+    if not skill_md.exists():
+        err(f"Λείπει το {skill_md.relative_to(ROOT)}")
+        return
+    fm, body = build.split_frontmatter(build.read_text(skill_md))
+    name, desc = fm.get("name", ""), fm.get("description", "")
+    if not NAME_RE.match(name) or len(name) > 64:
+        err(f"SKILL.md: μη έγκυρο name '{name}' (πεζά, αριθμοί, παύλες, ≤64)")
+    if name != meta["skill"]["name"] or name != sdir.name:
+        err(f"SKILL.md: name '{name}' ≠ metadata '{meta['skill']['name']}' ή φάκελος '{sdir.name}'")
+    if not desc:
+        err("SKILL.md: κενό description")
+    elif len(desc) > 1024:
+        err(f"SKILL.md: description {len(desc)} χαρακτήρες (> 1024)")
+
+    # 2. έκδοση
+    v = meta["version"]
+    if f"v{v}" not in body.splitlines()[0]:
+        err(f"SKILL.md: ο τίτλος δεν γράφει v{v}")
+    for ref in sorted((sdir / "references").glob("*.md")):
+        first = build.read_text(ref).splitlines()[0]
+        if re.search(r"v\d+\.\d+\.\d+", first) and f"v{v}" not in first:
+            err(f"{ref.relative_to(ROOT)}: η κεφαλίδα έχει άλλη έκδοση από v{v}")
+    changelog = ROOT / "CHANGELOG.md"
+    if not changelog.exists() or f"## [{v}]" not in build.read_text(changelog):
+        err(f"CHANGELOG.md: δεν υπάρχει ενότητα ## [{v}]")
+
+    # 3. references
+    declared = set(meta["skill"]["runtime_references"]) | set(meta["skill"]["dev_references"])
+    present = {p.name for p in (sdir / "references").glob("*") if p.is_file()}
+    for missing in sorted(declared - present):
+        err(f"metadata.toml δηλώνει references/{missing} που δεν υπάρχει")
+    for extra in sorted(present - declared):
+        err(f"references/{extra} δεν είναι δηλωμένο στο metadata.toml (runtime ή dev)")
+    for ref in re.findall(r"references/([\w.\-]+\.md)", body):
+        if ref not in present:
+            err(f"SKILL.md αναφέρει references/{ref} που δεν υπάρχει")
+        elif ref not in meta["skill"]["runtime_references"]:
+            err(f"SKILL.md διαβάζει references/{ref}: πρέπει να είναι στα runtime_references")
+
+    # 4. ουδετερότητα πλατφόρμας
+    for f in build.skill_files(meta):
+        text = build.read_text(f)
+        for term in PLATFORM_TERMS:
+            if term.lower() in text.lower():
+                err(f"{f.relative_to(ROOT)}: αναφέρει πλατφόρμα «{term}». "
+                    "Τα ειδικά για πλατφόρμα μπαίνουν στο platforms/")
+
+
+def check_manifests(meta: dict) -> None:
+    for rel, expected in build.manifests(meta).items():
+        path = ROOT / rel
+        if not path.exists():
+            err(f"Λείπει το {rel}. Τρέξτε: python scripts/build.py --no-dist")
+        elif build.read_text(path) != expected:
+            err(f"{rel} δεν συμφωνεί με το metadata.toml. Τρέξτε: python scripts/build.py --no-dist")
+
+
+def check_channels(meta: dict) -> None:
+    channels = build.load_channels()
+    for key, ch in channels.items():
+        if ch.get("package") not in build.PACKAGES:
+            err(f"channels.toml [{key}]: άγνωστο package '{ch.get('package')}'")
+        if ch.get("status") not in STATUSES:
+            err(f"channels.toml [{key}]: status πρέπει να είναι ένα από {sorted(STATUSES)}")
+        if ch.get("status") in {"tested", "pilot-tested"} and not ch.get("evidence"):
+            err(f"channels.toml [{key}]: status {ch['status']} χωρίς evidence")
+    for pkg in build.PACKAGES:
+        if not any(ch.get("package") == pkg for ch in channels.values()):
+            warn(f"Το πακέτο {pkg} δεν αντιστοιχεί σε κανάλι του channels.toml")
+
+    # 6. όρια
+    gpt = channels.get("custom-gpt", {})
+    limit = gpt.get("limit_chars")
+    if limit:
+        n = len(build.instructions_with_knowledge(meta))
+        if n > limit:
+            err(f"custom-gpt instructions.txt: {n} χαρακτήρες > όριο {limit}")
+        elif n > 0.97 * limit:
+            warn(f"custom-gpt instructions.txt: {n}/{limit} χαρακτήρες, λιγότερο από 3% περιθώριο")
+        else:
+            print(f"  όριο custom-gpt: {n}/{limit} χαρακτήρες")
+
+
+LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+
+
+def check_links() -> None:
+    for md in ROOT.rglob("*.md"):
+        if any(part in {".git", "dist", "node_modules"} for part in md.parts):
+            continue
+        for target in LINK_RE.findall(build.read_text(md)):
+            if re.match(r"^[a-z]+:", target) or target.startswith("#"):
+                continue
+            path = (md.parent / target.split("#", 1)[0]).resolve()
+            if not path.exists():
+                err(f"{md.relative_to(ROOT)}: σπασμένος σύνδεσμος → {target}")
+
+
+def main() -> int:
+    meta = build.load_metadata()
+    check_skill(meta)
+    check_manifests(meta)
+    check_channels(meta)
+    check_links()
+    for w in warnings:
+        print(f"ΠΡΟΕΙΔΟΠΟΙΗΣΗ: {w}")
+    for e in errors:
+        print(f"ΣΦΑΛΜΑ: {e}")
+    if errors:
+        print(f"\n{len(errors)} σφάλματα.")
+        return 1
+    print("Όλοι οι έλεγχοι πέρασαν.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

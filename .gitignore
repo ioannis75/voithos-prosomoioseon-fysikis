@@ -1,0 +1,7 @@
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+# Τα αρχεία καταγραφής πιλοτικής με πραγματικά δεδομένα δεν ανεβαίνουν.
+evals/pilot/*.csv
+!evals/pilot/log-template.csv
