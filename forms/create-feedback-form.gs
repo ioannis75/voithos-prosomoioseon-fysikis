@@ -21,7 +21,7 @@ function createFeedbackForm() {
   form.setProgressBar(true);
   form.setConfirmationMessage(
     'Ευχαριστούμε! Αν θέλετε να μας στείλετε την προσομοίωση που φτιάξατε, ' +
-    'στείλτε το αρχείο HTML στο avelentz@gmail.com.'
+    'στείλτε το αρχείο HTML στο ioannis.theodonis@gmail.com.'
   );
   try { form.setRequireLogin(false); } catch (e) { /* μόνο σε λογαριασμούς Workspace */ }
 
@@ -127,4 +127,13 @@ function createFeedbackForm() {
   Logger.log('ΣΥΝΤΟΜΟΣ: ' + shortUrl);
   Logger.log('ΕΠΕΞΕΡΓΑΣΙΑ: ' + form.getEditUrl());
   Logger.log('ΑΠΑΝΤΗΣΕΙΣ: ' + sheet.getUrl());
+}
+
+/** Διορθώνει το μήνυμα επιβεβαίωσης της ήδη δημιουργημένης φόρμας. */
+function updateConfirmationMessage() {
+  FormApp.openById('12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4').setConfirmationMessage(
+    'Ευχαριστούμε! Αν θέλετε να μας στείλετε την προσομοίωση που φτιάξατε, ' +
+    'στείλτε το αρχείο HTML στο ioannis.theodonis@gmail.com.'
+  );
+  Logger.log('OK: ' + FormApp.openById('12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4').getConfirmationMessage());
 }
