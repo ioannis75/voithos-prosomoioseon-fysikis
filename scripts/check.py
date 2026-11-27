@@ -13,6 +13,8 @@
   6. Τα πακέτα χωρούν στα γνωστά όρια των πλατφορμών.
   7. Οι σχετικοί σύνδεσμοι στα .md οδηγούν σε αρχεία που υπάρχουν.
   8. Κάθε κανάλι στο channels.toml έχει πακέτο και γνωστή κατάσταση.
+  9. Η σελίδα: ChatGPT, Claude, Gemini στη λίστα, γνωστά πακέτα, πινακοθήκη
+     μόνο με συγκατάθεση και χωρίς εξωτερικές συνδέσεις.
 """
 from __future__ import annotations
 
@@ -135,7 +137,7 @@ LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
 def check_links() -> None:
     for md in ROOT.rglob("*.md"):
-        if any(part in {".git", "dist", "node_modules"} for part in md.parts):
+        if any(part in {".git", "dist", "_site", "node_modules"} for part in md.parts):
             continue
         for target in LINK_RE.findall(build.read_text(md)):
             if re.match(r"^[a-z]+:", target) or target.startswith("#"):
@@ -145,11 +147,57 @@ def check_links() -> None:
                 err(f"{md.relative_to(ROOT)}: σπασμένος σύνδεσμος → {target}")
 
 
+MAIN_LLMS = {"ChatGPT", "Claude", "Gemini"}
+GALLERY_FIELDS = ["title", "topic", "level", "llm", "author", "consent", "consent_date", "license"]
+EXTERNAL_RE = re.compile(
+    r"""(?:src|href|action)\s*=\s*["']\s*(?:https?:)?//|fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|@import\s+url""",
+    re.IGNORECASE,
+)
+
+
+def check_site(meta: dict) -> None:
+    """Η λίστα LLM της σελίδας, η πινακοθήκη και τα στοιχεία επικοινωνίας."""
+    for key in ["site_url", "contact_name", "contact_email", "repository"]:
+        if not meta["project"].get(key):
+            err(f"metadata.toml [project]: λείπει το {key}")
+    llms = build.load_llms()
+    names = {l["name"] for l in llms if l.get("main")}
+    for missing in sorted(MAIN_LLMS - names):
+        err(f"platforms/llms.toml: λείπει το κύριο LLM «{missing}» (main = true)")
+    for l in llms:
+        if not l.get("option"):
+            err(f"platforms/llms.toml: το «{l['name']}» δεν έχει καμία [[llm.option]]")
+        for o in l.get("option", []):
+            if o.get("package") not in build.PACKAGES:
+                err(f"platforms/llms.toml «{l['name']}/{o.get('label')}»: άγνωστο package '{o.get('package')}'")
+            if not 1 <= len(o.get("steps", [])) <= 4:
+                err(f"platforms/llms.toml «{l['name']}/{o.get('label')}»: 1–4 βήματα, όχι {len(o.get('steps', []))}")
+    for item in build.load_gallery():
+        where = f"gallery/{item['slug']}"
+        for f in GALLERY_FIELDS:
+            if not str(item.get(f, "")).strip():
+                err(f"{where}/meta.toml: λείπει το {f}")
+        if not str(item.get("consent", "")).lower().startswith("ναι"):
+            err(f"{where}: δεν υπάρχει συγκατάθεση «ναι»· δεν δημοσιεύεται")
+        if item.get("license") != "CC-BY-4.0":
+            err(f"{where}: η άδεια πρέπει να είναι CC-BY-4.0")
+        page = ROOT / "gallery" / item["slug"] / "index.html"
+        if not page.exists():
+            err(f"{where}: λείπει το index.html")
+            continue
+        for m in EXTERNAL_RE.finditer(build.read_text(page)):
+            err(f"{where}/index.html: εξωτερική σύνδεση ή αποστολή δεδομένων («{m.group(0)}»): ελέγξτε το πριν δημοσιευτεί")
+    page = build.render_site(meta)
+    for leftover in re.findall(r"@@[A-Z_]+@@|<!--@[A-Z_]+-->", page):
+        err(f"site/index.html: έμεινε placeholder {leftover}")
+
+
 def main() -> int:
     meta = build.load_metadata()
     check_skill(meta)
     check_manifests(meta)
     check_channels(meta)
+    check_site(meta)
     check_links()
     for w in warnings:
         print(f"ΠΡΟΕΙΔΟΠΟΙΗΣΗ: {w}")

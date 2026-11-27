@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Βοηθός Προσομοιώσεων Φυσικής: πιλοτική δοκιμή</title>
+<meta name="description" content="Ανοιχτός βοηθός τεχνητής νοημοσύνης για εκπαιδευτικούς Φυσικής: περιγράφετε ένα πείραμα και παίρνετε μια διαδραστική προσομοίωση για την τάξη σας. Κατεβάστε τον για το LLM σας και πείτε μας τη γνώμη σας.">
+<meta property="og:title" content="Βοηθός Προσομοιώσεων Φυσικής">
+<meta property="og:description" content="Περιγράψτε ένα πείραμα. Πάρτε μια προσομοίωση για την τάξη σας. Πιλοτική δοκιμή για εκπαιδευτικούς.">
+<meta property="og:url" content="@@SITE_URL@@">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%232450A6%27/%3E%3Cpath d=%27M5 16q3-9 6 0t6 0 6 0 6 0%27 stroke=%27%23fff%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/commissioner-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Commissioner";font-style:normal;font-display:swap;font-weight:100 900;
+  src:url(fonts/commissioner-greek-wght-normal.woff2) format("woff2");
+  unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;}
+@font-face{font-family:"Commissioner";font-style:normal;font-display:swap;font-weight:100 900;
+  src:url(fonts/commissioner-latin-wght-normal.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+:root{
+  --paper:#FFFFFF;
+  --grid:#CFE3DE;
+  --grid-strong:#A9CFC7;
+  --ink:#1B2A41;
+  --blue:#2450A6;
+  --blue-dark:#1A3C80;
+  --pen:#C62839;
+  --muted:#566173;
+  --line:#DDE4EA;
+  --soft:#F3F7F6;
+  --step:clamp(1rem,0.96rem + 0.2vw,1.0625rem);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Commissioner",system-ui,sans-serif;
+  font-size:var(--step);line-height:1.6;font-weight:400;-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+a:hover{color:var(--blue-dark)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem)}
+.prose{max-width:68ch}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:700;letter-spacing:-0.01em}
+h1{font-size:clamp(2.05rem,1.4rem + 2.6vw,3.3rem);font-weight:760;letter-spacing:-0.025em;max-width:17ch}
+h2{font-size:clamp(1.5rem,1.2rem + 1.2vw,2.1rem);margin-bottom:.6em}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+.lead{font-size:clamp(1.05rem,1rem + .35vw,1.25rem);color:var(--ink);max-width:56ch}
+.muted{color:var(--muted)}
+section{padding:clamp(3rem,6vw,5rem) 0;border-top:1px solid var(--line)}
+
+/* ------------- κουμπιά ------------- */
+.btn{display:inline-flex;align-items:center;gap:.5em;font:inherit;font-weight:600;font-size:1rem;
+  padding:.72em 1.15em;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;
+  text-decoration:none;cursor:pointer;line-height:1.2}
+.btn:hover{background:var(--blue-dark);border-color:var(--blue-dark);color:#fff}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn.ghost:hover{background:var(--soft);color:var(--blue-dark)}
+.btn.small{font-size:.92rem;padding:.5em .85em;border-width:1.5px}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.6rem}
+
+/* ------------- hero ------------- */
+header.hero{padding:clamp(2rem,5vw,4rem) 0 clamp(2.5rem,5vw,4rem)}
+.brand{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem 1rem;margin-bottom:clamp(2rem,5vw,3.5rem);font-size:.95rem}
+.brand strong{font-weight:650}
+.pilot{color:var(--muted)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(2rem,4vw,3.5rem);align-items:center}
+@media (max-width:860px){.hero-grid{grid-template-columns:1fr}}
+.hero p.lead{margin-top:1.2rem}
+
+/* Το ένα «τολμηρό» στοιχείο: προσομοίωση πάνω σε μιλιμετρέ χαρτί */
+.lab{border:1.5px solid var(--grid-strong);border-radius:12px;overflow:hidden;background:
+  linear-gradient(var(--grid-strong) 1px,transparent 1px) 0 0/40px 40px,
+  linear-gradient(90deg,var(--grid-strong) 1px,transparent 1px) 0 0/40px 40px,
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/8px 8px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/8px 8px,#FBFDFC}
+.lab canvas{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.lab-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:.6rem 1.2rem;align-items:end;
+  padding:.9rem 1rem 1rem;background:rgba(255,255,255,.92);border-top:1.5px solid var(--grid-strong)}
+@media (max-width:520px){.lab-controls{grid-template-columns:1fr 1fr}.lab-controls .btn{grid-column:1/-1;justify-content:center}}
+.lab label{display:block;font-size:.86rem;color:var(--muted)}
+.lab output{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+.lab input[type=range]{width:100%;accent-color:var(--blue)}
+.lab-readout{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;font-size:.92rem;font-variant-numeric:tabular-nums}
+.caption{font-size:.88rem;color:var(--muted);margin-top:.7rem}
+
+/* ------------- βήματα ------------- */
+ol.steps{list-style:none;margin:1.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem;counter-reset:s}
+@media (max-width:860px){ol.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){ol.steps{grid-template-columns:1fr}}
+ol.steps li{counter-increment:s;padding-top:.9rem;border-top:3px solid var(--ink)}
+ol.steps li::before{content:counter(s);display:block;font-weight:760;font-size:1.6rem;line-height:1;margin-bottom:.5rem;color:var(--blue)}
+ol.steps strong{display:block;margin-bottom:.2rem}
+
+/* ------------- λίστα LLM ------------- */
+.llm-list{list-style:none;margin:1.6rem 0 0;padding:0;border-top:2px solid var(--ink)}
+.llm{border-bottom:1px solid var(--line);padding:1.25rem 0}
+.llm-head{display:grid;grid-template-columns:minmax(10rem,15rem) 1fr;gap:.6rem 1.5rem;align-items:baseline}
+@media (max-width:700px){.llm-head{grid-template-columns:1fr}}
+.llm-name{font-size:1.2rem;font-weight:700}
+.llm.secondary .llm-name{font-size:1.02rem;font-weight:650}
+.options{display:flex;flex-direction:column;gap:.9rem}
+.option{display:grid;grid-template-columns:1fr auto;gap:.4rem 1rem;align-items:center}
+@media (max-width:520px){.option{grid-template-columns:1fr}}
+.option-title{font-weight:600}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.1em .55em;border-radius:99px;margin-left:.4em;vertical-align:.1em}
+.badge.ok{background:#E2F2EC;color:#1F6B50}
+.badge.new{background:#EEF2FB;color:var(--blue-dark)}
+.option-buttons{display:flex;gap:.5rem;flex-wrap:wrap}
+details.how{grid-column:1/-1}
+details.how summary{cursor:pointer;color:var(--blue);font-size:.95rem;width:max-content}
+details.how ol{margin:.5rem 0 0;padding-left:1.3rem;font-size:.95rem}
+details.how li{margin:.2rem 0}
+details.how .note{font-size:.9rem;color:var(--muted);margin:.5rem 0 0}
+code{font-size:.9em;background:var(--soft);padding:.05em .35em;border-radius:4px}
+.subhead{margin-top:2.2rem;font-size:1rem;color:var(--muted);font-weight:600}
+
+/* ------------- δοκιμή ------------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,3rem)}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+ul.plain{margin:0;padding-left:1.2rem}
+ul.plain li{margin:.35rem 0}
+.example{display:flex;gap:.6rem;align-items:flex-start;justify-content:space-between;padding:.75rem .9rem;border:1px solid var(--line);border-radius:8px;margin-bottom:.6rem;background:#fff}
+.example q{quotes:"«" "»"}
+
+/* ------------- γνώμη ------------- */
+.feedback{background:var(--soft);border-top:none}
+.feedback .box{max-width:68ch}
+
+/* ------------- πινακοθήκη ------------- */
+.gallery{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem}
+.gallery li{border:1px solid var(--line);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.3rem}
+.gallery .meta{font-size:.9rem;color:var(--muted)}
+.gallery a.open{margin-top:auto;padding-top:.5rem;font-weight:600}
+.empty{border:1.5px dashed var(--grid-strong);border-radius:10px;padding:1.2rem 1.3rem;max-width:68ch;margin-top:1.2rem}
+
+footer{border-top:1px solid var(--line);padding:2.5rem 0 3rem;font-size:.92rem;color:var(--muted)}
+footer .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
+@media (max-width:700px){footer .cols{grid-template-columns:1fr}}
+footer strong{color:var(--ink);display:block;margin-bottom:.2rem}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <strong>Βοηθός Προσομοιώσεων Φυσικής</strong>
+      <span class="pilot">Πιλοτική δοκιμή, έκδοση @@VERSION@@</span>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1>Περιγράψτε ένα πείραμα. Πάρτε μια προσομοίωση για την τάξη σας.</h1>
+        <p class="lead">Ανοιχτός βοηθός για εκπαιδευτικούς Φυσικής που δουλεύει μέσα στο ChatGPT, το Claude, το Gemini ή όποιο AI χρησιμοποιείτε. Σας κάνει τις σωστές ερωτήσεις και φτιάχνει μια διαδραστική προσομοίωση με ερωτήματα για τους μαθητές. Αν θέλετε, φτιάχνει και φύλλο εργασίας. Δεν χρειάζεται προγραμματισμός.</p>
+        <p>Είμαστε σε πιλοτική φάση και η γνώμη σας μάς χρειάζεται. Η δοκιμή διαρκεί περίπου 30 λεπτά και η φόρμα 5.</p>
+        <div class="actions">
+          <a class="btn" href="#llm">Κατεβάστε τον βοηθό</a>
+          <a class="btn ghost" href="#gnomi">Δώστε τη γνώμη σας</a>
+        </div>
+      </div>
+      <figure style="margin:0">
+        <div class="lab">
+          <canvas id="sim" width="800" height="500" role="img" aria-label="Προσομοίωση: σώμα δεμένο σε ελατήριο ταλαντώνεται, και από κάτω σχεδιάζεται η απομάκρυνση x σε συνάρτηση με τον χρόνο."></canvas>
+          <div class="lab-controls">
+            <div><label for="k">Σταθερά ελατηρίου k = <output id="kout">20</output> N/m</label>
+              <input id="k" type="range" min="5" max="50" step="1" value="20"></div>
+            <div><label for="m">Μάζα m = <output id="mout">0.50</output> kg</label>
+              <input id="m" type="range" min="0.2" max="2" step="0.05" value="0.5"></div>
+            <button class="btn small ghost" id="play" type="button">Παύση</button>
+            <div class="lab-readout" aria-live="polite">
+              <span>Περίοδος T = 2π√(m/k) = <output id="Tout">0.99</output> s</span>
+              <span>Πλάτος A = 0.10 m</span>
+              <span>Μέγιστη δύναμη kA = <output id="Fout">2.0</output> N</span>
+            </div>
+          </div>
+        </div>
+        <figcaption class="caption">Ενδεικτικό παράδειγμα του είδους που φτιάχνει ο βοηθός: νόμος του Hooke και ταλάντωση ελατηρίου, χωρίς τριβές. Αλλάξτε k και m και δείτε πώς αλλάζει η περίοδος.</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<section aria-labelledby="pos">
+  <div class="wrap">
+    <h2 id="pos">Πώς συμμετέχετε</h2>
+    <ol class="steps">
+      <li><strong>Διαλέξτε το LLM σας</strong>Όποιο χρησιμοποιείτε ήδη, και σε δωρεάν πλάνο.</li>
+      <li><strong>Φορτώστε τον βοηθό</strong>Κατεβάστε το αρχείο ή αντιγράψτε τις οδηγίες. Παίρνει 2 λεπτά.</li>
+      <li><strong>Φτιάξτε μια προσομοίωση</strong>Για ένα μάθημα που διδάσκετε, σαν να μην έχετε ξαναδεί τον βοηθό.</li>
+      <li><strong>Πείτε μας τη γνώμη σας</strong>Σύντομη, ανώνυμη φόρμα. Αξιολογούμε τον βοηθό, όχι εσάς.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="llm" aria-labelledby="llm-h">
+  <div class="wrap">
+    <h2 id="llm-h">Ο βοηθός για το LLM σας</h2>
+    <p class="prose muted">Ο βοηθός είναι ο ίδιος σε όλα· αλλάζει μόνο ο τρόπος που τον φορτώνετε. Η επικόλληση σε συνομιλία δουλεύει παντού, και στα δωρεάν πλάνα. Οι πλήρεις οδηγίες υπάρχουν μέσα σε κάθε αρχείο. Όπου βλέπετε «Νέο», δεν τον έχουμε δοκιμάσει ακόμη σε αυτό το LLM, οπότε η δοκιμή σας εκεί μάς βοηθά ιδιαίτερα.</p>
+<!--@LLM_LIST-->
+    <textarea id="prompt-text" class="visually-hidden" aria-hidden="true" tabindex="-1" readonly>@@PROMPT@@</textarea>
+  </div>
+</section>
+
+<section aria-labelledby="try-h">
+  <div class="wrap two">
+    <div>
+      <h2 id="try-h">Τι να δοκιμάσετε</h2>
+      <ul class="plain">
+        <li>Ζητήστε μια προσομοίωση για <strong>δικό σας</strong> θέμα, τάξη και στόχο. Οι προτάσεις δίπλα είναι μόνο παραδείγματα.</li>
+        <li>Απαντήστε στις ερωτήσεις του βοηθού, αν σας κάνει.</li>
+        <li>Ανοίξτε την προσομοίωση και ζητήστε τουλάχιστον <strong>μία αλλαγή</strong>.</li>
+        <li>Όταν είστε ικανοποιημένοι, πείτε το. Δείτε αν σας προτείνει φύλλο εργασίας.</li>
+        <li>Ελέγξτε τη φυσική όπως θα ελέγχατε ένα βιβλίο. Τα λάθη που βρίσκετε είναι η πιο χρήσιμη πληροφορία για εμάς.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-bottom:.8rem">Παραδείγματα για αρχή</h3>
+<!--@STARTERS-->
+      <p class="muted" style="font-size:.92rem">Μη γράφετε στοιχεία μαθητών στη συνομιλία. Η προσομοίωση δεν τα χρειάζεται.</p>
+    </div>
+  </div>
+</section>
+
+<section id="gnomi" class="feedback" aria-labelledby="gnomi-h">
+  <div class="wrap">
+    <div class="box">
+      <h2 id="gnomi-h">Η γνώμη σας</h2>
+      <p>Θέλουμε να μάθουμε αν ο βοηθός κατάλαβε τι χρειαζόσασταν, αν το αποτέλεσμα ήταν σωστό και κατάλληλο για την τάξη, και αν θα το χρησιμοποιούσατε. Η φόρμα είναι ανώνυμη, δεν χρειάζεται λογαριασμό και παίρνει περίπου 5 λεπτά.</p>
+@@FEEDBACK@@
+      <p class="muted" style="margin-top:1.2rem">Θέλετε να μας στείλετε την προσομοίωση που φτιάξατε; Στείλτε το αρχείο HTML στο <a href="mailto:@@CONTACT_EMAIL@@">@@CONTACT_EMAIL@@</a>. Αν συμφωνείτε, θα μπει στην πινακοθήκη παρακάτω.</p>
+      <div class="actions">
+        <button class="btn small ghost" id="share" type="button">Στείλτε τη σελίδα σε συνάδελφο</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pinakothiki" aria-labelledby="gal-h">
+  <div class="wrap">
+    <h2 id="gal-h">Προσομοιώσεις που έφτιαξαν εκπαιδευτικοί</h2>
+    <p class="prose muted">Φτιάχτηκαν με τον βοηθό και μοιράζονται με άδεια CC BY 4.0. Ανοίγουν σε κάθε browser, χωρίς εγκατάσταση.</p>
+<!--@GALLERY-->
+  </div>
+</section>
+
+<footer>
+  <div class="wrap cols">
+    <div><strong>Δημιουργοί</strong>Αθανάσιος Βελέντζας, Ιωάννης Θεοδώνης<br>Σχολή Εφαρμοσμένων Μαθηματικών και Φυσικών Επιστημών, ΕΜΠ</div>
+    <div><strong>Επικοινωνία</strong>@@CONTACT_NAME@@<br><a href="mailto:@@CONTACT_EMAIL@@">@@CONTACT_EMAIL@@</a></div>
+    <div><strong>Ανοιχτό και δωρεάν</strong>Περιεχόμενο με άδεια CC BY 4.0, κώδικας με MIT. Η σελίδα δεν έχει cookies ούτε στατιστικά επισκεψιμότητας. <a href="@@REPO@@">Κώδικας και τεκμηρίωση</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  // ---------- αντιγραφή ----------
+  async function copyText(text, btn, done) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e2) {}
+      ta.remove();
+    }
+    const old = btn.textContent;
+    btn.textContent = done;
+    setTimeout(() => { btn.textContent = old; }, 2200);
+  }
+  const prompt = document.getElementById("prompt-text").value;
+  document.querySelectorAll("[data-copy-prompt]").forEach(b =>
+    b.addEventListener("click", () => copyText(prompt, b, "Αντιγράφηκαν. Επικολλήστε τες σε νέα συνομιλία.")));
+  document.querySelectorAll("[data-copy-text]").forEach(b =>
+    b.addEventListener("click", () => copyText(b.getAttribute("data-copy-text"), b, "Αντιγράφηκε")));
+  const share = document.getElementById("share");
+  share.addEventListener("click", async () => {
+    const data = { title: document.title, text: "Δοκίμασε αυτόν τον βοηθό προσομοιώσεων Φυσικής και πες τη γνώμη σου:", url: location.href.split("#")[0] };
+    if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === "AbortError") return; } }
+    copyText(data.url, share, "Ο σύνδεσμος αντιγράφηκε");
+  });
+
+  // ---------- προσομοίωση ελατηρίου ----------
+  // x(t) = A cos(ωt), ω = √(k/m). Αναλυτική λύση, χωρίς αριθμητική ολοκλήρωση.
+  const cv = document.getElementById("sim"), ctx = cv.getContext("2d");
+  const kIn = document.getElementById("k"), mIn = document.getElementById("m");
+  const kOut = document.getElementById("kout"), mOut = document.getElementById("mout");
+  const TOut = document.getElementById("Tout"), FOut = document.getElementById("Fout");
+  const playBtn = document.getElementById("play");
+  const A = 0.10;                 // m
+  const W = 800, H = 500;         // λογικές διαστάσεις
+  const PX_PER_M = 1000;          // 0.10 m → 100 px
+  const X0 = 400;                 // θέση ισορροπίας (px)
+  const WINDOW = 6;               // s στο διάγραμμα
+  let k = +kIn.value, m = +mIn.value, t = 0, running = true, visible = true, last = null;
+  let trace = [];
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) running = false;
+
+  function setup() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function omega() { return Math.sqrt(k / m); }
+  function reset() {
+    k = +kIn.value; m = +mIn.value; t = 0; trace = [];
+    kOut.textContent = k.toFixed(0);
+    mOut.textContent = m.toFixed(2);
+    TOut.textContent = (2 * Math.PI * Math.sqrt(m / k)).toFixed(2);
+    FOut.textContent = (k * A).toFixed(1);
+    draw();
+  }
+  function spring(x1, x2, y, coils) {
+    const lead = 18, len = x2 - x1 - 2 * lead, amp = 14;
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 + lead, y);
+    for (let i = 0; i < coils * 2; i++) {
+      const xi = x1 + lead + len * (i + 0.5) / (coils * 2);
+      ctx.lineTo(xi, y + (i % 2 ? amp : -amp));
+    }
+    ctx.lineTo(x2 - lead, y); ctx.lineTo(x2, y); ctx.stroke();
+  }
+  function arrow(x1, x2, y, color, label) {
+    if (Math.abs(x2 - x1) < 4) return;
+    const dir = Math.sign(x2 - x1);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - dir * 8, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - dir * 12, y - 7); ctx.lineTo(x2 - dir * 12, y + 7); ctx.closePath(); ctx.fill();
+    ctx.font = "600 24px Commissioner, system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.fillText(label, (x1 + x2) / 2, y - 12);
+  }
+  function draw() {
+    const x = A * Math.cos(omega() * t);          // m
+    const bx = X0 + x * PX_PER_M;                 // κέντρο σώματος
+    ctx.clearRect(0, 0, W, H);
+    const ink = "#1B2A41", blue = "#2450A6", pen = "#C62839", muted = "#566173";
+    // --- πάνω: διάταξη ---
+    const y = 120, bw = 70;
+    ctx.fillStyle = ink; ctx.fillRect(40, 60, 14, 120);                 // τοίχος
+    ctx.fillRect(40, 178, 720, 3);                                       // δάπεδο
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.5; spring(54, bx - bw / 2, y, 11);
+    ctx.fillStyle = blue; ctx.fillRect(bx - bw / 2, y - 35, bw, 70);
+    ctx.fillStyle = "#fff"; ctx.font = "700 28px Commissioner, system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("m", bx, y + 7);
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = muted; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(X0, 40); ctx.lineTo(X0, 200); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = muted; ctx.font = "21px Commissioner, system-ui, sans-serif"; ctx.fillText("x = 0", X0, 32);
+    arrow(X0, bx, 214, ink, "x");
+    arrow(bx, bx - x * 700, 66, pen, "F = −kx");
+    // --- κάτω: διάγραμμα x(t) ---
+    const gx = 100, gy = 262, gw = 660, gh = 210, mid = gy + gh / 2, sy = (gh / 2 - 12) / A;
+    ctx.fillStyle = "rgba(255,255,255,.78)"; ctx.fillRect(gx, gy, gw, gh);
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.moveTo(gx, mid); ctx.lineTo(gx + gw, mid); ctx.stroke();
+    ctx.fillStyle = muted; ctx.font = "20px Commissioner, system-ui, sans-serif"; ctx.textAlign = "right";
+    ctx.fillText("+0.10", gx - 8, mid - A * sy + 5); ctx.fillText("0", gx - 8, mid + 5); ctx.fillText("−0.10", gx - 8, mid + A * sy + 5);
+    ctx.textAlign = "left"; ctx.fillText("x (m)", gx + 8, gy + 20);
+    ctx.textAlign = "right"; ctx.fillText("t (s)", gx + gw - 4, mid - 10);
+    const t0 = Math.max(0, t - WINDOW);
+    ctx.textAlign = "center";
+    for (let s = Math.ceil(t0); s <= t0 + WINDOW; s++) {
+      const px = gx + (s - t0) / WINDOW * gw;
+      ctx.beginPath(); ctx.moveTo(px, mid - 4); ctx.lineTo(px, mid + 4); ctx.stroke();
+      ctx.fillText(String(s), px, mid + 26);
+    }
+    ctx.strokeStyle = pen; ctx.lineWidth = 2.5; ctx.beginPath();
+    let first = true;
+    for (const [ti, xi] of trace) {
+      if (ti < t0) continue;
+      const px = gx + (ti - t0) / WINDOW * gw, py = mid - xi * sy;
+      if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  function frame(now) {
+    if (last === null) last = now;
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    if (running && visible) {
+      t += dt;
+      trace.push([t, A * Math.cos(omega() * t)]);
+      while (trace.length && trace[0][0] < t - WINDOW - 0.5) trace.shift();
+      draw();
+    }
+    requestAnimationFrame(frame);
+  }
+  playBtn.textContent = running ? "Παύση" : "Έναρξη";
+  playBtn.addEventListener("click", () => { running = !running; playBtn.textContent = running ? "Παύση" : "Έναρξη"; last = null; });
+  kIn.addEventListener("input", reset); mIn.addEventListener("input", reset);
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; last = null; }).observe(cv);
+  window.addEventListener("resize", () => { setup(); draw(); });
+  setup(); reset();
+  if (document.fonts) document.fonts.ready.then(draw);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

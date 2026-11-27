@@ -10,6 +10,7 @@
   plugin.json, .codex-plugin/plugin.json,
   .claude-plugin/plugin.json, .claude-plugin/marketplace.json   (στη ρίζα, commit)
   dist/*.zip, dist/*.md, dist/SHA256SUMS.txt                     (δεν γίνονται commit)
+  _site/  αρχική σελίδα για GitHub Pages, από site/ + platforms/llms.toml + gallery/
 
 Χρήση:
   python scripts/build.py            # γράφει manifests και dist/
@@ -20,8 +21,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import io
 import json
+import shutil
 import sys
 import tomllib
 import zipfile
@@ -270,7 +273,7 @@ def write_dist(meta: dict) -> list[Path]:
         out.write_bytes(zip_bytes(builder(meta)))
         written.append(out)
     # Το γενικό prompt και σκέτο, για άμεση λήψη και επικόλληση.
-    flat = dist / f'{meta["plugin"]["name"]}-{meta["version"]}-prompt-ekkinisis.md'
+    flat = dist / prompt_file_name(meta)
     flat.write_text(universal_prompt(meta), encoding="utf-8", newline="\n")
     written.append(flat)
     sums = "".join(
@@ -280,9 +283,161 @@ def write_dist(meta: dict) -> list[Path]:
     return written
 
 
+# ---------------------------------------------------------------- αρχική σελίδα
+STATUS_BADGE = {
+    "pilot-tested": ('ok', "Δοκιμάστηκε πιλοτικά"),
+    "tested": ('ok', "Δοκιμασμένο"),
+    "untested": ('new', "Νέο"),
+}
+
+
+def load_llms() -> list[dict]:
+    return tomllib.loads(read_text(ROOT / "platforms" / "llms.toml"))["llm"]
+
+
+def load_gallery() -> list[dict]:
+    items = []
+    for meta_file in sorted((ROOT / "gallery").glob("*/meta.toml")):
+        item = tomllib.loads(read_text(meta_file))
+        item["slug"] = meta_file.parent.name
+        items.append(item)
+    return sorted(items, key=lambda i: i.get("consent_date", ""), reverse=True)
+
+
+def inline_md(text: str) -> str:
+    """Ασφαλές HTML από κείμενο με `κώδικα`."""
+    parts = html.escape(text).split("`")
+    return "".join(f"<code>{p}</code>" if i % 2 else p for i, p in enumerate(parts))
+
+
+def render_llm_list(meta: dict) -> str:
+    status_by_pkg = {ch["package"]: ch["status"] for ch in load_channels().values()}
+    out = []
+
+    def render(llm: dict) -> str:
+        cls = "llm" if llm.get("main") else "llm secondary"
+        opts = []
+        for opt in llm["option"]:
+            pkg = opt["package"]
+            kind, label = STATUS_BADGE[status_by_pkg.get(pkg, "untested")]
+            if opt.get("copy"):
+                buttons = (
+                    '<button class="btn small" type="button" data-copy-prompt>Αντιγραφή οδηγιών</button>'
+                    f'<a class="btn small ghost" href="downloads/{prompt_file_name(meta)}" download>Λήψη .md</a>'
+                )
+            else:
+                buttons = f'<a class="btn small" href="downloads/{package_name(meta, pkg)}" download>Λήψη ZIP</a>'
+            steps = "".join(f"<li>{inline_md(s)}</li>" for s in opt["steps"])
+            note = f'<p class="note">{inline_md(opt["note"])}</p>' if opt.get("note") else ""
+            opts.append(
+                '<div class="option">'
+                f'<div class="option-title">{html.escape(opt["label"])}'
+                f'<span class="badge {kind}">{label}</span></div>'
+                f'<div class="option-buttons">{buttons}</div>'
+                f'<details class="how"><summary>Πώς το φορτώνω</summary><ol>{steps}</ol>{note}</details>'
+                '</div>'
+            )
+        return (
+            f'<li class="{cls}"><div class="llm-head">'
+            f'<div class="llm-name">{html.escape(llm["name"])}</div>'
+            f'<div class="options">{"".join(opts)}</div></div></li>'
+        )
+
+    llms = load_llms()
+    main_llms = [l for l in llms if l.get("main")]
+    other = [l for l in llms if not l.get("main")]
+    out.append('<ul class="llm-list">' + "".join(render(l) for l in main_llms) + "</ul>")
+    if other:
+        out.append('<p class="subhead">Άλλα εργαλεία</p>')
+        out.append('<ul class="llm-list">' + "".join(render(l) for l in other) + "</ul>")
+    return "\n".join(out)
+
+
+def render_starters(meta: dict) -> str:
+    return "\n".join(
+        f'<div class="example"><q>{html.escape(p)}</q>'
+        f'<button class="btn small ghost" type="button" data-copy-text="{html.escape(p, quote=True)}">Αντιγραφή</button></div>'
+        for p in meta["plugin"]["default_prompts"]
+    )
+
+
+def render_feedback(meta: dict) -> str:
+    url = meta["project"].get("feedback_form_url", "")
+    email = meta["project"]["contact_email"]
+    if url:
+        return f'<div class="actions"><a class="btn" href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">Συμπληρώστε τη φόρμα</a></div>'
+    return (
+        '<div class="actions"><span class="btn" aria-disabled="true">Η φόρμα ανοίγει σύντομα</span></div>'
+        f'<p style="margin-top:1rem">Μέχρι τότε, γράψτε μας τις παρατηρήσεις σας στο '
+        f'<a href="mailto:{email}?subject={html.escape("Βοηθός Προσομοιώσεων: η γνώμη μου")}">{email}</a>.</p>'
+    )
+
+
+def render_gallery() -> str:
+    items = load_gallery()
+    if not items:
+        return (
+            '<div class="empty"><strong>Η πινακοθήκη μόλις ξεκίνησε.</strong> '
+            "Φτιάξατε μια προσομοίωση που σας άρεσε; Στείλτε μας το αρχείο HTML και πείτε μας αν "
+            "θέλετε να εμφανίζεται με το όνομά σας ή ανώνυμα. Η δική σας μπορεί να είναι η πρώτη.</div>"
+        )
+    cards = []
+    for i in items:
+        cards.append(
+            f'<li><strong>{html.escape(i["title"])}</strong>'
+            f'<span class="meta">{html.escape(i["level"])}, {html.escape(i["topic"])}</span>'
+            f'<span class="meta">Με {html.escape(i["llm"])}. Από: {html.escape(i["author"])}</span>'
+            f'<a class="open" href="gallery/{i["slug"]}/" target="_blank" rel="noopener">Άνοιγμα προσομοίωσης</a></li>'
+        )
+    return '<ul class="gallery">' + "".join(cards) + "</ul>"
+
+
+def prompt_file_name(meta: dict) -> str:
+    return f'{meta["plugin"]["name"]}-{meta["version"]}-prompt-ekkinisis.md'
+
+
+def render_site(meta: dict) -> str:
+    page = read_text(ROOT / "site" / "index.html")
+    replacements = {
+        "<!--@LLM_LIST-->": render_llm_list(meta),
+        "<!--@STARTERS-->": render_starters(meta),
+        "<!--@GALLERY-->": render_gallery(),
+        "@@FEEDBACK@@": render_feedback(meta),
+        "@@PROMPT@@": html.escape(universal_prompt(meta)),
+        "@@VERSION@@": meta["version"],
+        "@@SITE_URL@@": meta["project"]["site_url"],
+        "@@REPO@@": meta["project"]["repository"],
+        "@@CONTACT_NAME@@": html.escape(meta["project"]["contact_name"]),
+        "@@CONTACT_EMAIL@@": meta["project"]["contact_email"],
+    }
+    for key, value in replacements.items():
+        page = page.replace(key, value)
+    return page
+
+
+def write_site(meta: dict) -> Path:
+    """Χτίζει το _site/ (GitHub Pages): σελίδα, γραμματοσειρές, λήψεις, πινακοθήκη."""
+    site = ROOT / "_site"
+    if site.exists():
+        shutil.rmtree(site)
+    (site / "downloads").mkdir(parents=True)
+    (site / "index.html").write_text(render_site(meta), encoding="utf-8", newline="\n")
+    shutil.copytree(ROOT / "site" / "fonts", site / "fonts")
+    for channel, builder in PACKAGES.items():
+        (site / "downloads" / package_name(meta, channel)).write_bytes(zip_bytes(builder(meta)))
+    (site / "downloads" / prompt_file_name(meta)).write_text(universal_prompt(meta), encoding="utf-8", newline="\n")
+    for item in load_gallery():
+        src = ROOT / "gallery" / item["slug"]
+        dest = site / "gallery" / item["slug"]
+        dest.mkdir(parents=True)
+        shutil.copy2(src / "index.html", dest / "index.html")
+    (site / ".nojekyll").write_text("", encoding="utf-8")
+    return site
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--no-dist", action="store_true", help="μόνο manifests, χωρίς dist/")
+    ap.add_argument("--no-dist", action="store_true", help="μόνο manifests, χωρίς dist/ και _site/")
     args = ap.parse_args(argv)
     meta = load_metadata()
     for rel in write_manifests(meta):
@@ -290,6 +445,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.no_dist:
         for p in write_dist(meta):
             print(f"δημιουργήθηκε dist/{p.name}  ({p.stat().st_size:,} bytes)")
+        site = write_site(meta)
+        print(f"δημιουργήθηκε {site.name}/ (αρχική σελίδα)")
     return 0
 
 

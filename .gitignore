@@ -5,3 +5,4 @@ __pycache__/
 # Τα αρχεία καταγραφής πιλοτικής με πραγματικά δεδομένα δεν ανεβαίνουν.
 evals/pilot/*.csv
 !evals/pilot/log-template.csv
+_site/

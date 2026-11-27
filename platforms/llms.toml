@@ -1,0 +1,115 @@
+# Η λίστα «Ο βοηθός για το LLM σας» της αρχικής σελίδας.
+# Για νέο LLM: προσθέστε ένα [[llm]] με μία ή περισσότερες [[llm.option]].
+#   package  = ένα από τα πακέτα του scripts/build.py (PACKAGES)
+#   copy     = true → κουμπί «Αντιγραφή οδηγιών» αντί για (ή μαζί με) λήψη
+#   steps    = 2–4 πολύ σύντομα βήματα· οι πλήρεις οδηγίες είναι μέσα στο πακέτο
+# Η κατάσταση δοκιμής (δοκιμασμένο / νέο) έρχεται από το channels.toml.
+
+[[llm]]
+name = "ChatGPT"
+main = true
+
+  [[llm.option]]
+  label = "Plugin"
+  package = "chatgpt-plugin"
+  steps = [
+    "Κατεβάστε το ZIP. Μην το αποσυμπιέσετε.",
+    "Στο ChatGPT: Plugins → Upload Plugin → επιλέξτε το ZIP.",
+    "Ανοίξτε νέα συνομιλία με τον Βοηθό Προσομοιώσεων Φυσικής.",
+  ]
+  note = "Δεν βλέπετε «Upload Plugin»; Χρησιμοποιήστε την αντιγραφή οδηγιών παρακάτω. Δουλεύει και στο δωρεάν πλάνο."
+
+  [[llm.option]]
+  label = "Επικόλληση σε συνομιλία"
+  package = "universal-prompt"
+  copy = true
+  steps = [
+    "Ανοίξτε νέα συνομιλία στο ChatGPT.",
+    "Πατήστε «Αντιγραφή οδηγιών» και επικολλήστε τες ως πρώτο μήνυμα.",
+  ]
+
+  [[llm.option]]
+  label = "Custom GPT / Project"
+  package = "custom-gpt"
+  steps = [
+    "Create a GPT → Configure: επικολλήστε το instructions.txt στο Instructions.",
+    "Knowledge: ανεβάστε το quality-checklist.md. Ενεργοποιήστε το Code Interpreter.",
+  ]
+
+[[llm]]
+name = "Claude"
+main = true
+
+  [[llm.option]]
+  label = "Skill"
+  package = "agent-skill"
+  steps = [
+    "Κατεβάστε το ZIP. Μην το αποσυμπιέσετε.",
+    "Στο claude.ai: Settings → Capabilities, ενεργοποιήστε την εκτέλεση κώδικα.",
+    "Skills → Upload skill → επιλέξτε το ZIP. Μετά ανοίξτε νέα συνομιλία.",
+  ]
+
+  [[llm.option]]
+  label = "Επικόλληση σε συνομιλία"
+  package = "universal-prompt"
+  copy = true
+  steps = [
+    "Ανοίξτε νέα συνομιλία στο Claude.",
+    "Πατήστε «Αντιγραφή οδηγιών» και επικολλήστε τες ως πρώτο μήνυμα.",
+  ]
+
+[[llm]]
+name = "Gemini"
+main = true
+
+  [[llm.option]]
+  label = "Gem"
+  package = "gemini-gem"
+  steps = [
+    "Κατεβάστε και αποσυμπιέστε το ZIP.",
+    "Στο gemini.google.com: Gems → New Gem. Επικολλήστε το instructions.txt στο Instructions.",
+    "Knowledge: ανεβάστε το quality-checklist.md → Save.",
+  ]
+
+  [[llm.option]]
+  label = "Επικόλληση σε συνομιλία"
+  package = "universal-prompt"
+  copy = true
+  steps = [
+    "Ανοίξτε νέα συνομιλία στο Gemini.",
+    "Πατήστε «Αντιγραφή οδηγιών» και επικολλήστε τες ως πρώτο μήνυμα.",
+  ]
+
+[[llm]]
+name = "Copilot, DeepSeek, Le Chat ή άλλο chat"
+
+  [[llm.option]]
+  label = "Επικόλληση σε συνομιλία"
+  package = "universal-prompt"
+  copy = true
+  steps = [
+    "Ανοίξτε νέα συνομιλία.",
+    "Πατήστε «Αντιγραφή οδηγιών» και επικολλήστε τες ως πρώτο μήνυμα.",
+  ]
+
+[[llm]]
+name = "Τοπικό μοντέλο (Ollama, LM Studio, Jan)"
+
+  [[llm.option]]
+  label = "Modelfile / system prompt"
+  package = "ollama"
+  steps = [
+    "Ollama: στο Modelfile γράψτε το μοντέλο σας και τρέξτε `ollama create voithos-fysikis -f Modelfile`.",
+    "LM Studio / Jan / Open WebUI: επικολλήστε το system-prompt.md ως System Prompt.",
+  ]
+
+[[llm]]
+name = "Για προχωρημένους: Claude Code, Codex, Copilot (VS Code), Gemini CLI"
+
+  [[llm.option]]
+  label = "Agent Skill"
+  package = "agent-skill"
+  steps = [
+    "Αποσυμπιέστε τον φάκελο physics-simulation-designer στον φάκελο skills του εργαλείου σας.",
+    "Παράδειγμα: ~/.claude/skills/, ~/.codex/skills/, .github/skills/ ή ~/.gemini/skills/.",
+  ]

@@ -40,7 +40,14 @@ developer_name = "Workspace upload"
 
 [project]
 # Συμπληρώνεται όταν δημιουργηθεί το αποθετήριο στο GitHub.
-repository = ""
+repository = "https://github.com/ioannis75/voithos-prosomoioseon-fysikis"
+# Η αρχική σελίδα (GitHub Pages).
+site_url = "https://ioannis75.github.io/voithos-prosomoioseon-fysikis/"
+contact_name = "Θανάσης Βελέντζας"
+contact_email = "avelentz@gmail.com"
+# Ο σύντομος σύνδεσμος της Google Form (docs/FEEDBACK.md). Όσο είναι κενός,
+# η σελίδα δείχνει το email επικοινωνίας στη θέση της φόρμας.
+feedback_form_url = ""
 authors = ["Αθανάσιος Βελέντζας", "Ιωάννης Θεοδώνης"]
 license_content = "CC-BY-4.0"
 license_code = "MIT"

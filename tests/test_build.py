@@ -77,5 +77,24 @@ class PackagesCarryTheWholeProtocol(unittest.TestCase):
         self.assertTrue(all(n.startswith(f"{root}/") for n in names))
 
 
+class FrontPage(unittest.TestCase):
+    def test_every_download_link_exists_in_site(self):
+        import re
+        meta = build.load_metadata()
+        page = build.render_site(meta)
+        site = build.write_site(meta)
+        links = set(re.findall(r'href="(downloads/[^"]+)"', page))
+        self.assertTrue(links)
+        for link in links:
+            self.assertTrue((site / link).exists(), link)
+
+    def test_main_llms_listed_and_prompt_embedded(self):
+        meta = build.load_metadata()
+        page = build.render_site(meta)
+        for name in ("ChatGPT", "Claude", "Gemini"):
+            self.assertIn(f'<div class="llm-name">{name}</div>', page)
+        import html as h
+        self.assertIn(h.escape(build.skill_body(meta).splitlines()[0]), page)
+
 if __name__ == "__main__":
     unittest.main()
