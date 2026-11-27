@@ -1,0 +1,698 @@
+<!doctype html><html lang="el"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Εργαστήριο Davisson–Germer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=GFS+Didot&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: ένας πάγκος οργάνων — διάταξη και πολικό διάγραμμα δίπλα δίπλα, όπως στα σχήματα του 1927, με το εργαστηριακό τετράδιο από κάτω. */
+:root {
+  --paper: #edf1f4;
+  --panel: #f9fbfc;
+  --ink: #17212e;
+  --ink-2: #4e5d6e;
+  --rule: #ccd5de;
+  --grid: #dde4eb;
+  --beam: #b9561a;
+  --crystal: #607488;
+  --signal: #1f4f8f;
+  --classic: #8794a3;
+  --focus: #1f4f8f;
+  --font-display: "GFS Didot", "Didot", "Bodoni 72", Georgia, serif;
+  --font-body: "Commissioner", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.125rem;
+  --step-2: 1.5rem;
+  --step-3: clamp(1.9rem, 1.4rem + 2.2vw, 2.75rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e141b; --panel: #151e28; --ink: #e3e9ef; --ink-2: #9dadbd; --rule: #2a3745; --grid: #1f2b38;
+    --beam: #f08c45; --crystal: #9cb1c5; --signal: #7eb1f0; --classic: #74869a; --focus: #7eb1f0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e141b; --panel: #151e28; --ink: #e3e9ef; --ink-2: #9dadbd; --rule: #2a3745; --grid: #1f2b38;
+  --beam: #f08c45; --crystal: #9cb1c5; --signal: #7eb1f0; --classic: #74869a; --focus: #7eb1f0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--step-0); line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 40px; display: grid; gap: 22px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); font-weight: 500; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-3); line-height: 1.1; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); margin: 0; line-height: 1.2; text-wrap: balance; }
+h3 { font-size: var(--step-0); font-weight: 600; margin: 0; }
+.lead { max-width: 66ch; color: var(--ink-2); margin: 0; }
+.levels { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; background: var(--panel); width: max-content; max-width: 100%; }
+.levels button { font: inherit; font-weight: 500; border: 0; background: transparent; color: var(--ink-2); padding: 7px 16px; border-radius: 999px; cursor: pointer; }
+.levels button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.bench { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.tag { font-family: var(--font-data); font-size: var(--step--1); color: var(--ink-2); }
+canvas { display: block; width: 100%; max-width: 100%; }
+.controls { display: grid; gap: 12px; }
+.ctrl { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+@media (max-width: 520px) { .ctrl { grid-template-columns: minmax(0, 1fr) auto; } .ctrl label { grid-column: 1 / -1; } }
+.ctrl label { font-weight: 500; }
+.ctrl output, .num { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.ctrl output { min-width: 5.2rem; text-align: right; }
+input[type="range"] { width: 100%; accent-color: var(--signal); }
+.stepper { display: inline-flex; gap: 4px; }
+.btn { font: inherit; font-size: var(--step--1); font-weight: 500; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--ink-2); }
+.btn.primary { background: var(--signal); border-color: var(--signal); color: var(--panel); }
+.btn.small { padding: 3px 9px; font-family: var(--font-data); }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.toggles label { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
+.meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; border-top: 1px solid var(--rule); padding-top: 12px; }
+.meter .bar { height: 10px; border-radius: 5px; background: var(--grid); overflow: hidden; }
+.meter .fill { height: 100%; width: 0; background: var(--signal); transition: width 0.25s ease-out; }
+.meter strong { font-family: var(--font-data); font-weight: 500; font-variant-numeric: tabular-nums; }
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 10px; }
+.readout { border-left: 2px solid var(--rule); padding-left: 10px; display: grid; gap: 2px; }
+.readout span { font-size: var(--step--1); color: var(--ink-2); }
+.readout b { font-family: var(--font-data); font-weight: 500; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--step--1); color: var(--ink-2); }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 18px; height: 0; border-top: 2.5px solid var(--signal); }
+.swatch.classic { border-top: 2px dashed var(--classic); }
+.swatch.beam { border-top-color: var(--beam); }
+.note { font-size: var(--step--1); color: var(--ink-2); max-width: 70ch; margin: 0; }
+.model-note { border: 1px dashed var(--rule); border-radius: 8px; padding: 10px 12px; font-size: var(--step--1); color: var(--ink-2); }
+.model-note b { color: var(--ink); font-weight: 600; }
+.lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { .lower { grid-template-columns: minmax(0, 1fr); } }
+.lower > .wide { grid-column: 1 / -1; }
+ol.tasks { margin: 0; padding-left: 1.3rem; display: grid; gap: 10px; max-width: 70ch; }
+ol.tasks li::marker { font-family: var(--font-display); font-size: var(--step-1); }
+details { border-top: 1px solid var(--rule); padding-top: 10px; }
+summary { cursor: pointer; font-weight: 600; }
+details p { max-width: 68ch; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--ink-2); border-bottom-color: var(--rule); }
+td { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+td.example { color: var(--ink-2); }
+.empty td { text-align: left; font-family: var(--font-body); color: var(--ink-2); white-space: normal; padding-block: 16px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.result { font-size: var(--step-1); }
+.result .num { font-weight: 500; }
+.status { font-size: var(--step--1); color: var(--ink-2); min-height: 1.2em; }
+.radio-row { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.radio-row label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+footer { border-top: 1px solid var(--rule); padding-top: 16px; display: grid; gap: 8px; }
+footer p { margin: 0; font-size: var(--step--1); color: var(--ink-2); max-width: 90ch; }
+.sub { font-family: var(--font-data); font-size: 0.85em; }
+@media (prefers-reduced-motion: reduce) { .meter .fill { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Εικονικό εργαστήριο · Κυματική φύση της ύλης</div>
+    <h1>Το πείραμα Davisson–Germer</h1>
+    <p class="lead">Ηλεκτρόνια επιταχύνονται με τάση V και προσπίπτουν κάθετα σε κρύσταλλο νικελίου. Μετακινήστε τον ανιχνευτή και βρείτε σε ποια γωνία φτάνουν τα περισσότερα.</p>
+    <div class="levels" role="group" aria-label="Βαθμίδα εκπαίδευσης">
+      <button id="tab-gymnasio" data-level="gymnasio" aria-pressed="false">Γυμνάσιο</button>
+      <button id="tab-lykeio" data-level="lykeio" aria-pressed="true">Λύκειο</button>
+      <button id="tab-panepistimio" data-level="panepistimio" aria-pressed="false">Πανεπιστήμιο</button>
+    </div>
+  </header>
+
+  <section class="bench">
+    <div class="panel">
+      <div class="panel-head"><h2>Διάταξη</h2><span class="tag">κάθετη πρόσπτωση</span></div>
+      <canvas id="apparatus" role="img" aria-label="Διάταξη του πειράματος"></canvas>
+      <div class="controls">
+        <div class="ctrl">
+          <label for="vSlider">Τάση επιτάχυνσης</label>
+          <input type="range" id="vSlider" min="30" max="150" step="1" value="54">
+          <output id="vOut" for="vSlider">54 V</output>
+        </div>
+        <div class="ctrl">
+          <label for="tSlider">Γωνία ανιχνευτή θ</label>
+          <input type="range" id="tSlider" min="20" max="90" step="0.5" value="50">
+          <span class="stepper"><button class="btn small" id="tMinus" aria-label="Μείωση γωνίας κατά 0,5°">−</button><output id="tOut" for="tSlider">50,0°</output><button class="btn small" id="tPlus" aria-label="Αύξηση γωνίας κατά 0,5°">+</button></span>
+        </div>
+        <div class="toggles">
+          <label><input type="checkbox" id="streamToggle"> Ηλεκτρόνια ένα-ένα</label>
+          <label><input type="checkbox" id="classicToggle"> Κλασική πρόβλεψη</label>
+        </div>
+        <div class="actions" id="streamActions">
+          <button class="btn" id="add1000">Στείλε 1000 ηλεκτρόνια</button>
+          <button class="btn" id="clearHits">Καθαρισμός οθόνης</button>
+          <span class="status" id="hitCount"></span>
+        </div>
+        <div class="meter" aria-live="off">
+          <span>Ρεύμα ανιχνευτή</span>
+          <div class="bar"><div class="fill" id="meterFill"></div></div>
+          <strong id="meterVal">0,000 α.μ.</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Πολικό διάγραμμα</h2><span class="tag">ένταση ως απόσταση από το κέντρο</span></div>
+      <canvas id="polar" role="img" aria-label="Πολικό διάγραμμα έντασης"></canvas>
+      <div class="legend">
+        <span class="key"><span class="swatch"></span>μέτρηση (κβαντικό μοντέλο)</span>
+        <span class="key" id="classicKey"><span class="swatch classic"></span>κλασική πρόβλεψη</span>
+        <span class="key"><span class="swatch beam"></span>προσπίπτουσα δέσμη</span>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span>Τάση</span><b id="roV">54 V</b></div>
+        <div class="readout"><span>Ανιχνευτής</span><b id="roT">50,0°</b></div>
+        <div class="readout" data-levels="panepistimio"><span>λ de Broglie</span><b id="roL">1,669 Å</b></div>
+        <div class="readout" data-levels="panepistimio"><span>d·sinθ = λ δίνει</span><b id="roPred">50,9°</b></div>
+      </div>
+      <div class="model-note" id="modelNote"></div>
+    </div>
+  </section>
+
+  <section class="lower">
+    <div class="panel wide" data-levels="gymnasio">
+      <h2>Παρατήρησε και σκέψου</h2>
+      <ol class="tasks">
+        <li><b>Πρόβλεψη.</b> Αν τα ηλεκτρόνια ήταν μικρά μπαλάκια που αναπηδούν από τον κρύσταλλο, πώς θα μοιράζονταν στις διάφορες γωνίες; Ενεργοποίησε την «Κλασική πρόβλεψη» για να δεις αυτή την εικόνα.</li>
+        <li><b>Παρατήρηση.</b> Άφησε να φτάσουν πολλά ηλεκτρόνια. Σε ποια γωνία μαζεύονται περισσότερα από όσα περιμέναμε;</li>
+        <li><b>Πειραματισμός.</b> Αύξησε την τάση, ώστε τα ηλεκτρόνια να κινούνται πιο γρήγορα. Προς τα πού μετακινείται η «προτιμώμενη» γωνία;</li>
+      </ol>
+      <details>
+        <summary>Τι σημαίνει αυτό;</summary>
+        <p>Κάθε ηλεκτρόνιο φτάνει στον ανιχνευτή ολόκληρο, σε ένα σημείο, σαν μικρό σωματίδιο. Όταν όμως μαζευτούν πολλά, βλέπουμε ότι προτιμούν μια κατεύθυνση. Το ίδιο συμβαίνει με τα κύματα στο νερό όταν ανακλώνται από μια σειρά από ίδια εμπόδια: σε ορισμένες κατευθύνσεις ενισχύονται. Η προτίμηση αυτή είναι σημάδι ότι τα ηλεκτρόνια συμπεριφέρονται και σαν κύματα.</p>
+      </details>
+    </div>
+
+    <div class="panel" data-levels="panepistimio">
+      <h2>Μοντέλο κρυστάλλου</h2>
+      <div class="radio-row" role="radiogroup" aria-label="Μοντέλο σκέδασης">
+        <label><input type="radio" name="model" value="2d" id="m2d"> Μόνο επιφάνεια (2D)</label>
+        <label><input type="radio" name="model" value="3d" id="m3d" checked> Κρύσταλλος (3D)</label>
+      </div>
+      <div class="ctrl">
+        <label for="v0Slider">Εσωτερικό δυναμικό V₀</label>
+        <input type="range" id="v0Slider" min="0" max="25" step="0.5" value="13">
+        <output id="v0Out" for="v0Slider">13,0 eV</output>
+      </div>
+      <div class="ctrl">
+        <label for="imfpSlider">Μέση ελεύθερη διαδρομή Λ</label>
+        <input type="range" id="imfpSlider" min="1.5" max="12" step="0.5" value="3">
+        <output id="imfpOut" for="imfpSlider">3,0 Å</output>
+      </div>
+      <h3>Σάρωση τάσης στη γωνία του ανιχνευτή</h3>
+      <canvas id="vscan" role="img" aria-label="Ένταση συναρτήσει της τάσης"></canvas>
+      <p class="note">Με V₀ = 0 το μέγιστο των 54 V στις 50° σχεδόν χάνεται. Η συνθήκη για τα επίπεδα του κρυστάλλου ικανοποιείται μόνο αν ληφθεί υπόψη η διάθλαση του κύματος μέσα στο μέταλλο, όπως έδειξε ο Bethe (1928).</p>
+    </div>
+
+    <div class="panel" data-levels="lykeio panepistimio" id="notebook">
+      <div class="panel-head"><h2>Εργαστηριακό τετράδιο</h2><span class="tag">d = 2,15 Å</span></div>
+      <p class="note">Για κάθε τάση, φέρτε τον ανιχνευτή στη θέση με το μεγαλύτερο ρεύμα και πατήστε «Καταγραφή». Χρειάζονται τουλάχιστον 4 μετρήσεις από 40 έως 120 V.</p>
+      <div class="actions">
+        <button class="btn primary" id="recordBtn">Καταγραφή μέτρησης</button>
+        <button class="btn" id="undoBtn">Διαγραφή τελευταίας</button>
+        <button class="btn" id="copyBtn">Αντιγραφή πίνακα</button>
+        <button class="btn" id="exampleBtn">Παράδειγμα μετρήσεων</button>
+        <button class="btn" id="resetBtn">Νέο τετράδιο</button>
+      </div>
+      <div class="status" id="nbStatus" aria-live="polite"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>V (V)</th><th>θ<span class="sub">max</span> (°)</th><th>λ<span class="sub">πειρ</span> (Å)</th><th>λ<span class="sub">dB</span> (Å)</th><th>Δ (%)</th></tr></thead>
+          <tbody id="nbBody"></tbody>
+        </table>
+      </div>
+      <p class="note">λ<span class="sub">πειρ</span> = d·sinθ<span class="sub">max</span> · λ<span class="sub">dB</span> = h/√(2meV) · Δ = σχετική διαφορά των δύο.</p>
+    </div>
+
+    <div class="panel" data-levels="lykeio panepistimio">
+      <div class="panel-head"><h2>Προσδιορισμός της σταθεράς h</h2><span class="tag">λ = (h/√(2me)) · 1/√V</span></div>
+      <canvas id="fit" role="img" aria-label="Γραφική παράσταση λ συναρτήσει του 1/√V"></canvas>
+      <div class="legend">
+        <span class="key"><span class="swatch"></span>ευθεία ελαχίστων τετραγώνων από την αρχή</span>
+        <span class="key"><span class="swatch classic"></span>πρόβλεψη de Broglie με h = 6,626·10⁻³⁴ J·s</span>
+      </div>
+      <div class="result" id="fitResult">Χρειάζονται τουλάχιστον 2 μετρήσεις.</div>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Για τον εκπαιδευτικό.</b> Το σήμα του ανιχνευτή είναι το άθροισμα ενός ομαλού υποβάθρου (διάχυτη σκέδαση, η «κλασική» καμπύλη) και ενός περιθλαστικού όρου, μέσος όρος σε άνοιγμα ±2°, με θόρυβο περίπου 1%. Στο Γυμνάσιο και στο Λύκειο ο περιθλαστικός όρος προέρχεται μόνο από τις σειρές ατόμων της επιφάνειας. Στο Πανεπιστήμιο προστίθενται τα επίπεδα (111) με στοίβαξη ABC, η διάθλαση λόγω εσωτερικού δυναμικού και η εξασθένηση με το βάθος.</p>
+    <p>Ιστορικά δεδομένα: C. Davisson &amp; L. H. Germer, Nature 119, 558 (1927) · Physical Review 30, 705 (1927). Ο σύνδεσμος με κατάληξη #gymnasio, #lykeio ή #panepistimio ανοίγει απευθείας την αντίστοιχη βαθμίδα.</p>
+  </footer>
+</div>
+
+<script>
+/* ===== Φυσικό μοντέλο: κινηματική σκέδαση ηλεκτρονίων από Ni(111) =====
+   Γεωμετρία Davisson–Germer: κάθετη πρόσπτωση στην επιφάνεια (111),
+   ανιχνευτής σε συνκλίση (colatitude) θ από την κάθετο, στο επίπεδο μέτρησης.
+   Μονάδες: μήκη σε Å, ενέργειες σε eV, γωνίες σε μοίρες στη διεπαφή.        */
+var DG = (function () {
+  var H = 6.62607015e-34, ME = 9.1093837015e-31, QE = 1.602176634e-19;
+  var D_ROW = 2.15;          // απόσταση ατομικών σειρών επιφάνειας Ni(111) (Å), τιμή Davisson–Germer
+  var C_LAYER = 2.035;       // απόσταση επιπέδων (111) = a/√3, a = 3.524 Å
+  var K_PER_SQRT_EV = 2 * Math.PI * Math.sqrt(2 * ME * QE) / H * 1e-10; // k = K·√E σε Å⁻¹
+
+  function lambdaA(V) { return 1e10 * H / Math.sqrt(2 * ME * QE * V); }   // λ de Broglie (Å), μη σχετικιστικά
+  function kOf(E) { return K_PER_SQRT_EV * Math.sqrt(E); }
+
+  var DEFAULTS = { model: '2d', rows: 8, V0: 13, imfp: 3, layers: 14 };
+
+  // Παράγοντας πλέγματος της επιφάνειας: N σειρές σε απόσταση d, κανονικοποιημένος στο 1.
+  function gratingFactor(kpar, N) {
+    var x = kpar * D_ROW, re = 0, im = 0;
+    for (var j = 0; j < N; j++) { re += Math.cos(j * x); im += Math.sin(j * x); }
+    return (re * re + im * im) / (N * N);
+  }
+
+  // Παράγοντας στρωμάτων (μόνο στο 3D μοντέλο): στοίβαξη ABC, εσωτερικό δυναμικό V0,
+  // εξασθένηση του πλάτους με μέση ελεύθερη διαδρομή imfp.
+  function layerFactor(kpar, E, p) {
+    var kin = kOf(E + p.V0);
+    var kzOut = Math.sqrt(Math.max(kin * kin - kpar * kpar, 1e-9));
+    var dkz = kin + kzOut, cosOut = kzOut / kin;
+    var att = Math.exp(-(C_LAYER + C_LAYER / cosOut) / (2 * p.imfp));
+    var re = 0, im = 0, norm = 0, w = 1;
+    for (var m = 0; m < p.layers; m++) {
+      var shift = (m % 3) * D_ROW / 3;              // πλευρική μετατόπιση της στοίβαξης ABC
+      var ph = kpar * shift - dkz * m * C_LAYER;
+      re += w * Math.cos(ph); im += w * Math.sin(ph); norm += w; w *= att;
+    }
+    return (re * re + im * im) / (norm * norm);
+  }
+
+  // Κυματικός (περιθλαστικός) όρος σε γωνία θ (μοίρες) και τάση V.
+  function diffraction(thetaDeg, V, p) {
+    var th = thetaDeg * Math.PI / 180, k = kOf(V), kpar = k * Math.sin(th);
+    var I = gratingFactor(kpar, p.rows);
+    if (p.model === '3d') I *= layerFactor(kpar, V, p);
+    return I;
+  }
+
+  // Ομαλό υπόβαθρο (διάχυτη και ανελαστική σκέδαση): η «κλασική» πρόβλεψη.
+  function background(thetaDeg) {
+    return 0.30 + 0.70 * Math.cos(thetaDeg * Math.PI / 180);
+  }
+
+  var PEAK_GAIN = 0.55;
+  // Σήμα ανιχνευτή: υπόβαθρο + περίθλαση, μέσος όρος στο άνοιγμα του ανιχνευτή (±2°).
+  function signal(thetaDeg, V, opts) {
+    var p = Object.assign({}, DEFAULTS, opts || {});
+    var s = 0, n = 0;
+    for (var a = -2; a <= 2.0001; a += 1) {
+      var t = Math.min(90, Math.max(0, thetaDeg + a));
+      var d = p.classical ? 0 : diffraction(t, V, p);
+      s += background(t) + PEAK_GAIN * d; n++;
+    }
+    return s / n;
+  }
+
+  // Γωνία μέγιστου σήματος στο διάστημα [lo, hi] (για έλεγχο και για τον εκπαιδευτικό).
+  function peakAngle(V, opts, lo, hi) {
+    lo = lo || 20; hi = hi || 90;
+    var best = -1, bt = lo;
+    for (var t = lo; t <= hi; t += 0.05) { var s = signal(t, V, opts); if (s > best) { best = s; bt = t; } }
+    return bt;
+  }
+
+  // Προσαρμογή ευθείας από την αρχή: λ = κ·(1/√V)  →  h = κ·√(2 m e)
+  function fitPlanck(rows) {
+    var sxy = 0, sxx = 0;
+    rows.forEach(function (r) {
+      var x = 1 / Math.sqrt(r.V), y = D_ROW * Math.sin(r.theta * Math.PI / 180) * 1e-10;
+      sxy += x * y; sxx += x * x;
+    });
+    if (!sxx) return null;
+    var slope = sxy / sxx;                 // m·V^½
+    return { slope: slope, h: slope * Math.sqrt(2 * ME * QE) };
+  }
+
+  return { H: H, ME: ME, QE: QE, D_ROW: D_ROW, C_LAYER: C_LAYER, DEFAULTS: DEFAULTS,
+           lambdaA: lambdaA, kOf: kOf, diffraction: diffraction, background: background,
+           signal: signal, peakAngle: peakAngle, fitPlanck: fitPlanck };
+})();
+if (typeof module !== 'undefined') module.exports = DG;
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var LEVELS = {
+    gymnasio:     { vmin: 30, vmax: 150, stream: true,
+      note: '<b>Τι βλέπεις:</b> η μπλε καμπύλη δείχνει πόσα ηλεκτρόνια φτάνουν σε κάθε γωνία. Το «εξόγκωμα» είναι η κατεύθυνση όπου τα κύματα των ηλεκτρονίων ενισχύονται.' },
+    lykeio:       { vmin: 30, vmax: 150, stream: false,
+      note: '<b>Μοντέλο Λυκείου:</b> τα ηλεκτρόνια σκεδάζονται από τις σειρές ατόμων της επιφάνειας, σε απόσταση d = 2,15 Å. Ενισχυτική συμβολή έχουμε όταν d·sinθ = nλ.' },
+    panepistimio: { vmin: 20, vmax: 300, stream: false,
+      note: '<b>Κινηματικό μοντέλο:</b> άθροισμα πλατών από 8 σειρές επιφάνειας × 14 επίπεδα (111) με στοίβαξη ABC. Μέσα στο μέταλλο η κινητική ενέργεια γίνεται eV + V₀ (διάθλαση) και το πλάτος εξασθενεί με μέση ελεύθερη διαδρομή Λ.' }
+  };
+  var state = { level: 'lykeio', V: 54, theta: 50, stream: false, classical: false, model: '3d', V0: 13, imfp: 3, rows: [] };
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (x, d) { return x.toFixed(d).replace('.', ','); };
+  var DEG = Math.PI / 180;
+
+  // ---------- χρώματα από τα tokens ----------
+  var C = {};
+  function readTokens() {
+    var cs = getComputedStyle(document.documentElement);
+    ['paper', 'panel', 'ink', 'ink-2', 'rule', 'grid', 'beam', 'crystal', 'signal', 'classic'].forEach(function (k) { C[k] = cs.getPropertyValue('--' + k).trim(); });
+    C.data = cs.getPropertyValue('--font-data').trim();
+    C.body = cs.getPropertyValue('--font-body').trim();
+  }
+
+  // ---------- μοντέλο ----------
+  function opts(extra) {
+    var o = { model: state.level === 'panepistimio' ? state.model : '2d', V0: state.V0, imfp: state.imfp };
+    return Object.assign(o, extra || {});
+  }
+  var curve = [], classicCurve = [], cdf = [];
+  function recompute() {
+    curve = []; classicCurve = []; cdf = [];
+    var o = opts(), oc = opts({ classical: true }), acc = 0;
+    for (var i = 0; i <= 180; i++) {
+      var t = i * 0.5, s = DG.signal(t, state.V, o);
+      curve.push(s); classicCurve.push(DG.signal(t, state.V, oc));
+      if (t >= 12) acc += s;
+      cdf.push(acc);
+    }
+  }
+  function gauss() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function sampleAngle() {
+    var r = Math.random() * cdf[cdf.length - 1], lo = 0, hi = cdf.length - 1;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (cdf[mid] < r) lo = mid + 1; else hi = mid; }
+    return lo * 0.5 + (Math.random() - 0.5) * 0.5;
+  }
+
+  // ---------- καμβάδες ----------
+  function fitCanvas(cv, ratio) {
+    var w = cv.clientWidth || cv.parentElement.clientWidth, h = Math.round(w * ratio), dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px';
+    }
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function font(px, fam, weight) { return (weight || 400) + ' ' + px + 'px ' + (fam || C.body); }
+
+  // ---------- διάταξη ----------
+  var hits = new Float64Array(181), hitTotal = 0, particles = [], lastSpawn = 0;
+  function geom(w, h) {
+    var R = Math.max(120, Math.min(w * 0.6 - 46, h * 0.80 - 52));
+    return { O: { x: w * 0.27, y: h * 0.80 }, R: R };
+  }
+  function drawApparatus() {
+    var cv = $('apparatus'), c = fitCanvas(cv, 0.8), ctx = c.ctx, w = c.w, h = c.h, g = geom(w, h), O = g.O, R = g.R;
+    ctx.clearRect(0, 0, w, h);
+    // βαθμολογημένο τόξο
+    ctx.strokeStyle = C.rule; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(O.x, O.y, R, -Math.PI / 2, 0); ctx.stroke();
+    ctx.fillStyle = C['ink-2']; ctx.font = font(11, C.data); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (var a = 0; a <= 90; a += 5) {
+      var s = Math.sin(a * DEG), co = -Math.cos(a * DEG), L = a % 10 === 0 ? 8 : 4;
+      ctx.beginPath(); ctx.moveTo(O.x + s * R, O.y + co * R); ctx.lineTo(O.x + s * (R - L), O.y + co * (R - L)); ctx.stroke();
+      if (a % 10 === 0 && a >= 20) ctx.fillText(a + '°', O.x + s * (R - 20), O.y + co * (R - 20));
+    }
+    // ιστόγραμμα αφίξεων
+    var maxH = 0; for (var i = 0; i < hits.length; i++) if (hits[i] > maxH) maxH = hits[i];
+    if (maxH > 0) {
+      ctx.strokeStyle = C.signal; ctx.lineWidth = Math.max(1.2, R * 0.0087 * 1.6);
+      for (i = 24; i < hits.length; i++) {
+        if (!hits[i]) continue;
+        var ang = i * 0.5 * DEG, len = 42 * hits[i] / maxH, sx = Math.sin(ang), sy = -Math.cos(ang);
+        ctx.beginPath(); ctx.moveTo(O.x + sx * (R + 3), O.y + sy * (R + 3)); ctx.lineTo(O.x + sx * (R + 3 + len), O.y + sy * (R + 3 + len)); ctx.stroke();
+      }
+    }
+    // κρύσταλλος
+    var cx0 = O.x - w * 0.2, cw = w * 0.62, ch = Math.max(30, h * 0.11);
+    ctx.fillStyle = C.grid; ctx.fillRect(cx0, O.y, cw, ch);
+    ctx.strokeStyle = C.crystal; ctx.lineWidth = 1; ctx.strokeRect(cx0 + 0.5, O.y + 0.5, cw - 1, ch - 1);
+    ctx.fillStyle = C.crystal;
+    var sp = 9, rowsN = Math.floor((ch - 6) / 8);
+    for (var r = 0; r < rowsN; r++) {
+      for (var x = cx0 + 6 + (r % 3) * sp / 3; x < cx0 + cw - 4; x += sp) { ctx.beginPath(); ctx.arc(x, O.y + 6 + r * 8, 1.7, 0, 2 * Math.PI); ctx.fill(); }
+    }
+    ctx.fillStyle = C['ink-2']; ctx.font = font(12); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('Κρύσταλλος Ni, επιφάνεια (111)', cx0, O.y + ch + 6);
+    // πυροβόλο ηλεκτρονίων
+    var gTop = 6, gBot = O.y - R * 0.5, gw = 22;
+    ctx.fillStyle = C.panel; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2;
+    ctx.fillRect(O.x - gw / 2, gTop, gw, gBot - gTop); ctx.strokeRect(O.x - gw / 2, gTop, gw, gBot - gTop);
+    ctx.fillStyle = C.beam; ctx.beginPath(); ctx.arc(O.x, gTop + 12, 4, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.moveTo(O.x - gw / 2 - 5, gTop + 30); ctx.lineTo(O.x + gw / 2 + 5, gTop + 30); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.font = font(12, C.data, 500); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText('V = ' + state.V + ' V', O.x - gw / 2 - 10, gTop + 44);
+    ctx.font = font(12); ctx.fillStyle = C['ink-2'];
+    ctx.fillText('πυροβόλο', O.x - gw / 2 - 8, gTop + 12);
+    // δέσμη
+    ctx.strokeStyle = C.beam; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(O.x, gBot); ctx.lineTo(O.x, O.y); ctx.stroke();
+    // ανιχνευτής
+    var th = state.theta * DEG, P = { x: O.x + Math.sin(th) * R, y: O.y - Math.cos(th) * R };
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = C.classic; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(P.x, P.y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(th);
+    ctx.fillStyle = C.panel; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-9, 2); ctx.lineTo(-9, -14); ctx.lineTo(9, -14); ctx.lineTo(9, 2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-9, 4); ctx.lineTo(-9, -14); ctx.lineTo(9, -14); ctx.lineTo(9, 4); ctx.stroke();
+    ctx.restore();
+    var lx = P.x + Math.sin(th) * 22, ly = P.y - Math.cos(th) * 22;
+    ctx.fillStyle = C.ink; ctx.font = font(12, C.data, 500); ctx.textBaseline = 'middle';
+    ctx.textAlign = state.theta > 60 ? 'right' : 'left';
+    if (state.theta > 60) { lx = P.x - 4; ly = P.y - 26; }
+    ctx.fillText('θ = ' + fmt(state.theta, 1) + '°', lx, ly);
+    // σωματίδια
+    ctx.fillStyle = C.beam;
+    particles.forEach(function (p) {
+      var x, y;
+      if (p.t < 1) { x = O.x; y = gBot + (O.y - gBot) * p.t; }
+      else { var f = p.t - 1, rr = R * f; x = O.x + Math.sin(p.a * DEG) * rr; y = O.y - Math.cos(p.a * DEG) * rr; }
+      ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 2 * Math.PI); ctx.fill();
+    });
+    cv.setAttribute('aria-label', 'Διάταξη: τάση ' + state.V + ' V, ανιχνευτής στις ' + fmt(state.theta, 1) + ' μοίρες, ' + Math.round(hitTotal) + ' ηλεκτρόνια καταγεγραμμένα.');
+  }
+
+  // ---------- πολικό διάγραμμα ----------
+  var SMAX = 1.3, lastReading = 0;
+  function drawPolar() {
+    var cv = $('polar'), c = fitCanvas(cv, 0.86), ctx = c.ctx, w = c.w, h = c.h;
+    var pad = 40, O = { x: pad + 6, y: h - 30 }, R = Math.min(w - pad - 40, h - 62);
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    for (var k = 1; k <= 5; k++) { ctx.beginPath(); ctx.arc(O.x, O.y, R * k * 0.25 / SMAX, -Math.PI / 2, 0); ctx.stroke(); }
+    ctx.fillStyle = C['ink-2']; ctx.font = font(11, C.data); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (var a = 0; a <= 90; a += 10) {
+      var sx = Math.sin(a * DEG), sy = -Math.cos(a * DEG);
+      ctx.strokeStyle = a === 0 || a === 90 ? C.rule : C.grid;
+      ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(O.x + sx * R, O.y + sy * R); ctx.stroke();
+      ctx.fillText(a + '°', O.x + sx * (R + 16), O.y + sy * (R + 14));
+    }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('ένταση (α.μ.)', O.x + R * 0.62, O.y + 8);
+    var rr = function (s) { return R * s / SMAX; }, I0 = 30;
+    ctx.fillStyle = C['ink-2']; ctx.font = font(11); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.save(); ctx.translate(O.x + Math.sin(7.5 * DEG) * R * 0.78, O.y - Math.cos(7.5 * DEG) * R * 0.78); ctx.rotate(-Math.PI / 2 + 7.5 * DEG); ctx.fillText('εκτός εμβέλειας', -40, 0); ctx.restore();
+    // δέσμη
+    ctx.strokeStyle = C.beam; ctx.fillStyle = C.beam; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(O.x - 14, O.y - R * 0.55); ctx.lineTo(O.x - 14, O.y - 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(O.x - 14, O.y - 4); ctx.lineTo(O.x - 18.5, O.y - 13); ctx.lineTo(O.x - 9.5, O.y - 13); ctx.closePath(); ctx.fill();
+    // κλασική πρόβλεψη
+    if (state.classical) {
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = C.classic; ctx.lineWidth = 1.8; ctx.beginPath();
+      classicCurve.forEach(function (s, i) { if (i < I0) return; var t = i * 0.5 * DEG, x = O.x + Math.sin(t) * rr(s), y = O.y - Math.cos(t) * rr(s); if (i > I0) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    // καμπύλη μέτρησης
+    ctx.beginPath(); ctx.moveTo(O.x, O.y);
+    curve.forEach(function (s, i) { if (i < I0) return; var t = i * 0.5 * DEG; ctx.lineTo(O.x + Math.sin(t) * rr(s), O.y - Math.cos(t) * rr(s)); });
+    ctx.closePath(); ctx.globalAlpha = 0.1; ctx.fillStyle = C.signal; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.beginPath();
+    curve.forEach(function (s, i) { if (i < I0) return; var t = i * 0.5 * DEG, x = O.x + Math.sin(t) * rr(s), y = O.y - Math.cos(t) * rr(s); if (i > I0) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.4; ctx.stroke();
+    // ανιχνευτής
+    var th = state.theta * DEG, rd = rr(lastReading || curve[Math.round(state.theta * 2)]);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(O.x + Math.sin(th) * R, O.y - Math.cos(th) * R); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(O.x + Math.sin(th) * rd, O.y - Math.cos(th) * rd, 4.5, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = C.panel; ctx.beginPath(); ctx.arc(O.x + Math.sin(th) * rd, O.y - Math.cos(th) * rd, 2, 0, 2 * Math.PI); ctx.fill();
+    cv.setAttribute('aria-label', 'Πολικό διάγραμμα έντασης για τάση ' + state.V + ' V.');
+  }
+
+  // ---------- σάρωση τάσης ----------
+  function axes(ctx, box, xr, yr, xt, yt, xlab, ylab, xfmt, yfmt) {
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.fillStyle = C['ink-2']; ctx.font = font(11, C.data);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    xt.forEach(function (v) { var x = box.x + (v - xr[0]) / (xr[1] - xr[0]) * box.w; ctx.beginPath(); ctx.moveTo(x, box.y); ctx.lineTo(x, box.y + box.h); ctx.stroke(); ctx.fillText(xfmt(v), x, box.y + box.h + 6); });
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    yt.forEach(function (v) { var y = box.y + box.h - (v - yr[0]) / (yr[1] - yr[0]) * box.h; ctx.beginPath(); ctx.moveTo(box.x, y); ctx.lineTo(box.x + box.w, y); ctx.stroke(); ctx.fillText(yfmt(v), box.x - 6, y); });
+    ctx.strokeStyle = C.rule; ctx.beginPath(); ctx.moveTo(box.x, box.y); ctx.lineTo(box.x, box.y + box.h); ctx.lineTo(box.x + box.w, box.y + box.h); ctx.stroke();
+    ctx.font = font(12); ctx.fillStyle = C['ink-2']; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText(xlab, box.x + box.w, box.y + box.h + 34);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(ylab, box.x - 4, box.y - 8);
+  }
+  function drawVscan() {
+    var cv = $('vscan'); if (!cv.offsetParent) return;
+    var c = fitCanvas(cv, 0.56), ctx = c.ctx, w = c.w, h = c.h;
+    ctx.clearRect(0, 0, w, h);
+    var box = { x: 46, y: 26, w: w - 62, h: h - 68 }, xr = [20, 300], yr = [0, 1.2];
+    axes(ctx, box, xr, yr, [50, 100, 150, 200, 250, 300], [0, 0.4, 0.8, 1.2], 'τάση V (V)', 'ένταση στις ' + fmt(state.theta, 1) + '° (α.μ.)', function (v) { return v; }, function (v) { return fmt(v, 1); });
+    var X = function (v) { return box.x + (v - xr[0]) / (xr[1] - xr[0]) * box.w; }, Y = function (s) { return box.y + box.h - (s - yr[0]) / (yr[1] - yr[0]) * box.h; };
+    var o = opts(), bg = DG.signal(state.theta, 100, opts({ classical: true }));
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = C.classic; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(X(20), Y(bg)); ctx.lineTo(X(300), Y(bg)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (var V = 20; V <= 300; V += 0.5) { var s = DG.signal(state.theta, V, o); if (V === 20) ctx.moveTo(X(V), Y(s)); else ctx.lineTo(X(V), Y(s)); }
+    ctx.stroke();
+    ctx.strokeStyle = C.beam; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(state.V), box.y); ctx.lineTo(X(state.V), box.y + box.h); ctx.stroke();
+    ctx.fillStyle = C.beam; ctx.font = font(11, C.data, 500); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.textBaseline = 'bottom'; ctx.fillText(state.V + ' V', X(state.V) + 4, box.y + box.h - 4);
+  }
+
+  // ---------- τετράδιο ----------
+  function lamExp(theta) { return DG.D_ROW * Math.sin(theta * DEG); }
+  function renderTable() {
+    var tb = $('nbBody'); tb.innerHTML = '';
+    if (!state.rows.length) {
+      var tr = document.createElement('tr'); tr.className = 'empty';
+      tr.innerHTML = '<td colspan="6">Δεν υπάρχουν ακόμη μετρήσεις. Ρυθμίστε τάση, βρείτε το μέγιστο με τον ανιχνευτή και πατήστε «Καταγραφή μέτρησης».</td>';
+      tb.appendChild(tr);
+    }
+    state.rows.forEach(function (r, i) {
+      var le = lamExp(r.theta), ld = DG.lambdaA(r.V), tr = document.createElement('tr');
+      tr.innerHTML = '<td' + (r.ex ? ' class="example"' : '') + '>' + (i + 1) + (r.ex ? ' παρ.' : '') + '</td><td>' + r.V + '</td><td>' + fmt(r.theta, 1) + '</td><td>' + fmt(le, 3) + '</td><td>' + fmt(ld, 3) + '</td><td>' + (le >= ld ? '+' : '−') + fmt(Math.abs(100 * (le / ld - 1)), 1) + '</td>';
+      tb.appendChild(tr);
+    });
+    drawFit(); save();
+  }
+  function drawFit() {
+    var cv = $('fit'); if (!cv.offsetParent) return;
+    var c = fitCanvas(cv, 0.62), ctx = c.ctx, w = c.w, h = c.h;
+    ctx.clearRect(0, 0, w, h);
+    var box = { x: 48, y: 28, w: w - 66, h: h - 72 }, xr = [0, 0.2], yr = [0, 2.4];
+    axes(ctx, box, xr, yr, [0, 0.05, 0.1, 0.15, 0.2], [0, 0.6, 1.2, 1.8, 2.4], '1/√V (V^−½)', 'λ (Å)', function (v) { return fmt(v, 2); }, function (v) { return fmt(v, 1); });
+    var X = function (v) { return box.x + (v - xr[0]) / (xr[1] - xr[0]) * box.w; }, Y = function (s) { return box.y + box.h - (s - yr[0]) / (yr[1] - yr[0]) * box.h; };
+    var kth = DG.lambdaA(1);
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = C.classic; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(0.2), Y(kth * 0.2)); ctx.stroke(); ctx.setLineDash([]);
+    var f = state.rows.length >= 2 ? DG.fitPlanck(state.rows) : null;
+    if (f) {
+      var kA = f.slope * 1e10;
+      ctx.strokeStyle = C.signal; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(0.2), Y(kA * 0.2)); ctx.stroke();
+    }
+    state.rows.forEach(function (r) {
+      var x = X(1 / Math.sqrt(r.V)), y = Y(lamExp(r.theta));
+      ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 2 * Math.PI);
+      if (r.ex) { ctx.fillStyle = C.panel; ctx.fill(); ctx.strokeStyle = C.signal; ctx.lineWidth = 1.6; ctx.stroke(); }
+      else { ctx.fillStyle = C.signal; ctx.fill(); }
+    });
+    var res = $('fitResult');
+    if (!f) { res.textContent = 'Χρειάζονται τουλάχιστον 2 μετρήσεις.'; return; }
+    var dev = 100 * (f.h / DG.H - 1);
+    res.innerHTML = 'h = <span class="num">' + fmt(f.h * 1e34, 3) + '·10⁻³⁴ J·s</span> · απόκλιση από την τιμή αναφοράς <span class="num">' + (dev >= 0 ? '+' : '−') + fmt(Math.abs(dev), 1) + '%</span> (' + state.rows.length + ' μετρήσεις)';
+    cv.setAttribute('aria-label', 'Γραφική παράσταση λ συναρτήσει του 1/√V με ' + state.rows.length + ' μετρήσεις. Κλίση που δίνει h = ' + fmt(f.h * 1e34, 3) + ' επί 10 στη μείον 34 J·s.');
+  }
+  function status(msg) { $('nbStatus').textContent = msg; }
+  function save() { try { localStorage.setItem('dg-notebook', JSON.stringify(state.rows)); } catch (e) {} }
+  function load() { try { var r = JSON.parse(localStorage.getItem('dg-notebook') || '[]'); if (Array.isArray(r)) state.rows = r.filter(function (x) { return x && isFinite(x.V) && isFinite(x.theta); }); } catch (e) {} }
+
+  // ---------- βρόχος ----------
+  function redrawAll() { drawApparatus(); drawPolar(); drawVscan(); drawFit(); }
+  function updateReadouts() {
+    $('vOut').textContent = state.V + ' V'; $('roV').textContent = state.V + ' V';
+    $('tOut').textContent = fmt(state.theta, 1) + '°'; $('roT').textContent = fmt(state.theta, 1) + '°';
+    var lam = DG.lambdaA(state.V); $('roL').textContent = fmt(lam, 3) + ' Å';
+    var sn = lam / DG.D_ROW; $('roPred').textContent = sn <= 1 ? fmt(Math.asin(sn) / DEG, 1) + '°' : '—';
+    $('hitCount').textContent = hitTotal ? Math.round(hitTotal) + ' ηλεκτρόνια' : '';
+  }
+  function readMeter() {
+    var s = DG.signal(state.theta, state.V, opts());
+    lastReading = s * (1 + 0.01 * gauss());
+    $('meterFill').style.width = Math.min(100, 100 * lastReading / SMAX) + '%';
+    $('meterVal').textContent = fmt(lastReading, 3) + ' α.μ.';
+  }
+  function clearHits() { hits.fill(0); hitTotal = 0; particles = []; }
+  function addHits(n) { for (var i = 0; i < n; i++) { var a = sampleAngle(); hits[Math.min(180, Math.max(0, Math.round(a * 2)))]++; } hitTotal += n; }
+  var last = 0;
+  function frame(ts) {
+    var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
+    if (state.stream && !reduceMotion) {
+      if (ts - lastSpawn > 70) { particles.push({ t: 0, a: sampleAngle() }); lastSpawn = ts; }
+      particles.forEach(function (p) { p.t += dt * 1.6; });
+      particles = particles.filter(function (p) {
+        if (p.t >= 2) { hits[Math.min(180, Math.max(0, Math.round(p.a * 2)))]++; hitTotal++; return false; }
+        return true;
+      });
+      drawApparatus(); $('hitCount').textContent = Math.round(hitTotal) + ' ηλεκτρόνια';
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- βαθμίδα ----------
+  function setLevel(lv, fromLoad) {
+    if (!LEVELS[lv]) lv = 'lykeio';
+    state.level = lv; var L = LEVELS[lv];
+    document.querySelectorAll('.levels button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.level === lv ? 'true' : 'false'); });
+    document.querySelectorAll('[data-levels]').forEach(function (el) { el.hidden = el.dataset.levels.split(' ').indexOf(lv) < 0; });
+    var vs = $('vSlider'); vs.min = L.vmin; vs.max = L.vmax;
+    state.V = Math.min(L.vmax, Math.max(L.vmin, state.V)); vs.value = state.V;
+    state.stream = L.stream && !reduceMotion; $('streamToggle').checked = state.stream;
+    $('modelNote').innerHTML = L.note;
+    if (!fromLoad) { try { history.replaceState(null, '', '#' + lv); } catch (e) {} }
+    clearHits(); if (lv === 'gymnasio' && reduceMotion) addHits(1000);
+    recompute(); updateReadouts(); readMeter(); redrawAll(); renderTable();
+  }
+
+  // ---------- συμβάντα ----------
+  function onParam() { clearHits(); recompute(); updateReadouts(); readMeter(); redrawAll(); }
+  $('vSlider').addEventListener('input', function (e) { state.V = +e.target.value; onParam(); });
+  $('tSlider').addEventListener('input', function (e) { state.theta = +e.target.value; updateReadouts(); readMeter(); drawApparatus(); drawPolar(); drawVscan(); });
+  function nudge(d) { state.theta = Math.min(90, Math.max(20, state.theta + d)); $('tSlider').value = state.theta; updateReadouts(); readMeter(); drawApparatus(); drawPolar(); drawVscan(); }
+  $('tMinus').addEventListener('click', function () { nudge(-0.5); });
+  $('tPlus').addEventListener('click', function () { nudge(0.5); });
+  $('streamToggle').addEventListener('change', function (e) { state.stream = e.target.checked; if (!state.stream) { particles = []; drawApparatus(); } });
+  $('classicToggle').addEventListener('change', function (e) { state.classical = e.target.checked; drawPolar(); });
+  $('add1000').addEventListener('click', function () { addHits(1000); updateReadouts(); drawApparatus(); });
+  $('clearHits').addEventListener('click', function () { clearHits(); updateReadouts(); drawApparatus(); });
+  document.querySelectorAll('input[name="model"]').forEach(function (r) { r.addEventListener('change', function (e) { state.model = e.target.value; onParam(); }); });
+  $('v0Slider').addEventListener('input', function (e) { state.V0 = +e.target.value; $('v0Out').textContent = fmt(state.V0, 1) + ' eV'; onParam(); });
+  $('imfpSlider').addEventListener('input', function (e) { state.imfp = +e.target.value; $('imfpOut').textContent = fmt(state.imfp, 1) + ' Å'; onParam(); });
+  $('recordBtn').addEventListener('click', function () {
+    state.rows = state.rows.filter(function (r) { return !r.ex; });
+    state.rows.push({ V: state.V, theta: state.theta });
+    status('Καταγράφηκε: ' + state.V + ' V, θ = ' + fmt(state.theta, 1) + '°.'); renderTable();
+  });
+  $('undoBtn').addEventListener('click', function () { if (state.rows.length) { state.rows.pop(); status('Η τελευταία μέτρηση διαγράφηκε.'); renderTable(); } });
+  $('resetBtn').addEventListener('click', function () { state.rows = []; status('Το τετράδιο άδειασε.'); renderTable(); });
+  $('exampleBtn').addEventListener('click', function () {
+    var o = opts({ model: '2d' });
+    state.rows = [40, 54, 70, 90, 110].map(function (V) { return { V: V, theta: Math.round(2 * (DG.peakAngle(V, o, 20, 90) + 0.7 * gauss())) / 2, ex: true }; });
+    status('Παράδειγμα μετρήσεων' + (state.level === 'panepistimio' ? ' με το μοντέλο επιφάνειας' : '') + ' (σημειώνονται «παρ.»). Η πρώτη δική σας καταγραφή τις αντικαθιστά.'); renderTable();
+  });
+  $('copyBtn').addEventListener('click', function () {
+    var lines = ['#\tV (V)\tθmax (°)\tλπειρ (Å)\tλdB (Å)\tΔιαφορά (%)'];
+    state.rows.forEach(function (r, i) { var le = lamExp(r.theta), ld = DG.lambdaA(r.V); lines.push([i + 1, r.V, fmt(r.theta, 1), fmt(le, 3), fmt(ld, 3), fmt(100 * (le / ld - 1), 1)].join('\t')); });
+    var text = lines.join('\n');
+    var done = function () { status('Ο πίνακας αντιγράφηκε. Επικολλήστε τον σε υπολογιστικό φύλλο.'); };
+    try { navigator.clipboard.writeText(text).then(done, function () { status('Η αντιγραφή δεν επιτράπηκε. Επιλέξτε τον πίνακα και αντιγράψτε τον χειροκίνητα.'); }); }
+    catch (e) { status('Η αντιγραφή δεν επιτράπηκε. Επιλέξτε τον πίνακα και αντιγράψτε τον χειροκίνητα.'); }
+  });
+  document.querySelectorAll('.levels button').forEach(function (b) { b.addEventListener('click', function () { setLevel(b.dataset.level); }); });
+  setInterval(function () { readMeter(); drawPolar(); }, 400);
+
+  // θέμα και μέγεθος
+  readTokens();
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { readTokens(); redrawAll(); });
+  new MutationObserver(function () { readTokens(); redrawAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  var lastW = 0; var ro = new ResizeObserver(function (en) { var cw = en[0].contentRect.width; if (Math.abs(cw - lastW) > 0.5) { lastW = cw; requestAnimationFrame(redrawAll); } }); ro.observe(document.querySelector('.wrap'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawAll);
+
+  load();
+  var h = (location.hash || '').replace('#', '');
+  setLevel(LEVELS[h] ? h : 'lykeio', true);
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

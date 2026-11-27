@@ -407,8 +407,14 @@ def gallery_href(item: dict) -> str:
 def render_gallery_cards(items: list[dict]) -> str:
     cards = []
     for i in items:
+        thumb = ROOT / "gallery" / i["slug"] / "thumb.jpg"
+        img = (
+            f'<a class="thumb" href="{html.escape(gallery_href(i), quote=True)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
+            f'<img src="gallery/{i["slug"]}/thumb.jpg" alt="" width="640" height="400" loading="lazy"></a>'
+            if thumb.exists() else ""
+        )
         cards.append(
-            f'<li><strong>{html.escape(i["title"])}</strong>'
+            f'<li>{img}<strong>{html.escape(i["title"])}</strong>'
             f'<span class="meta">{html.escape(i["topic"])}</span>'
             f'<span class="meta">{html.escape(i["level"])}. Με {html.escape(i["llm"])}, από {html.escape(i["author"])}</span>'
             f'<a class="open" href="{html.escape(gallery_href(i), quote=True)}" target="_blank" rel="noopener">Άνοιγμα προσομοίωσης</a></li>'
@@ -475,12 +481,13 @@ def write_site(meta: dict) -> Path:
         (site / "downloads" / package_name(meta, channel)).write_bytes(zip_bytes(builder(meta)))
     (site / "downloads" / prompt_file_name(meta)).write_text(universal_prompt(meta), encoding="utf-8", newline="\n")
     for item in load_gallery():
-        if item.get("url"):
-            continue
         src = ROOT / "gallery" / item["slug"]
         dest = site / "gallery" / item["slug"]
         dest.mkdir(parents=True)
-        shutil.copy2(src / "index.html", dest / "index.html")
+        if (src / "thumb.jpg").exists():
+            shutil.copy2(src / "thumb.jpg", dest / "thumb.jpg")
+        if not item.get("url"):
+            shutil.copy2(src / "index.html", dest / "index.html")
     (site / ".nojekyll").write_text("", encoding="utf-8")
     return site
 

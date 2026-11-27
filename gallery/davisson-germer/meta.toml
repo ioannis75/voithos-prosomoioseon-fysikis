@@ -8,6 +8,6 @@ consent_date = "2026-11-27"
 license = "CC-BY-4.0"
 group = "creators"
 order = 3
-url = "https://claude.ai/artifact/RGLHasLBDuaY5LGnPZVeJv"
-claude_artifact = "c47f5ea9-0064-4c40-86c2-2cc1531dda23"
-public = false
+# Το αρχείο φορτώνει γραμματοσειρές από το Google Fonts.
+allow_external = ["fonts.googleapis.com", "fonts.gstatic.com"]
+source = "Claude artifact"

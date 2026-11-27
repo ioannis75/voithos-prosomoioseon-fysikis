@@ -132,7 +132,10 @@ ul.plain li{margin:.35rem 0}
 
 /* ------------- πινακοθήκη ------------- */
 .gallery{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem}
-.gallery li{border:1px solid var(--line);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.3rem}
+.gallery li{border:1px solid var(--line);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.3rem;background:#fff}
+.gallery .thumb{display:block;margin:-1rem -1rem .6rem;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;overflow:hidden;background:var(--soft)}
+.gallery .thumb img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.gallery .thumb:hover img{opacity:.92}
 .gallery .meta{font-size:.9rem;color:var(--muted)}
 .gallery a.open{margin-top:auto;padding-top:.5rem;font-weight:600}
 .gal-sub{margin:2.2rem 0 .4rem;font-size:1.15rem}
