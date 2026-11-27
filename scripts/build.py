@@ -379,8 +379,18 @@ def render_feedback(meta: dict) -> str:
     return (
         '<div class="actions"><span class="btn" aria-disabled="true">Η φόρμα ανοίγει σύντομα</span></div>'
         f'<p style="margin-top:1rem">Μέχρι τότε, γράψτε μας τις παρατηρήσεις σας στο '
-        f'<a href="mailto:{email}?subject={html.escape("Βοηθός Προσομοιώσεων: η γνώμη μου")}">{email}</a>.</p>'
+        f'<a href="{html.escape(mailto(meta, "Βοηθός Προσομοιώσεων: η γνώμη μου"), quote=True)}">{email}</a>.</p>'
     )
+
+
+def mailto(meta: dict, subject: str) -> str:
+    """mailto: προς την κύρια επαφή, με cc σε όλους τους cc_emails."""
+    from urllib.parse import quote
+    p = meta["project"]
+    query = f"subject={quote(subject)}"
+    if p.get("cc_emails"):
+        query = "cc=" + ",".join(p["cc_emails"]) + "&" + query
+    return f'mailto:{p["contact_email"]}?{query}'
 
 
 def render_contacts(meta: dict) -> str:
@@ -446,6 +456,7 @@ def render_site(meta: dict) -> str:
         "@@CONTACT_NAME@@": html.escape(meta["project"]["contact_name"]),
         "@@CONTACTS@@": render_contacts(meta),
         "@@CONTACT_EMAIL@@": meta["project"]["contact_email"],
+        "@@MAILTO_SIM@@": html.escape(mailto(meta, "Βοηθός Προσομοιώσεων: η προσομοίωσή μου"), quote=True),
     }
     for key, value in replacements.items():
         page = page.replace(key, value)

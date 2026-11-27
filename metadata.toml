@@ -47,6 +47,8 @@ site_url = "https://ioannis75.github.io/voithos-prosomoioseon-fysikis/"
 # Εδώ στέλνονται αρχεία HTML και ερωτήσεις.
 contact_name = "Ιωάννης Θεοδώνης"
 contact_email = "ioannis.theodonis@gmail.com"
+# Κοινοποίηση (cc) σε κάθε email της σελίδας και σε κάθε αυτόματη ειδοποίηση.
+cc_emails = ["avelentz@gmail.com", "alexisepe@gmail.com"]
 # Όλες οι επαφές που εμφανίζονται στη σελίδα.
 contacts = [
   { name = "Ιωάννης Θεοδώνης", email = "ioannis.theodonis@gmail.com" },

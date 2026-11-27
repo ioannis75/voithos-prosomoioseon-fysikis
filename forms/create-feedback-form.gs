@@ -137,3 +137,42 @@ function updateConfirmationMessage() {
   );
   Logger.log('OK: ' + FormApp.openById('12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4').getConfirmationMessage());
 }
+
+var FORM_ID = '12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4';
+var NOTIFY_TO = 'ioannis.theodonis@gmail.com';
+var NOTIFY_CC = 'avelentz@gmail.com,alexisepe@gmail.com';
+var SHEET_URL = 'https://docs.google.com/spreadsheets/d/12PJBnfKHHVKLZkKvAh45TxhiFK67jobLarIvFbz7phI/edit';
+
+/** Εγκαθιστά (μία φορά) την αυτόματη ειδοποίηση για κάθε νέα απάντηση. */
+function installNotifications() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'notifyOnResponse') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('notifyOnResponse').forForm(FORM_ID).onFormSubmit().create();
+  MailApp.sendEmail({
+    to: NOTIFY_TO,
+    cc: NOTIFY_CC,
+    subject: 'Βοηθός Προσομοιώσεων: ενεργοποιήθηκαν οι ειδοποιήσεις της φόρμας',
+    body: 'Από τώρα κάθε νέα απάντηση στη φόρμα της πιλοτικής θα στέλνεται αυτόματα με email ' +
+      'στον Ιωάννη Θεοδώνη, με κοινοποίηση στον Θανάση Βελέντζα και στον Νίκο Αλέξη.\n\n' +
+      'Όλες οι απαντήσεις: ' + SHEET_URL + '\nΣελίδα: https://ioannis75.github.io/voithos-prosomoioseon-fysikis/'
+  });
+  Logger.log('OK: trigger εγκαταστάθηκε, δοκιμαστικό email στάλθηκε');
+}
+
+/** Τρέχει αυτόματα σε κάθε απάντηση· στέλνει τις απαντήσεις με email. */
+function notifyOnResponse(e) {
+  var lines = e.response.getItemResponses().map(function (r) {
+    var a = r.getResponse();
+    if (Array.isArray(a)) a = a.map(function (x) { return Array.isArray(x) ? x.join(', ') : x; }).join(' | ');
+    return '• ' + r.getItem().getTitle() + '\n  ' + (a === '' || a === null ? '—' : a);
+  });
+  MailApp.sendEmail({
+    to: NOTIFY_TO,
+    cc: NOTIFY_CC,
+    subject: 'Βοηθός Προσομοιώσεων: νέα απάντηση στη φόρμα',
+    body: 'Νέα απάντηση στη φόρμα της πιλοτικής (' +
+      Utilities.formatDate(e.response.getTimestamp(), 'Europe/Athens', 'dd/MM/yyyy HH:mm') + ').\n\n' +
+      lines.join('\n\n') + '\n\nΌλες οι απαντήσεις: ' + SHEET_URL
+  });
+}
