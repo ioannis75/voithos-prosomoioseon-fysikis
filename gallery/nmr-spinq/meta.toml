@@ -1,0 +1,11 @@
+title = "Από τα bits στα qubits: κβαντικός υπολογιστής NMR"
+topic = "Κβαντικός υπολογισμός NMR (SpinQ Gemini)"
+level = "Λύκειο, Πανεπιστήμιο"
+author = "Ιωάννης Θεοδώνης"
+llm = "Claude"
+consent = "ναι, με το όνομά μου"
+consent_date = "2026-11-27"
+license = "CC-BY-4.0"
+group = "creators"
+order = 1
+url = "https://ioannis75.github.io/bits-to-qubits/"

@@ -135,6 +135,9 @@ ul.plain li{margin:.35rem 0}
 .gallery li{border:1px solid var(--line);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.3rem}
 .gallery .meta{font-size:.9rem;color:var(--muted)}
 .gallery a.open{margin-top:auto;padding-top:.5rem;font-weight:600}
+.gal-sub{margin:2.2rem 0 .4rem;font-size:1.15rem}
+.form-frame{margin-top:1.2rem;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.form-frame iframe{display:block;width:100%;height:min(80vh,1400px);border:0}
 .empty{border:1.5px dashed var(--grid-strong);border-radius:10px;padding:1.2rem 1.3rem;max-width:68ch;margin-top:1.2rem}
 
 footer{border-top:1px solid var(--line);padding:2.5rem 0 3rem;font-size:.92rem;color:var(--muted)}
@@ -231,7 +234,7 @@ footer strong{color:var(--ink);display:block;margin-bottom:.2rem}
       <h2 id="gnomi-h">Η γνώμη σας</h2>
       <p>Θέλουμε να μάθουμε αν ο βοηθός κατάλαβε τι χρειαζόσασταν, αν το αποτέλεσμα ήταν σωστό και κατάλληλο για την τάξη, και αν θα το χρησιμοποιούσατε. Η φόρμα είναι ανώνυμη, δεν χρειάζεται λογαριασμό και παίρνει περίπου 5 λεπτά.</p>
 @@FEEDBACK@@
-      <p class="muted" style="margin-top:1.2rem">Θέλετε να μας στείλετε την προσομοίωση που φτιάξατε; Στείλτε το αρχείο HTML στο <a href="mailto:@@CONTACT_EMAIL@@">@@CONTACT_EMAIL@@</a>. Αν συμφωνείτε, θα μπει στην πινακοθήκη παρακάτω.</p>
+      <p class="muted" style="margin-top:1.2rem">Θέλετε να μοιραστείτε την προσομοίωση που φτιάξατε; Δώστε μας σύνδεσμο μέσα στη φόρμα ή στείλτε το αρχείο HTML στο <a href="mailto:@@CONTACT_EMAIL@@">@@CONTACT_EMAIL@@</a>. Με τη συγκατάθεσή σας θα μπει στην <a href="#pinakothiki">πινακοθήκη</a>.</p>
       <div class="actions">
         <button class="btn small ghost" id="share" type="button">Στείλτε τη σελίδα σε συνάδελφο</button>
       </div>
@@ -241,8 +244,8 @@ footer strong{color:var(--ink);display:block;margin-bottom:.2rem}
 
 <section id="pinakothiki" aria-labelledby="gal-h">
   <div class="wrap">
-    <h2 id="gal-h">Προσομοιώσεις που έφτιαξαν εκπαιδευτικοί</h2>
-    <p class="prose muted">Φτιάχτηκαν με τον βοηθό και μοιράζονται με άδεια CC BY 4.0. Ανοίγουν σε κάθε browser, χωρίς εγκατάσταση.</p>
+    <h2 id="gal-h">Πινακοθήκη προσομοιώσεων</h2>
+    <p class="prose muted">Μοιράζονται με άδεια CC BY 4.0 και ανοίγουν σε κάθε browser, χωρίς εγκατάσταση. Χρησιμοποιήστε τες ελεύθερα στην τάξη σας.</p>
 <!--@GALLERY-->
   </div>
 </section>
@@ -250,7 +253,7 @@ footer strong{color:var(--ink);display:block;margin-bottom:.2rem}
 <footer>
   <div class="wrap cols">
     <div><strong>Δημιουργοί</strong>Αθανάσιος Βελέντζας, Ιωάννης Θεοδώνης<br>Σχολή Εφαρμοσμένων Μαθηματικών και Φυσικών Επιστημών, ΕΜΠ</div>
-    <div><strong>Επικοινωνία</strong>@@CONTACT_NAME@@<br><a href="mailto:@@CONTACT_EMAIL@@">@@CONTACT_EMAIL@@</a></div>
+    <div><strong>Επικοινωνία</strong>@@CONTACTS@@</div>
     <div><strong>Ανοιχτό και δωρεάν</strong>Περιεχόμενο με άδεια CC BY 4.0, κώδικας με MIT. Η σελίδα δεν έχει cookies ούτε στατιστικά επισκεψιμότητας. <a href="@@REPO@@">Κώδικας και τεκμηρίωση</a></div>
   </div>
 </footer>
@@ -277,6 +280,22 @@ footer strong{color:var(--ink);display:block;margin-bottom:.2rem}
     b.addEventListener("click", () => copyText(prompt, b, "Αντιγράφηκαν. Επικολλήστε τες σε νέα συνομιλία.")));
   document.querySelectorAll("[data-copy-text]").forEach(b =>
     b.addEventListener("click", () => copyText(b.getAttribute("data-copy-text"), b, "Αντιγράφηκε")));
+  const openForm = document.getElementById("open-form");
+  if (openForm) openForm.addEventListener("click", () => {
+    const box = document.getElementById("form-frame");
+    if (!box.firstChild) {
+      const f = document.createElement("iframe");
+      f.src = openForm.getAttribute("data-src");
+      f.title = "Φόρμα: η γνώμη σας για τον βοηθό";
+      f.loading = "lazy";
+      box.appendChild(f);
+    }
+    const show = box.hidden;
+    box.hidden = !show;
+    openForm.setAttribute("aria-expanded", String(show));
+    openForm.textContent = show ? "Κλείσιμο φόρμας" : "Συμπληρώστε τη φόρμα εδώ";
+    if (show) box.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
   const share = document.getElementById("share");
   share.addEventListener("click", async () => {
     const data = { title: document.title, text: "Δοκίμασε αυτόν τον βοηθό προσομοιώσεων Φυσικής και πες τη γνώμη σου:", url: location.href.split("#")[0] };

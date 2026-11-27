@@ -295,13 +295,15 @@ def load_llms() -> list[dict]:
     return tomllib.loads(read_text(ROOT / "platforms" / "llms.toml"))["llm"]
 
 
-def load_gallery() -> list[dict]:
+def load_gallery(include_hidden: bool = False) -> list[dict]:
+    """Οι προσομοιώσεις της πινακοθήκης. Όσες έχουν public = false δεν εμφανίζονται."""
     items = []
     for meta_file in sorted((ROOT / "gallery").glob("*/meta.toml")):
         item = tomllib.loads(read_text(meta_file))
         item["slug"] = meta_file.parent.name
-        items.append(item)
-    return sorted(items, key=lambda i: i.get("consent_date", ""), reverse=True)
+        if include_hidden or item.get("public", True):
+            items.append(item)
+    return sorted(items, key=lambda i: (i.get("order", 999), i.get("consent_date", "")))
 
 
 def inline_md(text: str) -> str:
@@ -365,7 +367,15 @@ def render_feedback(meta: dict) -> str:
     url = meta["project"].get("feedback_form_url", "")
     email = meta["project"]["contact_email"]
     if url:
-        return f'<div class="actions"><a class="btn" href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">Συμπληρώστε τη φόρμα</a></div>'
+        sep = "&" if "?" in url else "?"
+        embed = html.escape(f"{url}{sep}embedded=true", quote=True)
+        return (
+            '<div class="actions">'
+            f'<button class="btn" type="button" id="open-form" data-src="{embed}" aria-expanded="false" aria-controls="form-frame">Συμπληρώστε τη φόρμα εδώ</button>'
+            f'<a class="btn ghost" href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">Άνοιγμα σε νέα καρτέλα</a>'
+            '</div>'
+            '<div id="form-frame" class="form-frame" hidden></div>'
+        )
     return (
         '<div class="actions"><span class="btn" aria-disabled="true">Η φόρμα ανοίγει σύντομα</span></div>'
         f'<p style="margin-top:1rem">Μέχρι τότε, γράψτε μας τις παρατηρήσεις σας στο '
@@ -373,23 +383,49 @@ def render_feedback(meta: dict) -> str:
     )
 
 
-def render_gallery() -> str:
-    items = load_gallery()
-    if not items:
-        return (
-            '<div class="empty"><strong>Η πινακοθήκη μόλις ξεκίνησε.</strong> '
-            "Φτιάξατε μια προσομοίωση που σας άρεσε; Στείλτε μας το αρχείο HTML και πείτε μας αν "
-            "θέλετε να εμφανίζεται με το όνομά σας ή ανώνυμα. Η δική σας μπορεί να είναι η πρώτη.</div>"
-        )
+def render_contacts(meta: dict) -> str:
+    return "<br>".join(
+        f'{html.escape(c["name"])}, <a href="mailto:{c["email"]}">{c["email"]}</a>'
+        for c in meta["project"]["contacts"]
+    )
+
+
+def gallery_href(item: dict) -> str:
+    return item["url"] if item.get("url") else f'gallery/{item["slug"]}/'
+
+
+def render_gallery_cards(items: list[dict]) -> str:
     cards = []
     for i in items:
         cards.append(
             f'<li><strong>{html.escape(i["title"])}</strong>'
-            f'<span class="meta">{html.escape(i["level"])}, {html.escape(i["topic"])}</span>'
-            f'<span class="meta">Με {html.escape(i["llm"])}. Από: {html.escape(i["author"])}</span>'
-            f'<a class="open" href="gallery/{i["slug"]}/" target="_blank" rel="noopener">Άνοιγμα προσομοίωσης</a></li>'
+            f'<span class="meta">{html.escape(i["topic"])}</span>'
+            f'<span class="meta">{html.escape(i["level"])}. Με {html.escape(i["llm"])}, από {html.escape(i["author"])}</span>'
+            f'<a class="open" href="{html.escape(gallery_href(i), quote=True)}" target="_blank" rel="noopener">Άνοιγμα προσομοίωσης</a></li>'
         )
     return '<ul class="gallery">' + "".join(cards) + "</ul>"
+
+
+def render_gallery() -> str:
+    items = load_gallery()
+    creators = [i for i in items if i.get("group") == "creators"]
+    teachers = [i for i in items if i.get("group", "teachers") == "teachers"]
+    out = []
+    if creators:
+        out.append('<h3 class="gal-sub">Όσο αναπτύσσαμε τον βοηθό</h3>')
+        out.append('<p class="prose muted">Προσομοιώσεις που φτιάξαμε για τα εργαστήρια του ΕΜΠ και για συνέδρια. Από αυτές προέκυψαν οι κανόνες του βοηθού.</p>')
+        out.append(render_gallery_cards(creators))
+    out.append('<h3 class="gal-sub">Από εκπαιδευτικούς</h3>')
+    if teachers:
+        out.append(render_gallery_cards(teachers))
+    else:
+        out.append(
+            '<div class="empty"><strong>Η δική σας μπορεί να είναι η πρώτη.</strong> '
+            "Φτιάξατε με τον βοηθό μια προσομοίωση που σας άρεσε; Στη φόρμα μπορείτε να μας δώσετε σύνδεσμο "
+            "(π.χ. από το Google Drive) ή να μας στείλετε το αρχείο HTML με email. Πείτε μας αν θέλετε να φαίνεται "
+            "με το όνομά σας ή ανώνυμα. Την ελέγχουμε και την προσθέτουμε.</div>"
+        )
+    return "\n".join(out)
 
 
 def prompt_file_name(meta: dict) -> str:
@@ -408,6 +444,7 @@ def render_site(meta: dict) -> str:
         "@@SITE_URL@@": meta["project"]["site_url"],
         "@@REPO@@": meta["project"]["repository"],
         "@@CONTACT_NAME@@": html.escape(meta["project"]["contact_name"]),
+        "@@CONTACTS@@": render_contacts(meta),
         "@@CONTACT_EMAIL@@": meta["project"]["contact_email"],
     }
     for key, value in replacements.items():
@@ -427,6 +464,8 @@ def write_site(meta: dict) -> Path:
         (site / "downloads" / package_name(meta, channel)).write_bytes(zip_bytes(builder(meta)))
     (site / "downloads" / prompt_file_name(meta)).write_text(universal_prompt(meta), encoding="utf-8", newline="\n")
     for item in load_gallery():
+        if item.get("url"):
+            continue
         src = ROOT / "gallery" / item["slug"]
         dest = site / "gallery" / item["slug"]
         dest.mkdir(parents=True)

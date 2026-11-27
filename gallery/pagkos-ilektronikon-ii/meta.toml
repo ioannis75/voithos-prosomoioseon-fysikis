@@ -1,0 +1,12 @@
+title = "Πάγκος Ηλεκτρονικών ΙΙ"
+topic = "Εικονικός πάγκος για τις ασκήσεις Α1–Α4"
+level = "Πανεπιστήμιο"
+author = "Ιωάννης Θεοδώνης"
+llm = "Claude"
+consent = "ναι, με το όνομά μου"
+consent_date = "2026-11-27"
+license = "CC-BY-4.0"
+group = "creators"
+order = 2
+# Το αρχείο φορτώνει γραμματοσειρές από το Google Fonts.
+allow_external = ["fonts.googleapis.com", "fonts.gstatic.com"]

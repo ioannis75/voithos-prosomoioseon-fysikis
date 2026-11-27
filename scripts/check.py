@@ -149,10 +149,12 @@ def check_links() -> None:
 
 MAIN_LLMS = {"ChatGPT", "Claude", "Gemini"}
 GALLERY_FIELDS = ["title", "topic", "level", "llm", "author", "consent", "consent_date", "license"]
-EXTERNAL_RE = re.compile(
-    r"""(?:src|href|action)\s*=\s*["']\s*(?:https?:)?//|fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|@import\s+url""",
+# Φόρτωση πόρων από αλλού: src=, <link href=>, @import, url(). Οι απλοί σύνδεσμοι <a href> επιτρέπονται.
+EXTERNAL_LOAD_RE = re.compile(
+    r"""(?:\bsrc\s*=\s*["']?|<link\b[^>]*\bhref\s*=\s*["']?|@import\s+(?:url\()?["']?|url\(\s*["']?)(?:https?:)?//(?P<host>[^/"'\s)>]+)""",
     re.IGNORECASE,
 )
+DATA_SEND_RE = re.compile(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|new\s+WebSocket", re.IGNORECASE)
 
 
 def check_site(meta: dict) -> None:
@@ -172,7 +174,7 @@ def check_site(meta: dict) -> None:
                 err(f"platforms/llms.toml «{l['name']}/{o.get('label')}»: άγνωστο package '{o.get('package')}'")
             if not 1 <= len(o.get("steps", [])) <= 4:
                 err(f"platforms/llms.toml «{l['name']}/{o.get('label')}»: 1–4 βήματα, όχι {len(o.get('steps', []))}")
-    for item in build.load_gallery():
+    for item in build.load_gallery(include_hidden=True):
         where = f"gallery/{item['slug']}"
         for f in GALLERY_FIELDS:
             if not str(item.get(f, "")).strip():
@@ -181,12 +183,26 @@ def check_site(meta: dict) -> None:
             err(f"{where}: δεν υπάρχει συγκατάθεση «ναι»· δεν δημοσιεύεται")
         if item.get("license") != "CC-BY-4.0":
             err(f"{where}: η άδεια πρέπει να είναι CC-BY-4.0")
+        if item.get("group", "teachers") not in {"creators", "teachers"}:
+            err(f"{where}: group πρέπει να είναι creators ή teachers")
         page = ROOT / "gallery" / item["slug"] / "index.html"
-        if not page.exists():
-            err(f"{where}: λείπει το index.html")
+        if item.get("url"):
+            if not str(item["url"]).startswith("https://"):
+                err(f"{where}: το url πρέπει να ξεκινά με https://")
+            if page.exists():
+                warn(f"{where}: έχει και url και index.html· η σελίδα χρησιμοποιεί το url")
             continue
-        for m in EXTERNAL_RE.finditer(build.read_text(page)):
-            err(f"{where}/index.html: εξωτερική σύνδεση ή αποστολή δεδομένων («{m.group(0)}»): ελέγξτε το πριν δημοσιευτεί")
+        if not page.exists():
+            err(f"{where}: λείπει index.html ή url")
+            continue
+        allowed = set(item.get("allow_external", []))
+        text = build.read_text(page)
+        for m in EXTERNAL_LOAD_RE.finditer(text):
+            host = m.group("host")
+            if host not in allowed:
+                err(f"{where}/index.html: φορτώνει από {host}. Αν είναι αποδεκτό, προσθέστε το στο allow_external")
+        for m in DATA_SEND_RE.finditer(text):
+            err(f"{where}/index.html: πιθανή αποστολή δεδομένων («{m.group(0)}»)· ελέγξτε το πριν δημοσιευτεί")
     page = build.render_site(meta)
     for leftover in re.findall(r"@@[A-Z_]+@@|<!--@[A-Z_]+-->", page):
         err(f"site/index.html: έμεινε placeholder {leftover}")
