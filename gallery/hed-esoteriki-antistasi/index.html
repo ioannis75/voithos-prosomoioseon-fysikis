@@ -1,0 +1,72 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Εικονικό πείραμα — Άγνωστη ηλεκτρική πηγή</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#1c3446;background:#eef5fa}*{box-sizing:border-box}body{margin:0;padding:22px}.app{max-width:1000px;margin:auto;background:white;border-radius:18px;padding:24px;box-shadow:0 5px 28px #c4d6e2}h1{margin:0 0 8px;font-size:27px}p{line-height:1.55}.sub{color:#526c7f}.layout{display:grid;grid-template-columns:1fr 260px;gap:20px}.panel{border:1px solid #cbdce6;border-radius:14px;padding:14px;background:#f9fcff}.diagram{width:100%;height:auto}.wire{stroke:#29495f;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}.device{fill:#fff;stroke:#29495f;stroke-width:3}.measure{font-size:23px;fill:#075b91;font-weight:700}.lbl{font-size:21px;fill:#29495f;font-weight:bold}.small{font-size:16px;fill:#456479}input[type=range]{width:100%;accent-color:#0876b6}button{background:#096ca7;border:0;color:white;padding:11px 15px;border-radius:9px;font-weight:bold;cursor:pointer}button:hover{background:#075680}button.secondary{background:#e7f1f8;color:#194e70}button:disabled{opacity:.5;cursor:default}.value{font-size:26px;font-weight:bold;color:#075b91}table{border-collapse:collapse;width:100%;margin-top:10px}td,th{border:1px solid #c7d8e4;padding:8px;text-align:center}th{background:#e7f1f8}.tip{background:#edf7ff;border-left:4px solid #0b79bd;padding:12px;margin-top:18px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.foot{font-size:13px;color:#667e8d}@media(max-width:740px){.layout{grid-template-columns:1fr}.app{padding:14px}body{padding:8px}.measure{font-size:20px}}@media print{body{background:white}.app{box-shadow:none}.actions,.controls{display:none}}
+</style></head><body><main class="app">
+<h1>Προσδιορισμός ΗΕΔ και εσωτερικής αντίστασης</h1>
+<p class="sub">Εικονικό πείραμα · Β΄ Λυκείου · Η πηγή έχει άγνωστα χαρακτηριστικά.</p>
+<div class="layout"><section class="panel"><svg class="diagram" viewBox="0 0 720 440" role="img" aria-label="Ηλεκτρικό κύκλωμα: πραγματική πηγή, μεταβλητή εξωτερική αντίσταση, αμπερόμετρο σε σειρά και βολτόμετρο στους πόλους της πηγής">
+<!-- upper loop -->
+<path class="wire" d="M95 312 V83 H264 M354 83 H555 V151 M555 213 V312"/>
+<rect x="264" y="62" width="90" height="42" rx="4" class="device"/>
+<path d="M273 71 l12 24 l12 -24 l12 24 l12 -24 l12 24" fill="none" stroke="#c5772d" stroke-width="2.5"/>
+<text x="310" y="47" class="lbl" text-anchor="middle">R</text>
+<circle cx="555" cy="182" r="31" class="device"/><text x="555" y="190" class="lbl" text-anchor="middle">A</text>
+<text id="ammeter" x="602" y="189" class="measure">0,00 A</text>
+<!-- source: two vertical unequal plates, not crossed by wires -->
+<path class="wire" d="M95 312 H198 M230 312 H555"/>
+<path d="M198 283 V341 M230 294 V330" stroke="#29495f" stroke-width="4" fill="none"/>
+<text x="185" y="274" class="small">+</text><text x="237" y="338" class="small">−</text>
+<text x="215" y="368" class="small" text-anchor="middle">Άγνωστη πηγή</text>
+<!-- voltmeter parallel between the source's two terminals (external battery terminal pair) -->
+<path class="wire" d="M95 312 V408 H290 M352 408 H555 V312"/>
+<circle cx="321" cy="408" r="31" class="device"/><text x="321" y="416" class="lbl" text-anchor="middle">V</text>
+<text id="voltmeter" x="370" y="381" class="measure">0,00 V</text>
+<circle cx="95" cy="312" r="5" fill="#29495f"/><circle cx="555" cy="312" r="5" fill="#29495f"/>
+</svg>
+<p class="foot">Οι τιμές ΗΕΔ και εσωτερικής αντίστασης δεν εμφανίζονται. Οι ενδείξεις έχουν πεπερασμένη ακρίβεια.</p></section>
+<aside class="panel controls"><h2 style="margin-top:0">Ρύθμιση</h2><label for="resistance"><strong>Εξωτερική αντίσταση R</strong></label><div class="value" id="resVal">12 Ω</div>
+<input id="resistance" type="range" min="3" max="30" step="1" value="12" aria-label="Εξωτερική αντίσταση">
+<p class="sub">Μετακίνησε το χειριστήριο και διάβασε τα δύο όργανα.</p>
+<button id="record">Καταγραφή μέτρησης</button><p id="message" aria-live="polite" class="foot"></p>
+</aside></div>
+<div class="tip"><strong>Ερευνητικό ερώτημα:</strong> Πώς μπορούμε να προσδιορίσουμε την ΗΕΔ και την εσωτερική αντίσταση μιας πηγής από μετρήσεις έντασης και πολικής τάσης; Κατέγραψε 6–8 διαφορετικές μετρήσεις και κατασκεύασε μόνος/η σου τη γραφική παράσταση V<sub>π</sub>–I.</div>
+<h2>Πίνακας μετρήσεων</h2><table><thead><tr><th>α/α</th><th>R (Ω)</th><th>I (A)</th><th>V<sub>π</sub> (V)</th></tr></thead><tbody id="rows"><tr><td colspan="4">Δεν έχουν καταγραφεί μετρήσεις.</td></tr></tbody></table>
+<div class="actions"><button class="secondary" id="undo">Αφαίρεση τελευταίας</button><button class="secondary" id="clear">Καθαρισμός πίνακα</button><button class="secondary" id="print">Εκτύπωση πίνακα</button></div>
+<p class="foot">Η εφαρμογή λειτουργεί τοπικά χωρίς σύνδεση στο διαδίκτυο. Η μικρή απόκλιση στις ενδείξεις είναι αναπαραγώγιμη για κάθε τιμή R, ώστε να διευκολύνεται η καταγραφή.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const E=6.4,r=1.35; // Κρυφές παράμετροι του υπολογιστικού μοντέλου, όχι εμφανιζόμενες στην οθόνη.
+const measurements=[];
+const fmt=(x,n=2)=>x.toFixed(n).replace('.',',');
+function reading(R){
+  const idealI=E/(R+r), idealV=E-r*idealI;
+  // Μικρές, σταθερές ανά ρύθμιση αποκλίσεις, συμβατές με αναγνώσεις οργάνων.
+  const I=Math.max(0,idealI+0.0032*Math.sin(R*2.73+0.4));
+  const V=Math.max(0,idealV+0.018*Math.sin(R*1.91+1.2));
+  return {R,I:Number(I.toFixed(2)),V:Number(V.toFixed(2))};
+}
+function current(){return reading(Number($('resistance').value))}
+function update(){
+ const m=current();$('resVal').textContent=m.R+' Ω';
+ $('ammeter').textContent=fmt(m.I)+' A';$('voltmeter').textContent=fmt(m.V)+' V';
+ $('record').disabled=measurements.some(x=>x.R===m.R)||measurements.length>=8;
+}
+function render(){
+ const b=$('rows');b.replaceChildren();
+ if(!measurements.length){let tr=b.insertRow();let td=tr.insertCell();td.colSpan=4;td.textContent='Δεν έχουν καταγραφεί μετρήσεις.'}
+ measurements.forEach((m,i)=>{let tr=b.insertRow();[i+1,m.R,fmt(m.I),fmt(m.V)].forEach(v=>tr.insertCell().textContent=v)});
+ update();
+}
+$('resistance').addEventListener('input',update);
+$('record').addEventListener('click',()=>{
+ const m=current();if(measurements.some(x=>x.R===m.R)||measurements.length>=8)return;
+ measurements.push(m);$('message').textContent='Καταγράφηκε η μέτρηση '+measurements.length+' από 8.';render();
+});
+$('undo').addEventListener('click',()=>{measurements.pop();$('message').textContent='';render()});
+$('clear').addEventListener('click',()=>{measurements.length=0;$('message').textContent='';render()});
+$('print').addEventListener('click',()=>window.print());
+render();
+</script></body></html>

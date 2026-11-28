@@ -417,7 +417,10 @@ def render_gallery_cards(items: list[dict]) -> str:
             f'<li>{img}<strong>{html.escape(i["title"])}</strong>'
             f'<span class="meta">{html.escape(i["topic"])}</span>'
             f'<span class="meta">{html.escape(i["level"])}. Με {html.escape(i["llm"])}, από {html.escape(i["author"])}</span>'
-            f'<a class="open" href="{html.escape(gallery_href(i), quote=True)}" target="_blank" rel="noopener">Άνοιγμα προσομοίωσης</a></li>'
+            f'<a class="open" href="{html.escape(gallery_href(i), quote=True)}" target="_blank" rel="noopener">Άνοιγμα προσομοίωσης</a>'
+            + (f'<a class="open" href="gallery/{i["slug"]}/{html.escape(i["worksheet"], quote=True)}" target="_blank" rel="noopener">Φύλλο εργασίας</a>'
+               if i.get("worksheet") else "")
+            + "</li>"
         )
     return '<ul class="gallery">' + "".join(cards) + "</ul>"
 
@@ -488,6 +491,8 @@ def write_site(meta: dict) -> Path:
             shutil.copy2(src / "thumb.jpg", dest / "thumb.jpg")
         if not item.get("url"):
             shutil.copy2(src / "index.html", dest / "index.html")
+        if item.get("worksheet"):
+            shutil.copy2(src / item["worksheet"], dest / item["worksheet"])
     (site / ".nojekyll").write_text("", encoding="utf-8")
     return site
 

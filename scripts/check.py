@@ -186,6 +186,13 @@ def check_site(meta: dict) -> None:
         if item.get("group", "teachers") not in {"creators", "teachers"}:
             err(f"{where}: group πρέπει να είναι creators ή teachers")
         page = ROOT / "gallery" / item["slug"] / "index.html"
+        pages = [page]
+        if item.get("worksheet"):
+            ws = ROOT / "gallery" / item["slug"] / item["worksheet"]
+            if not re.fullmatch(r"[a-z0-9-]+\.html", item["worksheet"]) or not ws.exists():
+                err(f"{where}: το worksheet πρέπει να είναι αρχείο .html στον ίδιο φάκελο")
+            else:
+                pages.append(ws)
         if item.get("url"):
             if not str(item["url"]).startswith("https://"):
                 err(f"{where}: το url πρέπει να ξεκινά με https://")
@@ -196,13 +203,14 @@ def check_site(meta: dict) -> None:
             err(f"{where}: λείπει index.html ή url")
             continue
         allowed = set(item.get("allow_external", []))
-        text = build.read_text(page)
-        for m in EXTERNAL_LOAD_RE.finditer(text):
-            host = m.group("host")
-            if host not in allowed:
-                err(f"{where}/index.html: φορτώνει από {host}. Αν είναι αποδεκτό, προσθέστε το στο allow_external")
-        for m in DATA_SEND_RE.finditer(text):
-            err(f"{where}/index.html: πιθανή αποστολή δεδομένων («{m.group(0)}»)· ελέγξτε το πριν δημοσιευτεί")
+        for pg in pages:
+            text = build.read_text(pg)
+            for m in EXTERNAL_LOAD_RE.finditer(text):
+                host = m.group("host")
+                if host not in allowed:
+                    err(f"{where}/{pg.name}: φορτώνει από {host}. Αν είναι αποδεκτό, προσθέστε το στο allow_external")
+            for m in DATA_SEND_RE.finditer(text):
+                err(f"{where}/{pg.name}: πιθανή αποστολή δεδομένων («{m.group(0)}»)· ελέγξτε το πριν δημοσιευτεί")
     page = build.render_site(meta)
     for leftover in re.findall(r"@@[A-Z_]+@@|<!--@[A-Z_]+-->", page):
         err(f"site/index.html: έμεινε placeholder {leftover}")

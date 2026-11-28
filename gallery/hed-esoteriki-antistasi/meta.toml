@@ -1,0 +1,12 @@
+title = "Υπολογισμός ΗΕΔ και εσωτερικής αντίστασης ηλεκτρικής πηγής"
+topic = "Πραγματική πηγή, πολική τάση V = E − rI, προσδιορισμός από τη γραφική παράσταση V–I"
+level = "Λύκειο"
+author = "Θανάσης Βελέντζας"
+llm = "ChatGPT"
+consent = "ναι, με το όνομά μου (email 28/11/2026)"
+consent_date = "2026-11-28"
+license = "CC-BY-4.0"
+group = "creators"
+order = 0
+worksheet = "fyllo-ergasias.html"
+source = "Αρχεία HTML από τον δημιουργό (agnosti_pigi_eikoniko_peirama.html, agnosti_pigi_fyllo_ergasias_v2.html)"
