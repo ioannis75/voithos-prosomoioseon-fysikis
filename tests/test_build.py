@@ -96,5 +96,35 @@ class FrontPage(unittest.TestCase):
         import html as h
         self.assertIn(h.escape(build.skill_body(meta).splitlines()[0]), page)
 
+
+class SwarmContract(unittest.TestCase):
+    """Το παράδειγμα του Συμβολαίου περνά τους στατικούς κανόνες· οι παραβιάσεις πιάνονται."""
+
+    def setUp(self):
+        import check_sim
+        self.cs = check_sim
+        self.html = (ROOT / "swarm" / "example" / "index.html").read_text(encoding="utf-8")
+
+    def test_example_passes_static_rules(self):
+        self.assertEqual(self.cs.static_checks(self.html), [])
+
+    def test_violations_are_caught(self):
+        cases = {
+            '<script src="https://cdn.example.com/x.js"></script>': "εξωτερικό",
+            "<script>fetch('/x')</script>": "fetch",
+            "<script>localStorage.x=1</script>": "localStorage",
+        }
+        for snippet, word in cases.items():
+            errs = self.cs.static_checks(self.html.replace("</body>", snippet + "</body>"))
+            self.assertTrue(any(word in e for e in errs), (snippet, errs))
+        self.assertTrue(self.cs.static_checks(self.html.replace('id="ai-simeiosi"', 'id="x"')))
+
+    def test_library_page_builds(self):
+        meta = build.load_metadata()
+        page = build.render_library_page(meta)
+        self.assertNotIn("@@", page)
+        self.assertIn("Βιβλιοθήκη υπό έλεγχο", page)
+
+
 if __name__ == "__main__":
     unittest.main()

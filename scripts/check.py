@@ -15,6 +15,9 @@
   8. Κάθε κανάλι στο channels.toml έχει πακέτο και γνωστή κατάσταση.
   9. Η σελίδα: ChatGPT, Claude, Gemini στη λίστα, γνωστά πακέτα, πινακοθήκη
      μόνο με συγκατάθεση και χωρίς εξωτερικές συνδέσεις.
+ 10. Βιβλιοθήκη: έγκυροι κατάλογοι με μοναδικά id και πηγή, και κάθε προσομοίωση
+     του σμήνους αντιστοιχεί σε εγγραφή, τηρεί τους στατικούς κανόνες του
+     swarm/CONTRACT.md και, αν «εγκρίθηκε», έχει όνομα ελεγκτή.
 """
 from __future__ import annotations
 
@@ -208,6 +211,53 @@ def check_site(meta: dict) -> None:
         err(f"site/index.html: έμεινε placeholder {leftover}")
 
 
+CATALOG_FIELDS = ["id", "subject", "level", "grade", "unit", "title", "phenomenon", "kind", "source"]
+ID_RE = re.compile(r"^[a-z]{3}(-[a-z0-9]+)+$")
+SIM_STATUS = {"υπό έλεγχο", "εγκρίθηκε"}
+
+
+def check_library() -> None:
+    import tomllib
+    import check_sim
+    ids: dict[str, str] = {}
+    for f in sorted((ROOT / "library" / "catalog").glob("*.toml")):
+        try:
+            entries = tomllib.loads(f.read_text(encoding="utf-8")).get("experiment", [])
+        except tomllib.TOMLDecodeError as exc:
+            err(f"{f.name}: μη έγκυρο TOML ({exc})")
+            continue
+        for e in entries:
+            eid = e.get("id", "?")
+            for k in CATALOG_FIELDS:
+                if not str(e.get(k, "")).strip():
+                    err(f"{f.name}/{eid}: λείπει το πεδίο {k}")
+            if not ID_RE.match(eid):
+                err(f"{f.name}/{eid}: μη έγκυρο id")
+            if e.get("level") not in ("Γυμνάσιο", "Λύκειο"):
+                err(f"{f.name}/{eid}: level πρέπει να είναι Γυμνάσιο ή Λύκειο")
+            if eid in ids:
+                err(f"διπλό id {eid} σε {ids[eid]} και {f.name}")
+            ids[eid] = f.name
+    for d in sorted((ROOT / "library" / "sims").glob("*/")):
+        sid = d.name
+        if not (d / "meta.toml").exists() or not (d / "index.html").exists():
+            err(f"library/sims/{sid}: χρειάζονται index.html και meta.toml")
+            continue
+        m = tomllib.loads((d / "meta.toml").read_text(encoding="utf-8"))
+        if m.get("id") != sid:
+            err(f"library/sims/{sid}: το id στο meta.toml διαφέρει από τον φάκελο")
+        if sid not in ids:
+            err(f"library/sims/{sid}: δεν υπάρχει στον κατάλογο")
+        if m.get("status") not in SIM_STATUS:
+            err(f"library/sims/{sid}: status πρέπει να είναι {' ή '.join(sorted(SIM_STATUS))}")
+        if m.get("license") != "CC-BY-4.0":
+            err(f"library/sims/{sid}: license πρέπει να είναι CC-BY-4.0")
+        if m.get("status") == "εγκρίθηκε" and not m.get("reviewed_by"):
+            err(f"library/sims/{sid}: εγκρίθηκε χωρίς reviewed_by")
+        for e in check_sim.static_checks((d / "index.html").read_text(encoding="utf-8")):
+            err(f"library/sims/{sid}: {e}")
+
+
 def main() -> int:
     meta = build.load_metadata()
     check_skill(meta)
@@ -215,6 +265,7 @@ def main() -> int:
     check_channels(meta)
     check_site(meta)
     check_links()
+    check_library()
     for w in warnings:
         print(f"ΠΡΟΕΙΔΟΠΟΙΗΣΗ: {w}")
     for e in errors:

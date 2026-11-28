@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Παράδειγμα συμβολαίου: απλό εκκρεμές</title>
+<style>
+  :root { --ink:#1B2A41; --blue:#2450A6; --pen:#C62839; --paper:#fff; --grid:#CFE3DE; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+  main { max-width: 960px; margin: 0 auto; padding: 1rem; }
+  #ai-simeiosi { font-size:.85rem; background:#FFF6D6; border-left:4px solid #C9A227; padding:.4rem .7rem; margin:0 0 1rem; }
+  canvas { width:100%; max-width:640px; height:auto; display:block; border:1px solid var(--grid); }
+  .controls { display:flex; flex-wrap:wrap; gap:1rem; margin:1rem 0; align-items:end; }
+  label { display:flex; flex-direction:column; font-size:.9rem; }
+  button { font:inherit; padding:.4rem .9rem; border:1px solid var(--ink); background:#fff; border-radius:4px; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  output { font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <p id="ai-simeiosi">Παράχθηκε από σμήνος πρακτόρων AI με τον Βοηθό Προσομοιώσεων. Αναμένει έλεγχο από εκπαιδευτικό πριν χρησιμοποιηθεί στην τάξη. Άδεια CC BY 4.0.</p>
+  <h1>Απλό εκκρεμές</h1>
+  <canvas id="c" width="640" height="360" aria-label="Το εκκρεμές σε κίνηση"></canvas>
+  <div class="controls">
+    <label for="L">Μήκος νήματος L (m) <input id="L" type="range" min="0.2" max="2" step="0.1" value="1"></label>
+    <label for="g">Επιτάχυνση βαρύτητας g (m/s²) <input id="g" type="range" min="1.6" max="24.8" step="0.1" value="9.8"></label>
+    <button id="play" type="button">Παύση</button>
+    <button id="reset" type="button">Επαναφορά</button>
+    <p>Περίοδος: <output id="T">–</output></p>
+  </div>
+
+  <section id="fyllo-ergasias">
+    <h2>Φύλλο εργασίας</h2>
+    <ol>
+      <li>Διπλασιάστε το μήκος L. Τι γίνεται η περίοδος;</li>
+      <li>Ποιο μήκος χρειάζεται για περίοδο 2 s στη Γη;</li>
+      <li>Αλλάξτε το g σε 1,6 m/s² (Σελήνη). Πώς αλλάζει η περίοδος;</li>
+    </ol>
+  </section>
+
+  <details id="gia-ton-ekpaideutiko">
+    <summary>Για τον εκπαιδευτικό</summary>
+    <p>Μοντέλο μικρών γωνιών: T = 2π√(L/g), θ(t) = θ₀ cos(2πt/T) με θ₀ = 10°. Απλούστευση: χωρίς τριβή, μικρές γωνίες.</p>
+  </details>
+</main>
+<script>
+window.SIM_MODEL = {
+  period(L, g) { return 2 * Math.PI * Math.sqrt(L / g); },
+  angle(theta0, t, L, g) { return theta0 * Math.cos(2 * Math.PI * t / this.period(L, g)); }
+};
+const near = (a, b, tol) => Math.abs(a - b) <= tol;
+window.SIM_TESTS = [
+  { name: "T(1 m, 9.81) ≈ 2.006 s", run: () => near(SIM_MODEL.period(1, 9.81), 2.006, 0.002) },
+  { name: "T ∝ √L", run: () => near(SIM_MODEL.period(4, 9.8) / SIM_MODEL.period(1, 9.8), 2, 1e-9) },
+  { name: "θ(0) = θ₀", run: () => near(SIM_MODEL.angle(0.2, 0, 1, 9.8), 0.2, 1e-12) },
+  { name: "θ(T/2) = −θ₀", run: () => { const T = SIM_MODEL.period(1, 9.8); return near(SIM_MODEL.angle(0.2, T / 2, 1, 9.8), -0.2, 1e-9); } },
+];
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const L = document.getElementById('L'), g = document.getElementById('g');
+const out = document.getElementById('T'), play = document.getElementById('play');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let running = !reduce, t = 0, last = null;
+play.textContent = running ? 'Παύση' : 'Έναρξη';
+function draw() {
+  const l = +L.value, gg = +g.value, th = SIM_MODEL.angle(10 * Math.PI / 180, t, l, gg);
+  out.textContent = SIM_MODEL.period(l, gg).toFixed(2).replace('.', ',') + ' s';
+  ctx.clearRect(0, 0, c.width, c.height);
+  const ox = 320, oy = 30, px = 150 * l;
+  const x = ox + px * Math.sin(th), y = oy + px * Math.cos(th);
+  ctx.strokeStyle = '#1B2A41'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ox - 60, oy); ctx.lineTo(ox + 60, oy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(x, y); ctx.stroke();
+  ctx.fillStyle = '#C62839'; ctx.beginPath(); ctx.arc(x, y, 14, 0, 2 * Math.PI); ctx.fill();
+}
+function frame(ts) {
+  if (last !== null && running) t += (ts - last) / 1000;
+  last = ts; draw(); requestAnimationFrame(frame);
+}
+play.onclick = () => { running = !running; play.textContent = running ? 'Παύση' : 'Έναρξη'; };
+document.getElementById('reset').onclick = () => { L.value = 1; g.value = 9.8; t = 0; };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

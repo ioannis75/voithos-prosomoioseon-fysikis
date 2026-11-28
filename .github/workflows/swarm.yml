@@ -1,0 +1,82 @@
+name: Σμήνος προσομοιώσεων
+
+# Χειροκίνητη εκκίνηση από την καρτέλα Actions. Χρειάζεται το secret ANTHROPIC_API_KEY
+# (ή OPENAI_API_KEY + τη μεταβλητή OPENAI_BASE_URL για άλλο πάροχο) και, στις ρυθμίσεις
+# Actions του αποθετηρίου, «Allow GitHub Actions to create and approve pull requests».
+# Οι νέες προσομοιώσεις έρχονται ως pull request: τίποτα δεν δημοσιεύεται χωρίς merge.
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Πόσα πειράματα (κατά προτεραιότητα, χωρίς προσομοίωση)"
+        default: "5"
+      subject:
+        description: "Μάθημα (κενό = όλα): Φυσική, Χημεία, Βιολογία, Φυσικά"
+        default: ""
+      ids:
+        description: "Συγκεκριμένα id, χωρισμένα με κόμμα (προαιρετικό)"
+        default: ""
+      provider:
+        description: "anthropic ή openai (κάθε συμβατό API)"
+        default: "anthropic"
+      model:
+        description: "Μοντέλο Σχεδιαστή (κενό = προεπιλογή)"
+        default: ""
+      review_model:
+        description: "Μοντέλο Ελεγκτή (κενό = ίδιο)"
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: swarm
+  cancel-in-progress: false
+
+jobs:
+  swarm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Εξαρτήσεις
+        run: |
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Σμήνος
+        env:
+          SWARM_PROVIDER: ${{ inputs.provider }}
+          SWARM_MODEL: ${{ inputs.model }}
+          SWARM_REVIEW_MODEL: ${{ inputs.review_model }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+        run: |
+          [ -z "$SWARM_MODEL" ] && unset SWARM_MODEL
+          [ -z "$SWARM_REVIEW_MODEL" ] && unset SWARM_REVIEW_MODEL
+          args="--next ${{ inputs.count }}"
+          [ -n "${{ inputs.subject }}" ] && args="$args --subject ${{ inputs.subject }}"
+          [ -n "${{ inputs.ids }}" ] && args="--ids ${{ inputs.ids }}"
+          python scripts/swarm.py $args
+      - name: Συνέπεια
+        run: python scripts/check.py && python scripts/build.py
+      - name: Pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add library
+          if git diff --cached --quiet; then echo "Καμία νέα προσομοίωση."; exit 0; fi
+          branch="swarm/${{ github.run_id }}"
+          git config user.name "swarm-bot"
+          git config user.email "swarm-bot@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -m "Σμήνος: νέες προσομοιώσεις στη Βιβλιοθήκη (run ${{ github.run_id }})"
+          git push origin "$branch"
+          gh pr create --title "Σμήνος: νέες προσομοιώσεις (run ${{ github.run_id }})" \
+            --body "Προσομοιώσεις που πέρασαν τον αυτόματο έλεγχο και τον Ελεγκτή. Μπαίνουν στη «Βιβλιοθήκη υπό έλεγχο» με σήμανση AI. Αναφορά κόστους: library/runs/." \
+            --base main --head "$branch"

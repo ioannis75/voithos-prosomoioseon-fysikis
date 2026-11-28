@@ -24,6 +24,7 @@ import hashlib
 import html
 import io
 import json
+import re
 import shutil
 import sys
 import tomllib
@@ -383,11 +384,11 @@ def render_feedback(meta: dict) -> str:
     )
 
 
-def mailto(meta: dict, subject: str) -> str:
+def mailto(meta: dict, subject: str, body: str = "") -> str:
     """mailto: προς την κύρια επαφή, με cc σε όλους τους cc_emails."""
     from urllib.parse import quote
     p = meta["project"]
-    query = f"subject={quote(subject)}"
+    query = f"subject={quote(subject)}" + (f"&body={quote(body)}" if body else "")
     if p.get("cc_emails"):
         query = "cc=" + ",".join(p["cc_emails"]) + "&" + query
     return f'mailto:{p["contact_email"]}?{query}'
@@ -431,6 +432,7 @@ def render_gallery() -> str:
         out.append('<h3 class="gal-sub">Όσο αναπτύσσαμε τον βοηθό</h3>')
         out.append('<p class="prose muted">Προσομοιώσεις που φτιάξαμε για τα εργαστήρια του ΕΜΠ και για συνέδρια. Από αυτές προέκυψαν οι κανόνες του βοηθού.</p>')
         out.append(render_gallery_cards(creators))
+    out.append(render_library_gallery())
     out.append('<h3 class="gal-sub">Από εκπαιδευτικούς</h3>')
     if teachers:
         out.append(render_gallery_cards(teachers))
@@ -444,6 +446,173 @@ def render_gallery() -> str:
     return "\n".join(out)
 
 
+# ---------------------------------------------------------------- βιβλιοθήκη (σμήνος)
+SUBJECT_ORDER = ["Φυσική", "Χημεία", "Βιολογία", "Φυσικά"]
+LEVEL_GEN = {"Γυμνάσιο": "Γυμνασίου", "Λύκειο": "Λυκείου"}
+
+
+def load_catalog() -> list[dict]:
+    items = []
+    for f in sorted((ROOT / "library" / "catalog").glob("*.toml")):
+        items += tomllib.loads(read_text(f)).get("experiment", [])
+    return items
+
+
+def load_library() -> dict[str, dict]:
+    """Οι προσομοιώσεις του σμήνους, κατά id."""
+    sims = {}
+    for meta_file in sorted((ROOT / "library" / "sims").glob("*/meta.toml")):
+        item = tomllib.loads(read_text(meta_file))
+        sims[meta_file.parent.name] = item
+    return sims
+
+
+def class_label(e: dict) -> str:
+    return f'{e["grade"]}\' {LEVEL_GEN.get(e["level"], e["level"])}'
+
+
+def class_key(e: dict) -> tuple:
+    return (0 if e["level"] == "Γυμνάσιο" else 1, "ΑΒΓ".find(e["grade"]), e.get("track", ""))
+
+
+def subject_key(name: str) -> tuple:
+    return (SUBJECT_ORDER.index(name) if name in SUBJECT_ORDER else len(SUBJECT_ORDER), name)
+
+
+def library_stats() -> list[tuple[str, int, int]]:
+    cat, sims = load_catalog(), load_library()
+    subjects = sorted({e["subject"] for e in cat}, key=subject_key)
+    return [(s, sum(1 for e in cat if e["subject"] == s and e["id"] in sims),
+             sum(1 for e in cat if e["subject"] == s and e.get("simulatable", True))) for s in subjects]
+
+
+def render_progress(prefix: str = "") -> str:
+    out = []
+    for s, done, total in library_stats():
+        pct = 0 if not total else round(100 * done / total)
+        out.append(
+            f'<li><strong>{html.escape(s)}</strong><div class="bar"><span style="width:{pct}%"></span></div>'
+            f'<span class="count">{done} από {total} προσομοιώσεις</span></li>'
+        )
+    return "\n".join(out)
+
+
+def render_library(meta: dict) -> str:
+    cat, sims = load_catalog(), load_library()
+    out = []
+    for subject in sorted({e["subject"] for e in cat}, key=subject_key):
+        entries = [e for e in cat if e["subject"] == subject]
+        out.append(f'<div class="subject" data-subject="{html.escape(subject)}"><h2>{html.escape(subject)}</h2>')
+        for ck in sorted({class_key(e) for e in entries}):
+            group = sorted((e for e in entries if class_key(e) == ck), key=lambda e: (e.get("unit", ""), e["id"]))
+            head = class_label(group[0]) + (f', {group[0]["track"]}' if group[0].get("track") else "")
+            out.append(f'<div class="grade-block"><h3 class="grade">{html.escape(head)}</h3><ul class="rows">')
+            for e in group:
+                sim = sims.get(e["id"])
+                ready = sim is not None
+                attrs = (f'data-subject="{html.escape(subject)}" data-class="{html.escape(class_label(e))}" '
+                         f'data-ready="{1 if ready else 0}"')
+                if ready:
+                    href = f'{e["id"]}/'
+                    has_thumb = (ROOT / "library" / "sims" / e["id"] / "thumb.jpg").exists()
+                    pic = (f'<a class="pic" href="{href}" tabindex="-1" aria-hidden="true">'
+                           f'<img src="{e["id"]}/thumb.jpg" alt="" width="640" height="400" loading="lazy"></a>'
+                           if has_thumb else '<span class="pic none" aria-hidden="true"></span>')
+                    approved = sim.get("status") == "εγκρίθηκε"
+                    chip = (f'<span class="chip ok">Ελέγχθηκε από {html.escape(sim.get("reviewed_by", ""))}</span>'
+                            if approved else '<span class="chip review">Υπό έλεγχο</span>')
+                    body = ("Προσομοίωση: " + e["title"] + "\nΣύνδεσμος: " + meta["project"]["site_url"]
+                            + f'vivliothiki/{e["id"]}/\n\nΛειτουργεί σωστά (ναι/όχι):\nΗ φυσική είναι σωστή (ναι/όχι, τι λάθος βρήκατε):\n'
+                            "Θα τη χρησιμοποιούσα στην τάξη (ναι/όχι, γιατί):\n"
+                            "Να φαίνεται το όνομά μου ως ελεγκτή (ναι, ως …/όχι):\n")
+                    review = html.escape(mailto(meta, f'Βιβλιοθήκη: τη δοκίμασα, {e["id"]}', body), quote=True)
+                    acts = (f'{chip}<a class="btn small" href="{href}">Άνοιγμα</a>'
+                            f'<a class="btn small ghost" href="{review}">Τη δοκίμασα</a>')
+                    cls = "row"
+                else:
+                    pic = '<span class="pic none" aria-hidden="true"></span>'
+                    label = "Σε αναμονή" if e.get("simulatable", True) else "Χωρίς προσομοίωση"
+                    acts = f'<span class="chip wait">{label}</span>'
+                    cls = "row pending"
+                out.append(
+                    f'<li class="{cls}" {attrs}>{pic}<div><div class="t">{html.escape(e["title"])}</div>'
+                    f'<div class="u">{html.escape(e.get("unit", ""))}</div></div><div class="acts">{acts}</div></li>'
+                )
+            out.append("</ul></div>")
+        out.append("</div>")
+    if not cat:
+        out.append('<div class="empty">Ο κατάλογος ετοιμάζεται.</div>')
+    return "\n".join(out)
+
+
+def render_library_sources() -> tuple[int, str]:
+    seen = {}
+    for e in load_catalog():
+        seen.setdefault(e.get("source", "").split(",")[0].strip(), e.get("source_url", ""))
+    items = []
+    for src, url in sorted(seen.items()):
+        if not src:
+            continue
+        link = f' <a href="{html.escape(url, quote=True)}">σύνδεσμος</a>' if url.startswith("http") else ""
+        items.append(f"<li>{html.escape(src)}{link}</li>")
+    return len(items), "".join(items)
+
+
+def page_style(meta: dict) -> str:
+    """Το CSS της αρχικής, με διαδρομές γραμματοσειρών για υποφάκελο."""
+    m = re.search(r"<style>.*?</style>", read_text(ROOT / "site" / "index.html"), re.S)
+    return m.group(0).replace("url(fonts/", "url(../fonts/") if m else ""
+
+
+def render_library_page(meta: dict) -> str:
+    cat = load_catalog()
+    subjects = sorted({e["subject"] for e in cat}, key=subject_key)
+    classes = sorted({(class_key(e)[:2], class_label(e)) for e in cat})
+    n_src, sources = render_library_sources()
+    page = read_text(ROOT / "site" / "vivliothiki.html")
+    for key, value in {
+        "@@STYLE@@": page_style(meta),
+        "@@PROGRESS@@": render_progress(),
+        "@@SUBJECT_OPTIONS@@": "".join(f'<option>{html.escape(s)}</option>' for s in subjects),
+        "@@CLASS_OPTIONS@@": "".join(f'<option>{html.escape(c)}</option>' for _, c in dict.fromkeys(classes)),
+        "@@LIBRARY@@": render_library(meta),
+        "@@SOURCE_COUNT@@": str(n_src),
+        "@@SOURCES@@": sources,
+        "@@REPO@@": meta["project"]["repository"],
+        "@@CONTACTS@@": render_contacts(meta),
+    }.items():
+        page = page.replace(key, value)
+    return page
+
+
+def render_library_summary() -> str:
+    stats = library_stats()
+    done = sum(d for _, d, _ in stats)
+    total = sum(t for _, _, t in stats)
+    return (f'<p class="prose">Σμήνος πρακτόρων AI φτιάχνει μία προσομοίωση για κάθε πείραμα των προγραμμάτων σπουδών. '
+            f'Μέχρι στιγμής: <strong>{done} από {total}</strong>.</p>'
+            f'<ul class="progress lib-progress">{render_progress()}</ul>')
+
+
+def render_library_gallery() -> str:
+    """Οι εγκεκριμένες προσομοιώσεις της βιβλιοθήκης, ως κάρτες της πινακοθήκης."""
+    cards = []
+    for sid, s in load_library().items():
+        if s.get("status") != "εγκρίθηκε":
+            continue
+        href = f"vivliothiki/{sid}/"
+        cards.append(
+            f'<li><a class="thumb" href="{href}" tabindex="-1" aria-hidden="true"><img src="{href}thumb.jpg" alt="" width="640" height="400" loading="lazy"></a>'
+            f'<strong>{html.escape(s["title"])}</strong><span class="meta">{html.escape(s["subject"])}, {html.escape(class_label(s))}</span>'
+            f'<span class="meta">Σμήνος πρακτόρων, ελέγχθηκε από {html.escape(s.get("reviewed_by", ""))}</span>'
+            f'<a class="open" href="{href}">Άνοιγμα προσομοίωσης</a></li>'
+        )
+    if not cards:
+        return ""
+    return ('<h3 class="gal-sub">Από τη Βιβλιοθήκη, ελεγμένες από εκπαιδευτικούς</h3>'
+            '<ul class="gallery">' + "".join(cards) + "</ul>")
+
+
 def prompt_file_name(meta: dict) -> str:
     return f'{meta["plugin"]["name"]}-{meta["version"]}-prompt-ekkinisis.md'
 
@@ -454,6 +623,7 @@ def render_site(meta: dict) -> str:
         "<!--@LLM_LIST-->": render_llm_list(meta),
         "<!--@STARTERS-->": render_starters(meta),
         "<!--@GALLERY-->": render_gallery(),
+        "<!--@LIBRARY_SUMMARY-->": render_library_summary(),
         "@@FEEDBACK@@": render_feedback(meta),
         "@@PROMPT@@": html.escape(universal_prompt(meta)),
         "@@VERSION@@": meta["version"],
@@ -488,6 +658,15 @@ def write_site(meta: dict) -> Path:
             shutil.copy2(src / "thumb.jpg", dest / "thumb.jpg")
         if not item.get("url"):
             shutil.copy2(src / "index.html", dest / "index.html")
+    lib = site / "vivliothiki"
+    lib.mkdir()
+    (lib / "index.html").write_text(render_library_page(meta), encoding="utf-8", newline="\n")
+    for sid in load_library():
+        src = ROOT / "library" / "sims" / sid
+        (lib / sid).mkdir()
+        for name in ("index.html", "thumb.jpg"):
+            if (src / name).exists():
+                shutil.copy2(src / name, lib / sid / name)
     (site / ".nojekyll").write_text("", encoding="utf-8")
     return site
 

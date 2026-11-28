@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Βιβλιοθήκη υπό έλεγχο: προσομοιώσεις για όλα τα πειράματα της δευτεροβάθμιας</title>
+<meta name="description" content="Ανοιχτές προσομοιώσεις για τα πειράματα Φυσικής, Χημείας, Βιολογίας και Φυσικών που προβλέπουν τα προγράμματα σπουδών. Τις φτιάχνει σμήνος πρακτόρων AI και τις ελέγχουν εκπαιδευτικοί.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%232450A6%27/%3E%3Cpath d=%27M5 16q3-9 6 0t6 0 6 0 6 0%27 stroke=%27%23fff%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+@@STYLE@@
+<style>
+.crumb{font-size:.95rem;margin:clamp(1.5rem,4vw,2.5rem) 0 1.5rem}
+.notice{border-left:4px solid #C9A227;background:#FFF8E1;padding:.9rem 1.1rem;border-radius:0 8px 8px 0;max-width:68ch;margin:1.4rem 0}
+.filters{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:end;margin:2rem 0 0;padding:1rem 1.1rem;background:var(--soft);border-radius:10px}
+.filters label{display:flex;flex-direction:column;font-size:.86rem;color:var(--muted);gap:.2rem}
+.filters select{font:inherit;font-size:.95rem;padding:.35rem .5rem;border:1px solid var(--grid-strong);border-radius:6px;background:#fff;color:var(--ink)}
+.filters .check{flex-direction:row;align-items:center;gap:.45rem;color:var(--ink);font-size:.95rem}
+.filters output{font-size:.92rem;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.subject{padding-top:2.4rem}
+.subject h2{border-bottom:2px solid var(--ink);padding-bottom:.35rem}
+.grade{margin:1.6rem 0 .5rem;font-size:1.05rem}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:.4rem 1rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.row{grid-template-columns:84px minmax(0,1fr)}.row .acts{grid-column:1/-1}}
+.row .pic{display:block;width:100%;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.row .pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.row .pic.none{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,#fff 6px 12px)}
+.row .t{font-weight:600}
+.row .u{font-size:.9rem;color:var(--muted)}
+.row.pending .t{color:var(--muted);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.chip{font-size:.78rem;font-weight:600;padding:.12em .6em;border-radius:99px;white-space:nowrap}
+.chip.review{background:#FFF1C9;color:#7A5A00}
+.chip.ok{background:#E2F2EC;color:#1F6B50}
+.chip.wait{background:var(--soft);color:var(--muted)}
+.sources{font-size:.9rem;color:var(--muted);max-width:80ch}
+.sources li{margin:.25rem 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="crumb"><a href="../">Βοηθός Προσομοιώσεων</a> / Βιβλιοθήκη</p>
+  <h1>Βιβλιοθήκη υπό έλεγχο</h1>
+  <p class="lead" style="margin-top:1rem">Μία προσομοίωση για κάθε πείραμα Φυσικής, Χημείας, Βιολογίας και Φυσικών που προβλέπουν τα προγράμματα σπουδών του Γυμνασίου και του Λυκείου.</p>
+  <div class="notice">
+    <p style="margin:0 0 .5em"><strong>Τις φτιάχνει σμήνος πρακτόρων AI και δεν τις έχει ελέγξει ακόμη εκπαιδευτικός.</strong> Πριν φτάσει εδώ, κάθε προσομοίωση περνά αυτόματο έλεγχο και ανεξάρτητο επιστημονικό έλεγχο από δεύτερο πράκτορα. Δοκιμάστε την πριν τη δείξετε στην τάξη σας.</p>
+    <p style="margin:0">Ελέγξατε μία; Πατήστε «Τη δοκίμασα» και πείτε μας αν είναι σωστή. Όσες εγκρίνει εκπαιδευτικός παίρνουν το όνομά του και περνούν στην <a href="../#pinakothiki">πινακοθήκη</a>.</p>
+  </div>
+
+  <ul class="progress" aria-label="Πρόοδος ανά μάθημα">
+@@PROGRESS@@
+  </ul>
+
+  <form class="filters" id="filters" onsubmit="return false" aria-label="Φίλτρα">
+    <label for="f-subject">Μάθημα
+      <select id="f-subject"><option value="">Όλα</option>@@SUBJECT_OPTIONS@@</select></label>
+    <label for="f-class">Τάξη
+      <select id="f-class"><option value="">Όλες</option>@@CLASS_OPTIONS@@</select></label>
+    <label class="check" for="f-ready"><input type="checkbox" id="f-ready"> Μόνο όσα έχουν προσομοίωση</label>
+    <output id="f-count" aria-live="polite"></output>
+  </form>
+
+@@LIBRARY@@
+
+  <section aria-labelledby="src-h" style="margin-top:3rem">
+    <h2 id="src-h">Από πού προέρχεται ο κατάλογος</h2>
+    <p class="prose">Τα πειράματα προέρχονται από τα επίσημα προγράμματα σπουδών που δημοσιεύονται σε ΦΕΚ και από τους επίσημους εργαστηριακούς οδηγούς. Από αυτούς κρατάμε μόνο ποιο πείραμα γίνεται. Κάθε κείμενο, σχήμα και κώδικας γράφεται από την αρχή και μοιράζεται με άδεια CC BY 4.0. Το πώς δουλεύει το σμήνος θα το βρείτε στο <a href="@@REPO@@/tree/main/swarm">αποθετήριο</a>.</p>
+    <details><summary>Πηγές (@@SOURCE_COUNT@@)</summary><ul class="sources">@@SOURCES@@</ul></details>
+  </section>
+</main>
+<footer>
+  <div class="wrap cols">
+    <div><strong>Δημιουργοί</strong>Αθανάσιος Βελέντζας, Ιωάννης Θεοδώνης<br>Σχολή Εφαρμοσμένων Μαθηματικών και Φυσικών Επιστημών, ΕΜΠ</div>
+    <div><strong>Επικοινωνία</strong>@@CONTACTS@@</div>
+    <div><strong>Ανοιχτό και δωρεάν</strong>Περιεχόμενο με άδεια CC BY 4.0, κώδικας με MIT. Χωρίς cookies και στατιστικά. <a href="@@REPO@@">Κώδικας και τεκμηρίωση</a></div>
+  </div>
+</footer>
+<script>
+(() => {
+  "use strict";
+  const s = document.getElementById("f-subject"), c = document.getElementById("f-class"),
+        r = document.getElementById("f-ready"), out = document.getElementById("f-count");
+  const rows = [...document.querySelectorAll(".row")];
+  function apply() {
+    let n = 0;
+    rows.forEach(el => {
+      const show = (!s.value || el.dataset.subject === s.value) &&
+                   (!c.value || el.dataset.class === c.value) &&
+                   (!r.checked || el.dataset.ready === "1");
+      el.hidden = !show; if (show) n++;
+    });
+    document.querySelectorAll(".grade-block").forEach(b => { b.hidden = !b.querySelector(".row:not([hidden])"); });
+    document.querySelectorAll(".subject").forEach(b => { b.hidden = !b.querySelector(".row:not([hidden])"); });
+    out.textContent = n + (n === 1 ? " πείραμα" : " πειράματα");
+  }
+  [s, c, r].forEach(el => el.addEventListener("change", apply));
+  apply();
+})();
+</script>
+</body>
+</html>
