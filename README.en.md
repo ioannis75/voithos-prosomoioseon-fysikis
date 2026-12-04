@@ -7,4 +7,4 @@ An open AI assistant for physics teachers (Greek-language). It co-designs, build
 - **Measured, not guessed.** [`docs/COST.md`](docs/COST.md) and [`evals/pilot/`](evals/pilot/PROTOCOL.md) define how messages, tokens, teacher time and simulation quality are measured: with and without the assistant, same model, crossover design, blind rubric scoring.
 - **Licence:** content CC BY 4.0, code MIT. No monetisation.
 
-Authors: Athanasios Velentzas, Ioannis Theodonis (School of Applied Mathematical and Physical Sciences, NTUA). Several practices are adapted from [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills).
+Authors: Athanasios Velentzas, Ioannis Theodonis, Nikolaos Alexis (School of Applied Mathematical and Physical Sciences, NTUA). Several practices are adapted from [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills).
