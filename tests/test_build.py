@@ -63,11 +63,27 @@ class PackagesCarryTheWholeProtocol(unittest.TestCase):
         files = build.pkg_ollama(self.meta)
         self.assertIn(self.body.rstrip("\n"), files["Modelfile"].decode())
 
-    def test_instruction_packages(self):
-        for builder in (build.pkg_custom_gpt, build.pkg_gemini_gem):
-            files = builder(self.meta)
-            self.assertTrue(files["instructions.txt"].decode().endswith(self.body))
-            self.assertEqual(files["knowledge/quality-checklist.md"].decode(), self.checklist)
+    def test_gem(self):
+        files = build.pkg_gemini_gem(self.meta)
+        self.assertTrue(files["instructions.txt"].decode().endswith(self.body))
+        self.assertEqual(files["knowledge/quality-checklist.md"].decode(), self.checklist)
+
+    def test_custom_gpt_loses_nothing(self):
+        """Ό,τι δεν χωράει στις οδηγίες πρέπει να υπάρχει αυτούσιο στη Γνώση."""
+        import re
+        files = build.pkg_custom_gpt(self.meta)
+        both = files["instructions.txt"].decode() + files["knowledge/grafimata-elegxos.md"].decode()
+        for chunk in re.split(r"(?m)^(?=## )", self.body):
+            self.assertIn(chunk, both)
+        self.assertEqual(len(build.split_for_custom_gpt(self.meta)[1].split("\n## ")),
+                         len(self.meta["skill"]["custom_gpt_moved_sections"]))
+
+    def test_every_class_reaches_every_text_package(self):
+        gem = build.pkg_gemini_gem(self.meta)["knowledge/yli.md"].decode()
+        full = build.universal_prompt(self.meta)
+        for text in build.yli_files().values():
+            self.assertIn(text.rstrip("\n"), gem)
+            self.assertIn(text.rstrip("\n"), full)
 
     def test_agent_skill_zip_has_skill_folder_at_root(self):
         data = build.zip_bytes(build.pkg_agent_skill(self.meta))
@@ -88,13 +104,11 @@ class FrontPage(unittest.TestCase):
         for link in links:
             self.assertTrue((site / link).exists(), link)
 
-    def test_main_llms_listed_and_prompt_embedded(self):
-        meta = build.load_metadata()
-        page = build.render_site(meta)
+    def test_main_llms_listed(self):
+        page = build.render_site(build.load_metadata())
         for name in ("ChatGPT", "Claude", "Gemini"):
-            self.assertIn(f'<div class="llm-name">{name}</div>', page)
-        import html as h
-        self.assertIn(h.escape(build.skill_body(meta).splitlines()[0]), page)
+            self.assertIn(f"<summary>{name}</summary>", page)
+
 
 if __name__ == "__main__":
     unittest.main()

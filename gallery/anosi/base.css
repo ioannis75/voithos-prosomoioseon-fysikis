@@ -1,0 +1,17 @@
+@font-face{font-family:Commissioner;font-display:swap;font-weight:100 900;src:url(../../fonts/commissioner-greek-wght-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:Commissioner;font-display:swap;font-weight:100 900;src:url(../../fonts/commissioner-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light;--paper:#fff;--grid:#cfe3de;--grid2:#a9cfc7;--ink:#1b2a41;--blue:#2450a6;--blue2:#1a3c80;--pen:#c62839;--muted:#566173;--line:#dde4ea;--soft:#f3f7f6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);color-scheme:light;font:16.5px/1.6 Commissioner,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .5em;letter-spacing:-.015em}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--blue)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:650;text-decoration:none;cursor:pointer;line-height:1.2}
+.btn:hover{background:var(--blue2);border-color:var(--blue2)}
+.btn.alt{background:#fff;color:var(--blue)}.btn.alt:hover{background:var(--soft);color:var(--blue2)}
+.mm{background:linear-gradient(var(--grid2) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--grid2) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(var(--grid) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/8px 8px,#fbfdfc}
+input[type=range]{width:100%;accent-color:var(--pen);height:32px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+summary{list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:'+';margin-left:auto;padding:0 8px;font-size:22px;font-weight:500;color:var(--blue)}details[open]>summary::after{content:'−'}

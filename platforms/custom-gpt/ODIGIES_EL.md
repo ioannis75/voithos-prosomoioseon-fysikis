@@ -8,10 +8,10 @@
 2. **Name**: Βοηθός Προσομοιώσεων Φυσικής.
 3. **Instructions**: επικολλήστε όλο το `instructions.txt`. Χωράει στο όριο των 8.000 χαρακτήρων· ο έλεγχος γίνεται αυτόματα σε κάθε build.
 4. **Conversation starters**: μία γραμμή του `conversation-starters.txt` σε κάθε πεδίο.
-5. **Knowledge**: ανεβάστε το `knowledge/quality-checklist.md`.
+5. **Knowledge**: ανεβάστε και τα τέσσερα αρχεία του φακέλου `knowledge/`.
 6. **Capabilities**: ενεργοποιήστε το Code Interpreter, για να μπορεί να φτιάχνει και να ελέγχει αρχεία HTML.
 7. Save. Αν θέλετε να το μοιραστείτε, επιλέξτε «Anyone with the link».
 
 ## Project
 
-Δημιουργήστε Project, επικολλήστε το `instructions.txt` στις οδηγίες του Project και ανεβάστε το `knowledge/quality-checklist.md` στα αρχεία του.
+Δημιουργήστε Project, επικολλήστε το `instructions.txt` στις οδηγίες του Project και ανεβάστε στα αρχεία του και τα τέσσερα αρχεία του φακέλου `knowledge/`.

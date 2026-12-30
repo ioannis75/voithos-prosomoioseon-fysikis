@@ -1,0 +1,7 @@
+.kan canvas{display:block;width:100%;aspect-ratio:1/1;max-height:74vh}
+.kc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:end;padding:14px 16px;background:rgba(255,255,255,.94);border-top:1.5px solid var(--grid2)}
+.kc label{display:block;font-size:15px}.kc output{font-weight:700;font-variant-numeric:tabular-nums}
+.kp{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;order:-1}
+.kp button{flex:1 1 auto;min-height:44px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--grid2);background:#fff;cursor:pointer;font-size:15px}
+.kp button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.kr{grid-column:1/-1;margin:0;font-weight:600;font-size:15.5px;min-height:1.6em}

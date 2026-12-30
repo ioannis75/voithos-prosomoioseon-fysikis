@@ -1,5 +1,7 @@
 # Βοηθός Προσομοιώσεων και Εικονικών Πειραμάτων Φυσικής
 
+**Τρέχουσα έκδοση: 1.2.0.** Αντικαθιστά όλους τους προηγούμενους βοηθούς. Δείτε την [καταγραφή εκδόσεων](docs/EKDOSEIS.md).
+
 Ανοιχτός παιδαγωγικός βοηθός τεχνητής νοημοσύνης για εκπαιδευτικούς Φυσικής. Σχεδιάζει μαζί σας, φτιάχνει και ελέγχει **αυτοτελείς προσομοιώσεις HTML**, εικονικά πειράματα και φύλλα εργασίας. Δεν χρειάζονται γνώσεις προγραμματισμού.
 
 > Γράφεται **μία φορά** και δουλεύει σε **κάθε** πλατφόρμα: ChatGPT, Claude, Gemini, Copilot, Codex, τοπικά ανοιχτά μοντέλα ή απλή επικόλληση σε οποιαδήποτε συνομιλία, και σε δωρεάν πλάνα.
@@ -14,7 +16,7 @@
 
 | Χρησιμοποιώ… | Κατεβάζω | Οδηγίες |
 |---|---|---|
-| Οποιοδήποτε chat AI (και δωρεάν) | `…-prompt-ekkinisis.md` | [επικόλληση](platforms/universal-prompt/ODIGIES_EL.md) |
+| Οποιοδήποτε chat AI (και δωρεάν) | `…-1.2.0.md` | [επικόλληση](platforms/universal-prompt/ODIGIES_EL.md) |
 | ChatGPT με «Upload Plugin» | `…-chatgpt-plugin.zip` | [plugin](platforms/chatgpt-plugin/README_EL.md) |
 | ChatGPT Custom GPT / Project | `…-custom-gpt.zip` | [GPT](platforms/custom-gpt/ODIGIES_EL.md) |
 | Gemini Gem | `…-gemini-gem.zip` | [Gem](platforms/gemini-gem/ODIGIES_EL.md) |
@@ -29,6 +31,8 @@
 skills/physics-simulation-designer/   ← ΤΟ περιεχόμενο του βοηθού (μοναδική πηγή)
   SKILL.md                              Πρωτόκολλο 2.0 (ανοιχτό πρότυπο Agent Skills)
   references/quality-checklist.md       λίστα ποιοτικού ελέγχου (τη διαβάζει ο βοηθός)
+  references/eidi-xrisis.md             είδη χρήσης, κάρτα μοντέλου, μέθοδοι
+  references/yli-*.md                   σχολική ύλη ανά τάξη (παράγεται από scripts/yli_data.py)
   references/test-scenarios.md          σενάρια αποδοχής (για τους δημιουργούς)
 metadata.toml                         ← όνομα, έκδοση, περιγραφές, προτάσεις έναρξης
 platforms/                            ← λεπτά περιτυλίγματα ανά πλατφόρμα, χωρίς αντίγραφα περιεχομένου

@@ -97,6 +97,21 @@ def check_skill(meta: dict) -> None:
                     "Τα ειδικά για πλατφόρμα μπαίνουν στο platforms/")
 
 
+def check_yli(meta: dict) -> None:
+    """Τα references/yli-*.md συμφωνούν με το yli_data.py και οι αριθμοί τους βγαίνουν."""
+    try:
+        files = build.yli_files()
+    except ValueError as e:
+        err(f"yli_data.py: {e}")
+        return
+    if set(files) != set(build.yli_names(meta)):
+        err("metadata.toml: τα yli-*.md δεν συμφωνούν με το yli_data.py")
+    for name, text in files.items():
+        path = build.skill_dir(meta) / "references" / name
+        if not path.exists() or build.read_text(path) != text:
+            err(f"references/{name} δεν συμφωνεί με το yli_data.py. Τρέξτε: python scripts/build.py --no-dist")
+
+
 def check_manifests(meta: dict) -> None:
     for rel, expected in build.manifests(meta).items():
         path = ROOT / rel
@@ -123,7 +138,7 @@ def check_channels(meta: dict) -> None:
     gpt = channels.get("custom-gpt", {})
     limit = gpt.get("limit_chars")
     if limit:
-        n = len(build.instructions_with_knowledge(meta))
+        n = len(build.custom_gpt_instructions(meta))
         if n > limit:
             err(f"custom-gpt instructions.txt: {n} χαρακτήρες > όριο {limit}")
         elif n > 0.97 * limit:
@@ -219,6 +234,7 @@ def check_site(meta: dict) -> None:
 def main() -> int:
     meta = build.load_metadata()
     check_skill(meta)
+    check_yli(meta)
     check_manifests(meta)
     check_channels(meta)
     check_site(meta)

@@ -7,5 +7,6 @@ consent = "ναι, με το όνομά μου"
 consent_date = "2026-11-27"
 license = "CC-BY-4.0"
 group = "creators"
-order = 1
+order = 9
+short = "Από τα bits στα qubits"
 url = "https://ioannis75.github.io/bits-to-qubits/"

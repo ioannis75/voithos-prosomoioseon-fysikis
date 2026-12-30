@@ -24,6 +24,8 @@ import hashlib
 import html
 import io
 import json
+import math
+import re
 import shutil
 import sys
 import tomllib
@@ -34,8 +36,12 @@ ROOT = Path(__file__).resolve().parent.parent
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)  # σταθερή ημερομηνία: ίδια είσοδος → ίδιο ZIP
 
 KNOWLEDGE_PREFIX = (
-    "Το αρχείο references/quality-checklist.md βρίσκεται στη Γνώση (Knowledge) "
-    "με όνομα quality-checklist.md.\n\n"
+    "Στη Γνώση (Knowledge): quality-checklist.md, eidi-xrisis.md και yli.md, "
+    "που περιέχει όλα τα references/yli-….md.\n\n"
+)
+CUSTOM_GPT_PREFIX = (
+    "Στη Γνώση (Knowledge): quality-checklist.md, eidi-xrisis.md, yli.md (όλα τα references/yli-….md) "
+    "και grafimata-elegxos.md. Πριν γράψεις κώδικα διάβασε το grafimata-elegxos.md· ισχύει όπως οι οδηγίες.\n\n"
 )
 
 
@@ -78,12 +84,56 @@ def skill_body(meta: dict) -> str:
     return split_frontmatter(read_text(skill_dir(meta) / "SKILL.md"))[1]
 
 
-def runtime_reference_appendix(meta: dict) -> str:
+def yli_names(meta: dict) -> list[str]:
+    return [n for n in meta["skill"]["runtime_references"] if n.startswith("yli-")]
+
+
+def reference(meta: dict, name: str) -> str:
+    return read_text(skill_dir(meta) / "references" / name)
+
+
+def runtime_reference_appendix(meta: dict, with_yli: bool = True) -> str:
     parts = []
     for name in meta["skill"]["runtime_references"]:
-        content = read_text(skill_dir(meta) / "references" / name).rstrip("\n")
-        parts.append(f"\n\n---\n\n# Παράρτημα: references/{name}\n\n{content}\n")
+        if name.startswith("yli-") and not with_yli:
+            continue
+        parts.append(f"\n\n---\n\n# Παράρτημα: references/{name}\n\n{reference(meta, name).rstrip()}\n")
     return "".join(parts)
+
+
+# ---------------------------------------------------------------- σχολική ύλη
+def yli_files() -> dict[str, str]:
+    """Τα references/yli-*.md από το yli_data.py. Κάθε αριθμός ελέγχου επαληθεύεται."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import yli_data
+
+    out = {}
+    for t in yli_data.TAXEIS:
+        rows = []
+        for u in t["units"]:
+            value = eval(u["expr"], {"__builtins__": {}, "abs": abs, "math": math})
+            if not math.isclose(value, u["val"], rel_tol=0.01, abs_tol=1e-9 if u["val"] == 0 else 0):
+                raise ValueError(f'{t["name"]} {u["code"]}: {value} ≠ {u["val"]}')
+            rows.append(
+                f'**{u["code"]} {u["title"]}** ({u["method"]})\n'
+                f'Όρια: {u["limits"]} Αφόρμηση: {u["present"]} Παρανόηση: {u["misc"]} '
+                f'Προσομοίωση: {u["sim"]} Έλεγχος: {u["check"]}\n'
+            )
+        out[f'yli-{t["id"]}.md'] = (
+            f'# Ύλη 2026-27: {t["name"]}\nΒιβλίο: {t["book"]}. Ώρες: {t["hours"]}. Μαθηματικά: {t["profile"]}\n'
+            f'{t["out"]}\nΠηγή ορίων: {t["src"]}\n\n' + "\n".join(rows)
+        )
+    return out
+
+
+def write_yli(meta: dict) -> list[str]:
+    changed = []
+    for name, text in yli_files().items():
+        path = skill_dir(meta) / "references" / name
+        if not path.exists() or read_text(path) != text:
+            path.write_text(text, encoding="utf-8", newline="\n")
+            changed.append(str(path.relative_to(ROOT)))
+    return changed
 
 
 # ---------------------------------------------------------------- manifests
@@ -149,12 +199,12 @@ Files = dict[str, bytes]
 
 
 def pkg_chatgpt_plugin(meta: dict) -> Files:
-    """Ίδια διάταξη με το ZIP της πιλοτικής 1.1.2."""
+    """Ίδια διάταξη με το ZIP της πιλοτικής."""
     m = manifests(meta)
     files: Files = {
         "plugin.json": m["plugin.json"].encode(),
         ".codex-plugin/plugin.json": m[".codex-plugin/plugin.json"].encode(),
-        "README_EL.md": (ROOT / "platforms/chatgpt-plugin/README_EL.md").read_bytes(),
+        "README_EL.md": guide("chatgpt-plugin"),
     }
     for f in skill_files(meta):
         files[f"skills/{f.relative_to(ROOT / 'skills').as_posix()}"] = f.read_bytes()
@@ -170,33 +220,56 @@ def instructions_with_knowledge(meta: dict) -> str:
     return KNOWLEDGE_PREFIX + skill_body(meta)
 
 
+def guide(channel: str) -> bytes:
+    """Οδηγίες του καναλιού μαζί με τις κοινές συμβουλές χρήσης."""
+    name = "README_EL.md" if channel == "chatgpt-plugin" else "ODIGIES_EL.md"
+    own = read_text(ROOT / "platforms" / channel / name).rstrip()
+    return (own + "\n\n" + read_text(ROOT / "platforms/KALYTERO.md")).encode()
+
+
 def knowledge_files(meta: dict) -> Files:
-    return {
-        f"knowledge/{name}": (skill_dir(meta) / "references" / name).read_bytes()
-        for name in meta["skill"]["runtime_references"]
+    """Τρία αρχεία: έλεγχος, είδη χρήσης, και όλη η ύλη μαζί."""
+    files = {
+        f"knowledge/{n}": reference(meta, n).encode()
+        for n in meta["skill"]["runtime_references"] if not n.startswith("yli-")
     }
+    files["knowledge/yli.md"] = "\n".join(reference(meta, n) for n in yli_names(meta)).encode()
+    return files
+
+
+def split_for_custom_gpt(meta: dict) -> tuple[str, str]:
+    """(οδηγίες, ενότητες για τη Γνώση). Μαζί δίνουν όλο το πρωτόκολλο."""
+    chunks = re.split(r"(?m)^(?=## )", skill_body(meta))
+    moved = meta["skill"]["custom_gpt_moved_sections"]
+    is_moved = lambda c: c.split("\n", 1)[0].removeprefix("## ").strip() in moved
+    return "".join(c for c in chunks if not is_moved(c)), "".join(c for c in chunks if is_moved(c))
+
+
+def custom_gpt_instructions(meta: dict) -> str:
+    return CUSTOM_GPT_PREFIX + split_for_custom_gpt(meta)[0]
 
 
 def pkg_custom_gpt(meta: dict) -> Files:
     return {
-        "instructions.txt": instructions_with_knowledge(meta).encode(),
+        "instructions.txt": custom_gpt_instructions(meta).encode(),
         "conversation-starters.txt": ("\n".join(meta["plugin"]["default_prompts"]) + "\n").encode(),
-        "ODIGIES_EL.md": (ROOT / "platforms/custom-gpt/ODIGIES_EL.md").read_bytes(),
+        "ODIGIES_EL.md": guide("custom-gpt"),
         **knowledge_files(meta),
+        "knowledge/grafimata-elegxos.md": split_for_custom_gpt(meta)[1].encode(),
     }
 
 
 def pkg_gemini_gem(meta: dict) -> Files:
     return {
         "instructions.txt": instructions_with_knowledge(meta).encode(),
-        "ODIGIES_EL.md": (ROOT / "platforms/gemini-gem/ODIGIES_EL.md").read_bytes(),
+        "ODIGIES_EL.md": guide("gemini-gem"),
         **knowledge_files(meta),
     }
 
 
-def full_system_prompt(meta: dict) -> str:
+def full_system_prompt(meta: dict, with_yli: bool = True) -> str:
     """Σώμα του SKILL.md με τα runtime references ως παραρτήματα."""
-    return skill_body(meta).rstrip("\n") + runtime_reference_appendix(meta)
+    return skill_body(meta).rstrip("\n") + runtime_reference_appendix(meta, with_yli)
 
 
 def universal_prompt(meta: dict) -> str:
@@ -206,13 +279,17 @@ def universal_prompt(meta: dict) -> str:
 
 def pkg_universal_prompt(meta: dict) -> Files:
     return {
-        "prompt-ekkinisis.md": universal_prompt(meta).encode(),
-        "ODIGIES_EL.md": (ROOT / "platforms/universal-prompt/ODIGIES_EL.md").read_bytes(),
+        prompt_file_name(meta): universal_prompt(meta).encode(),
+        "ODIGIES_EL.md": guide("universal-prompt"),
     }
 
 
 def pkg_ollama(meta: dict) -> Files:
-    system = full_system_prompt(meta)
+    # Χωρίς τον χάρτη της ύλης: δεν χωράει στο παράθυρο των μικρών μοντέλων.
+    system = full_system_prompt(meta, with_yli=False) + (
+        "\n\nΣε αυτή τη μορφή δεν υπάρχουν τα references/yli-….md. "
+        "Για σχολική τάξη ζήτησε να σου δώσουν το αρχείο της τάξης ή τα όρια της ενότητας.\n"
+    )
     if '"""' in system:
         raise ValueError('Το κείμενο περιέχει """ και δεν χωράει σε Modelfile SYSTEM')
     template = read_text(ROOT / "platforms/ollama/Modelfile.template")
@@ -220,7 +297,8 @@ def pkg_ollama(meta: dict) -> Files:
     return {
         "Modelfile": modelfile.encode(),
         "system-prompt.md": system.encode(),
-        "ODIGIES_EL.md": (ROOT / "platforms/ollama/ODIGIES_EL.md").read_bytes(),
+        **{f"yli/{n}": reference(meta, n).encode() for n in yli_names(meta)},
+        "ODIGIES_EL.md": guide("ollama"),
     }
 
 
@@ -284,19 +362,12 @@ def write_dist(meta: dict) -> list[Path]:
 
 
 # ---------------------------------------------------------------- αρχική σελίδα
-STATUS_BADGE = {
-    "pilot-tested": ('ok', "Δοκιμάστηκε πιλοτικά"),
-    "tested": ('ok', "Δοκιμασμένο"),
-    "untested": ('new', "Νέο"),
-}
-
-
 def load_llms() -> list[dict]:
     return tomllib.loads(read_text(ROOT / "platforms" / "llms.toml"))["llm"]
 
 
 def load_gallery(include_hidden: bool = False) -> list[dict]:
-    """Οι προσομοιώσεις της πινακοθήκης. Όσες έχουν public = false δεν εμφανίζονται."""
+    """Οι προσομοιώσεις της σελίδας. Όσες έχουν public = false δεν εμφανίζονται."""
     items = []
     for meta_file in sorted((ROOT / "gallery").glob("*/meta.toml")):
         item = tomllib.loads(read_text(meta_file))
@@ -313,159 +384,94 @@ def inline_md(text: str) -> str:
 
 
 def render_llm_list(meta: dict) -> str:
-    status_by_pkg = {ch["package"]: ch["status"] for ch in load_channels().values()}
+    """Ένα <details> ανά LLM: ο ένας τρόπος που προτείνουμε για μόνιμη εγκατάσταση."""
     out = []
-
-    def render(llm: dict) -> str:
-        cls = "llm" if llm.get("main") else "llm secondary"
-        opts = []
+    for llm in load_llms():
+        body = []
         for opt in llm["option"]:
-            pkg = opt["package"]
-            kind, label = STATUS_BADGE[status_by_pkg.get(pkg, "untested")]
-            if opt.get("copy"):
-                buttons = (
-                    '<button class="btn small" type="button" data-copy-prompt>Αντιγραφή οδηγιών</button>'
-                    f'<a class="btn small ghost" href="downloads/{prompt_file_name(meta)}" download>Λήψη .md</a>'
-                )
-            else:
-                buttons = f'<a class="btn small" href="downloads/{package_name(meta, pkg)}" download>Λήψη ZIP</a>'
             steps = "".join(f"<li>{inline_md(s)}</li>" for s in opt["steps"])
-            note = f'<p class="note">{inline_md(opt["note"])}</p>' if opt.get("note") else ""
-            opts.append(
-                '<div class="option">'
-                f'<div class="option-title">{html.escape(opt["label"])}'
-                f'<span class="badge {kind}">{label}</span></div>'
-                f'<div class="option-buttons">{buttons}</div>'
-                f'<details class="how"><summary>Πώς το φορτώνω</summary><ol>{steps}</ol>{note}</details>'
-                '</div>'
+            note = f'<p class="muted">{inline_md(opt["note"])}</p>' if opt.get("note") else ""
+            body.append(
+                f'<h3>{html.escape(opt["label"])}</h3>'
+                f'<p><a href="downloads/{package_name(meta, opt["package"])}" download>Λήψη αρχείου (ZIP)</a></p>'
+                f"<ol>{steps}</ol>{note}"
             )
-        return (
-            f'<li class="{cls}"><div class="llm-head">'
-            f'<div class="llm-name">{html.escape(llm["name"])}</div>'
-            f'<div class="options">{"".join(opts)}</div></div></li>'
-        )
-
-    llms = load_llms()
-    main_llms = [l for l in llms if l.get("main")]
-    other = [l for l in llms if not l.get("main")]
-    out.append('<ul class="llm-list">' + "".join(render(l) for l in main_llms) + "</ul>")
-    if other:
-        out.append('<p class="subhead">Άλλα εργαλεία</p>')
-        out.append('<ul class="llm-list">' + "".join(render(l) for l in other) + "</ul>")
+        out.append(f'<details><summary>{html.escape(llm["name"])}</summary>{"".join(body)}</details>')
     return "\n".join(out)
 
 
-def render_starters(meta: dict) -> str:
+def render_units() -> str:
+    """Λίστα τάξεων και ενοτήτων για το έτοιμο μήνυμα."""
+    import yli_data
     return "\n".join(
-        f'<div class="example"><q>{html.escape(p)}</q>'
-        f'<button class="btn small ghost" type="button" data-copy-text="{html.escape(p, quote=True)}">Αντιγραφή</button></div>'
-        for p in meta["plugin"]["default_prompts"]
+        f'<optgroup label="{html.escape(t["name"])}">'
+        + "".join(
+            f'<option value="{html.escape(t["name"] + ", ενότητα " + u["code"] + " «" + u["title"] + "»", quote=True)}">'
+            f'{html.escape(u["code"] + " " + u["title"])}</option>' for u in t["units"])
+        + "</optgroup>"
+        for t in yli_data.TAXEIS
     )
 
 
-def render_feedback(meta: dict) -> str:
-    url = meta["project"].get("feedback_form_url", "")
-    email = meta["project"]["contact_email"]
-    if url:
-        sep = "&" if "?" in url else "?"
-        embed = html.escape(f"{url}{sep}embedded=true", quote=True)
-        return (
-            '<div class="actions">'
-            f'<button class="btn" type="button" id="open-form" data-src="{embed}" aria-expanded="false" aria-controls="form-frame">Συμπληρώστε τη φόρμα εδώ</button>'
-            f'<a class="btn ghost" href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">Άνοιγμα σε νέα καρτέλα</a>'
-            '</div>'
-            '<div id="form-frame" class="form-frame" hidden></div>'
-        )
-    return (
-        '<div class="actions"><span class="btn" aria-disabled="true">Η φόρμα ανοίγει σύντομα</span></div>'
-        f'<p style="margin-top:1rem">Μέχρι τότε, γράψτε μας τις παρατηρήσεις σας στο '
-        f'<a href="{html.escape(mailto(meta, "Βοηθός Προσομοιώσεων: η γνώμη μου"), quote=True)}">{email}</a>.</p>'
-    )
-
-
-def mailto(meta: dict, subject: str) -> str:
-    """mailto: προς την κύρια επαφή, με cc σε όλους τους cc_emails."""
-    from urllib.parse import quote
-    p = meta["project"]
-    query = f"subject={quote(subject)}"
-    if p.get("cc_emails"):
-        query = "cc=" + ",".join(p["cc_emails"]) + "&" + query
-    return f'mailto:{p["contact_email"]}?{query}'
+def render_tips() -> str:
+    """Οι ίδιες συμβουλές που μπαίνουν και μέσα στα πακέτα."""
+    text = read_text(ROOT / "platforms/KALYTERO.md")
+    items = re.findall(r"(?m)^\d+\. (.+)$", text)
+    bold = lambda s: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(s))
+    return "<ol>" + "".join(f"<li>{bold(i)}</li>" for i in items) + "</ol>"
 
 
 def render_contacts(meta: dict) -> str:
-    return "<br>".join(
-        f'{html.escape(c["name"])}, <a href="mailto:{c["email"]}">{c["email"]}</a>'
-        for c in meta["project"]["contacts"]
+    return ", ".join(
+        f'<a href="mailto:{c["email"]}">{html.escape(c["name"])}</a>' for c in meta["project"]["contacts"]
     )
 
 
 def gallery_href(item: dict) -> str:
-    return item["url"] if item.get("url") else f'gallery/{item["slug"]}/'
-
-
-def render_gallery_cards(items: list[dict]) -> str:
-    cards = []
-    for i in items:
-        thumb = ROOT / "gallery" / i["slug"] / "thumb.jpg"
-        img = (
-            f'<a class="thumb" href="{html.escape(gallery_href(i), quote=True)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
-            f'<img src="gallery/{i["slug"]}/thumb.jpg" alt="" width="640" height="400" loading="lazy"></a>'
-            if thumb.exists() else ""
-        )
-        cards.append(
-            f'<li>{img}<strong>{html.escape(i["title"])}</strong>'
-            f'<span class="meta">{html.escape(i["topic"])}</span>'
-            f'<span class="meta">{html.escape(i["level"])}. Με {html.escape(i["llm"])}, από {html.escape(i["author"])}</span>'
-            f'<a class="open" href="{html.escape(gallery_href(i), quote=True)}" target="_blank" rel="noopener">Άνοιγμα προσομοίωσης</a>'
-            + (f'<a class="open" href="gallery/{i["slug"]}/{html.escape(i["worksheet"], quote=True)}" target="_blank" rel="noopener">Φύλλο εργασίας</a>'
-               if i.get("worksheet") else "")
-            + "</li>"
-        )
-    return '<ul class="gallery">' + "".join(cards) + "</ul>"
+    return item["url"] if item.get("url") else f'gallery/{item["slug"]}/index.html'
 
 
 def render_gallery() -> str:
+    """Λίγα επιλεγμένα (featured = true)· τα υπόλοιπα κλειστά από κάτω."""
     items = load_gallery()
-    creators = [i for i in items if i.get("group") == "creators"]
-    teachers = [i for i in items if i.get("group", "teachers") == "teachers"]
-    out = []
-    if creators:
-        out.append('<h3 class="gal-sub">Όσο αναπτύσσαμε τον βοηθό</h3>')
-        out.append('<p class="prose muted">Προσομοιώσεις που φτιάξαμε για τα εργαστήρια του ΕΜΠ και για συνέδρια. Από αυτές προέκυψαν οι κανόνες του βοηθού.</p>')
-        out.append(render_gallery_cards(creators))
-    out.append('<h3 class="gal-sub">Από εκπαιδευτικούς</h3>')
-    if teachers:
-        out.append(render_gallery_cards(teachers))
-    else:
-        out.append(
-            '<div class="empty"><strong>Η δική σας μπορεί να είναι η πρώτη.</strong> '
-            "Φτιάξατε με τον βοηθό μια προσομοίωση που σας άρεσε; Στη φόρμα μπορείτε να μας δώσετε σύνδεσμο "
-            "(π.χ. από το Google Drive) ή να μας στείλετε το αρχείο HTML με email. Πείτε μας αν θέλετε να φαίνεται "
-            "με το όνομά σας ή ανώνυμα. Την ελέγχουμε και την προσθέτουμε.</div>"
+    rest = [i for i in items if not i.get("featured")]
+    out = render_cards([i for i in items if i.get("featured")])
+    if rest:
+        out += f"<details><summary>Περισσότερα παραδείγματα</summary>{render_cards(rest)}</details>"
+    return out
+
+
+def render_cards(items: list[dict]) -> str:
+    cards = []
+    for i in items:
+        href = html.escape(gallery_href(i), quote=True)
+        ws = (f' · <a href="gallery/{i["slug"]}/{html.escape(i["worksheet"], quote=True)}">Φύλλο εργασίας</a>'
+              if i.get("worksheet") else "")
+        cards.append(
+            f'<li><a href="{href}"><img src="gallery/{i["slug"]}/thumb.jpg" alt="" width="640" height="400" loading="lazy">'
+            f'{html.escape(i.get("short", i["title"]))}</a>'
+            f'<span class="muted">{html.escape(i["level"])}. {html.escape(i["author"])}, με {html.escape(i["llm"])}{ws}</span></li>'
         )
-    return "\n".join(out)
+    return '<ul class="gal">' + "\n".join(cards) + "</ul>"
 
 
 def prompt_file_name(meta: dict) -> str:
-    return f'{meta["plugin"]["name"]}-{meta["version"]}-prompt-ekkinisis.md'
+    return f'{meta["plugin"]["name"]}-{meta["version"]}.md'
 
 
 def render_site(meta: dict) -> str:
     page = read_text(ROOT / "site" / "index.html")
     replacements = {
         "<!--@LLM_LIST-->": render_llm_list(meta),
-        "<!--@STARTERS-->": render_starters(meta),
+        "<!--@UNITS-->": render_units(),
         "<!--@GALLERY-->": render_gallery(),
-        "@@FEEDBACK@@": render_feedback(meta),
-        "@@PROMPT@@": html.escape(universal_prompt(meta)),
+        "<!--@TIPS-->": render_tips(),
+        "@@PROMPT_FILE@@": prompt_file_name(meta),
+        "@@FORM@@": html.escape(meta["project"]["feedback_form_url"], quote=True),
         "@@VERSION@@": meta["version"],
         "@@SITE_URL@@": meta["project"]["site_url"],
         "@@REPO@@": meta["project"]["repository"],
-        "@@CONTACT_NAME@@": html.escape(meta["project"]["contact_name"]),
         "@@CONTACTS@@": render_contacts(meta),
-        "@@CONTACT_EMAIL@@": meta["project"]["contact_email"],
-        "@@MAILTO_SIM@@": html.escape(mailto(meta, "Βοηθός Προσομοιώσεων: η προσομοίωσή μου"), quote=True),
     }
     for key, value in replacements.items():
         page = page.replace(key, value)
@@ -490,7 +496,9 @@ def write_site(meta: dict) -> Path:
         if (src / "thumb.jpg").exists():
             shutil.copy2(src / "thumb.jpg", dest / "thumb.jpg")
         if not item.get("url"):
-            shutil.copy2(src / "index.html", dest / "index.html")
+            for f in src.iterdir():
+                if f.suffix in {".html", ".js", ".css"}:
+                    shutil.copy2(f, dest / f.name)
         if item.get("worksheet"):
             shutil.copy2(src / item["worksheet"], dest / item["worksheet"])
     (site / ".nojekyll").write_text("", encoding="utf-8")
@@ -502,7 +510,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-dist", action="store_true", help="μόνο manifests, χωρίς dist/ και _site/")
     args = ap.parse_args(argv)
     meta = load_metadata()
-    for rel in write_manifests(meta):
+    for rel in write_yli(meta) + write_manifests(meta):
         print(f"ενημερώθηκε  {rel}")
     if not args.no_dist:
         for p in write_dist(meta):
