@@ -224,7 +224,8 @@ def guide(channel: str) -> bytes:
     """Οδηγίες του καναλιού μαζί με τις κοινές συμβουλές χρήσης."""
     name = "README_EL.md" if channel == "chatgpt-plugin" else "ODIGIES_EL.md"
     own = read_text(ROOT / "platforms" / channel / name).rstrip()
-    return (own + "\n\n" + read_text(ROOT / "platforms/KALYTERO.md")).encode()
+    return (own + "\n\n" + read_text(ROOT / "platforms/KALYTERO.md")
+            + "\n" + read_text(ROOT / "platforms/FOTOGRAFIA.md")).encode()
 
 
 def knowledge_files(meta: dict) -> Files:
@@ -413,9 +414,9 @@ def render_units() -> str:
     )
 
 
-def render_tips() -> str:
+def render_tips(name: str) -> str:
     """Οι ίδιες συμβουλές που μπαίνουν και μέσα στα πακέτα."""
-    text = read_text(ROOT / "platforms/KALYTERO.md")
+    text = read_text(ROOT / "platforms" / name)
     items = re.findall(r"(?m)^\d+\. (.+)$", text)
     bold = lambda s: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(s))
     return "<ol>" + "".join(f"<li>{bold(i)}</li>" for i in items) + "</ol>"
@@ -465,7 +466,8 @@ def render_site(meta: dict) -> str:
         "<!--@LLM_LIST-->": render_llm_list(meta),
         "<!--@UNITS-->": render_units(),
         "<!--@GALLERY-->": render_gallery(),
-        "<!--@TIPS-->": render_tips(),
+        "<!--@TIPS-->": render_tips("KALYTERO.md"),
+        "<!--@PHOTO-->": render_tips("FOTOGRAFIA.md"),
         "@@PROMPT_FILE@@": prompt_file_name(meta),
         "@@FORM@@": html.escape(meta["project"]["feedback_form_url"], quote=True),
         "@@VERSION@@": meta["version"],
