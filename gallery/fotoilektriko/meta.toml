@@ -10,4 +10,4 @@ consent_date = "2026-12-30"
 license = "CC-BY-4.0"
 group = "creators"
 order = 2
-featured = true
+use = "mathima"

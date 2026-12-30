@@ -436,14 +436,12 @@ def gallery_href(item: dict) -> str:
     return item["url"] if item.get("url") else f'gallery/{item["slug"]}/index.html'
 
 
-def render_gallery() -> str:
-    """Λίγα επιλεγμένα (featured = true)· τα υπόλοιπα κλειστά από κάτω."""
-    items = [i for i in load_gallery() if i.get("listed", True)]
-    rest = [i for i in items if not i.get("featured")]
-    out = render_cards([i for i in items if i.get("featured")])
-    if rest:
-        out += f"<details><summary>Περισσότερα παραδείγματα</summary>{render_cards(rest)}</details>"
-    return out
+USES = ("mathima", "ergastirio", "ennoia", "arthro")
+
+
+def render_examples(use: str) -> str:
+    """Τα παραδείγματα μιας περίπτωσης χρήσης (πεδίο `use` στο meta.toml)."""
+    return render_cards([i for i in load_gallery() if i.get("listed", True) and i.get("use") == use])
 
 
 def render_cards(items: list[dict]) -> str:
@@ -455,7 +453,7 @@ def render_cards(items: list[dict]) -> str:
         cards.append(
             f'<li><a href="{href}"><img src="gallery/{i["slug"]}/thumb.jpg" alt="" width="640" height="400" loading="lazy">'
             f'{html.escape(i.get("short", i["title"]))}</a>'
-            f'<span class="muted">{html.escape(i["level"])}. {html.escape(i["author"])}, με {html.escape(i["llm"])}{ws}</span></li>'
+            f'<span class="muted">{html.escape(i["level"])}{ws}</span></li>'
         )
     return '<ul class="gal">' + "\n".join(cards) + "</ul>"
 
@@ -468,7 +466,7 @@ def render_site(meta: dict) -> str:
     page = read_text(ROOT / "site" / "index.html")
     replacements = {
         "<!--@LLM_LIST-->": render_llm_list(meta),
-        "<!--@GALLERY-->": render_gallery(),
+        **{f"<!--@EX:{use}-->": render_examples(use) for use in USES},
         "<!--@TIPS-->": render_tips("KALYTERO.md"),
         "<!--@PHOTO-->": render_tips("FOTOGRAFIA.md"),
         "@@PROMPT_FILE@@": prompt_file_name(meta),
