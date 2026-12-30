@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Άσκηση 34: Περίθλαση ηλεκτρονίων, εικονικό εργαστήριο</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1b211d;--ink2:#525c55;--line:#d5dad3;--acc:#17603a;--c1:#2a78d6;--c2:#eb6834;--warn:#8a3b00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+main,header,footer{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding-top:10px}
+h1{font-size:1.4rem;margin:0;line-height:1.25}
+h2{font-size:1.12rem;margin:0 0 8px}
+h3{font-size:1rem;margin:14px 0 4px}
+p{margin:0 0 8px}
+.safe{margin:4px 0 10px;font-size:.93rem;color:var(--ink2)}
+.safe b{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.top{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:14px}
+.top>.card{margin-bottom:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.two>*{min-width:0}
+svg,canvas{display:block;max-width:100%}
+#tube{width:100%;height:auto}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:1px 14px;list-style:none;margin:4px 0 0;padding:0;font-size:.86rem;color:var(--ink2);line-height:1.35}
+.legend b{color:var(--ink)}
+.supply{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.volt{font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
+button{font:inherit;font-size:.95rem;background:#fff;color:var(--ink);border:1px solid #8b958d;border-radius:6px;padding:6px 12px;min-height:38px;cursor:pointer}
+button:hover{background:#eef2ec}
+button:disabled{color:#6d756f;border-color:var(--line);cursor:default;background:#f3f4f1}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{background:#0f4a2b}
+:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}
+.note{font-size:.88rem;color:var(--ink2);margin:4px 0 0}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:center}
+#screen{width:100%;aspect-ratio:1;max-width:420px;margin:0 auto;touch-action:pan-y;cursor:ew-resize}
+.loupe{margin-bottom:12px}
+.loupe:last-child{margin-bottom:0}
+.loupe label{font-size:.9rem;font-weight:600;display:block;margin-bottom:3px}
+.loupe canvas{width:100%;height:96px;border-radius:4px}
+.fine{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:6px;align-items:center;margin-top:4px}
+.fine button{padding:0;font-size:1.2rem;line-height:1}
+.near{display:none;margin-top:10px}
+.entry{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:4px}
+legend{float:left;padding:0;margin-right:4px;font-size:.92rem;color:var(--ink2)}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:block;border:1px solid #8b958d;border-radius:6px;padding:6px 10px;font-size:.92rem;background:#fff}
+.seg input:checked+span{background:#e2efe6;border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
+.seg input:focus-visible+span{outline:3px solid #1a5fb4;outline-offset:2px}
+input[type=text]{font:inherit;font-variant-numeric:tabular-nums;border:1px solid #8b958d;border-radius:5px;padding:5px 6px;background:#fff;color:var(--ink);min-width:0}
+input[aria-invalid=true]{border:2px solid #b3261e;background:#fdf0ef}
+#sread{width:84px;min-height:38px}
+.msg{min-height:1.5em;font-size:.92rem;margin:6px 0 0}
+.msg.err{color:#a11d16;font-weight:600}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.93rem}
+caption{text-align:left;font-weight:600;padding-bottom:6px}
+th,td{border-bottom:1px solid var(--line);padding:4px 5px;text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--ink2);vertical-align:bottom;font-size:.88rem}
+td input[type=text]{width:100%;max-width:74px;text-align:right}
+#t1{table-layout:fixed}
+#t1 th:last-child{width:19%}
+#t2note{display:none}
+.scroll{overflow-x:auto}
+tr.now td{background:#e9f3ec}
+sub{line-height:0}
+#chart{position:relative}
+#tip{position:absolute;pointer-events:none;background:#1b211d;color:#fff;font-size:.85rem;padding:4px 8px;border-radius:4px;display:none;white-space:pre}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;color:var(--ink2);margin-bottom:4px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.res{margin-top:10px;font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums}
+ol,ul.b{margin:0;padding-left:1.3em}
+li{margin-bottom:5px}
+details{margin-bottom:14px}
+summary{cursor:pointer;font-weight:600}
+a{color:#17508f}
+textarea{width:100%;height:120px;font:13px monospace}
+footer{padding-bottom:30px;font-size:.92rem;color:var(--ink2)}
+@media(max-width:1040px){.top,.two{grid-template-columns:minmax(0,1fr)}.top{gap:0}.two{gap:0}.near{display:flex}}
+@media(max-width:600px){
+ main,header,footer{padding-left:8px;padding-right:8px}.card{padding:10px}
+ h1{font-size:1.2rem}
+ #t2note{display:block}
+ .view{grid-template-columns:minmax(0,1fr)}.legend{grid-template-columns:1fr}
+ .supply{grid-template-columns:110px minmax(0,1fr);gap:10px}
+ button{min-height:44px}.fine{grid-template-columns:44px minmax(0,1fr) 44px}
+ th,td{padding:4px 3px}td input[type=text]{padding:6px 3px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Άσκηση 34: Περίθλαση ηλεκτρονίων. Εικονικό εργαστήριο</h1>
+<p class="safe"><b>Ασφάλεια στο πραγματικό εργαστήριο:</b> η τάση φτάνει τα 5000 V και είναι επικίνδυνη για τη ζωή. Το κύκλωμα το βρίσκεις έτοιμο και το τροφοδοτικό ανοίγει μόνο με άδεια του επιβλέποντα. Εδώ όλες οι τιμές είναι προσομοιωμένες.</p>
+</header>
+<main>
+<div class="top">
+ <section class="card" aria-labelledby="h-tube">
+  <h2 id="h-tube">Η λυχνία από το πλάι</h2>
+  <svg id="tube" viewBox="0 0 440 226" role="img" aria-label="Τομή της λυχνίας: ηλεκτρονιοβόλο αριστερά, υμένιο γραφίτη στην άνοδο, σφαιρική οθόνη δεξιά. Η δέσμη συνεχίζει ευθεία και σχηματίζει δύο κώνους."></svg>
+  <ol class="legend">
+   <li><b>1</b> κάθοδος BaO, γειωμένη, θέρμανση 6,3 V</li>
+   <li><b>2</b> κύλινδρος Wehnelt, γειωμένος</li>
+   <li><b>3</b> άνοδος (+U) με γραφίτη 200 Å σε πλέγμα Ni</li>
+   <li><b>4</b> γυάλινη σφαίρα, D = 135 ± 2 mm</li>
+   <li><b>5</b> οθόνη ZnS</li>
+   <li>Ρεύμα δέσμης: 200 μA</li>
+  </ol>
+  <div class="supply">
+   <svg id="meter" viewBox="0 0 150 96" role="img" aria-label="Βολτόμετρο 0 έως 5 kV"></svg>
+   <div>
+    <label for="u">Τάση U: <span class="volt" id="uout"></span></label>
+    <input type="range" id="u" min="0" max="5000" step="100" value="1400">
+    <div class="row"><button id="um" aria-label="Μείωση κατά 300 V">− 300 V</button><button id="up" aria-label="Αύξηση κατά 300 V">+ 300 V</button></div>
+   </div>
+  </div>
+  <p class="note" id="ustat" aria-live="polite"></p>
+ </section>
+
+ <section class="card" aria-labelledby="h-scr">
+  <h2 id="h-scr">Η οθόνη από μπροστά, με την ταινία πάνω στη σφαίρα</h2>
+  <div class="view">
+   <canvas id="screen" role="img" aria-label="Πράσινη κηλίδα στο κέντρο και δύο θολοί ομόκεντροι κύκλοι. Εύκαμπτη ταινία με χιλιοστά περνά από το κέντρο."></canvas>
+   <div>
+    <div class="loupe"><label for="a">Α: το μηδέν της ταινίας</label><canvas id="la" aria-hidden="true"></canvas>
+     <div class="fine"><button id="am" aria-label="Α λίγο αριστερά">‹</button><input type="range" id="a" min="-56" max="0" step="0.1" value="-48"><button id="ap" aria-label="Α λίγο δεξιά">›</button></div></div>
+    <div class="loupe"><label for="b">Β: εδώ διαβάζεις την ταινία</label><canvas id="lb" aria-hidden="true"></canvas>
+     <div class="fine"><button id="bm" aria-label="Β λίγο αριστερά">‹</button><input type="range" id="b" min="0" max="56" step="0.1" value="48"><button id="bp" aria-label="Β λίγο δεξιά">›</button></div></div>
+   </div>
+  </div>
+  <p class="note">Φέρε το Α στο μέσο του θολού κύκλου αριστερά και το Β στο μέσο του ίδιου κύκλου δεξιά. Το S είναι η ένδειξη της ταινίας στη γραμμή Β, σε mm.</p>
+  <div class="row near"><button id="um2" aria-label="Μείωση κατά 300 V">− 300 V</button><b id="uout2"></b><button id="up2" aria-label="Αύξηση κατά 300 V">+ 300 V</button></div>
+  <form class="entry" id="entry">
+   <div class="row" style="gap:8px 16px">
+    <fieldset class="seg"><legend>Κύκλος</legend><label><input type="radio" name="ring" value="0" checked><span>S<sub>1</sub> μέσα</span></label><label><input type="radio" name="ring" value="1"><span>S<sub>2</sub> έξω</span></label></fieldset>
+    <fieldset class="seg"><legend>Σειρά</legend><label><input type="radio" name="dir" value="0" checked><span>↑ ανεβαίνει</span></label><label><input type="radio" name="dir" value="1"><span>↓ κατεβαίνει</span></label></fieldset>
+    <span class="row"><label for="sread">S =</label><input type="text" id="sread" inputmode="decimal" autocomplete="off"><span>mm</span><button class="pri">Γράψε στον πίνακα</button></span>
+   </div>
+   <p class="msg" id="emsg" role="status"></p>
+  </form>
+ </section>
+</div>
+
+<div class="two">
+ <section class="card">
+  <h2>Πορεία</h2>
+  <ol>
+   <li>Πριν ξεκινήσεις, γράψε στο τετράδιο μια πρόβλεψη: όταν ανεβαίνει η τάση, οι κύκλοι ανοίγουν ή κλείνουν; Γιατί;</li>
+   <li>Ξεκίνα από 1400 V και ανέβα ως 3800 V με βήμα 300 V. Σε κάθε τάση μέτρησε S<sub>1</sub> και S<sub>2</sub>.</li>
+   <li>Μέτρησε ξανά κατεβαίνοντας, χωρίς να κοιτάς τις πρώτες τιμές.</li>
+   <li>Υπολόγισε στο χέρι μία γραμμή του Πίνακα ΙΙ και σύγκρινέ τη με τον πίνακα της σελίδας.</li>
+   <li>Βρες τα d<sub>1</sub>, d<sub>2</sub> με τα σφάλματά τους και σύγκρινέ τα με τις αναμενόμενες τιμές του οδηγού.</li>
+   <li>Μετά το εργαστήριο γράψε και τις δικές σου μετρήσεις και σύγκρινε.</li>
+  </ol>
+ </section>
+ <section class="card">
+  <h2>Γιατί τόξο και όχι χορδή</h2>
+  <div class="row" style="align-items:flex-start;flex-wrap:wrap">
+   <svg id="geo" viewBox="0 0 270 210" style="flex:1 1 230px;max-width:300px" role="img" aria-label="Τομή της σφαίρας: γωνία 2θ στο υμένιο, γωνία 4θ στο κέντρο της σφαίρας, τόξο S ανάμεσα στα άκρα του κύκλου."></svg>
+   <div style="flex:1 1 220px">
+    <p>Η δέσμη στρίβει κατά 2θ. Το υμένιο Γ βρίσκεται πάνω στη σφαίρα, άρα από το κέντρο Κ η ίδια απόκλιση φαίνεται υπό διπλάσια γωνία, 4θ. Από άκρη σε άκρη:</p>
+    <p>S = 8θ · D/2, άρα <b>θ = S/(4D)</b> σε rad.</p>
+    <p>Το S είναι μήκος πάνω στο γυαλί. Χρειάζεται εύκαμπτη ταινία. Το διαστημόμετρο δίνει τη χορδή, που είναι μικρότερη.</p>
+    <p class="note">Στην οθόνη από μπροστά, τα χιλιοστά της ταινίας πυκνώνουν προς τα άκρα επειδή το γυαλί καμπυλώνει. Στο σχήμα οι γωνίες είναι μεγαλωμένες.</p>
+   </div>
+  </div>
+ </section>
+</div>
+
+<section class="card">
+ <div class="row" style="margin-bottom:10px">
+  <h2 style="margin:0 8px 0 0">Μετρήσεις</h2>
+  <button id="tv" aria-pressed="true">Εικονικές</button><button id="tr" aria-pressed="false">Από το εργαστήριο</button>
+ </div>
+ <p class="note" id="tnote" style="margin:0 0 10px"></p>
+ <div class="two">
+  <div>
+   <table id="t1"><caption>Πίνακας Ι</caption><thead><tr><th scope="col">U<br>(V)</th><th scope="col">S<sub>1</sub> ↑<br>(mm)</th><th scope="col">S<sub>1</sub> ↓<br>(mm)</th><th scope="col">S<sub>2</sub> ↑<br>(mm)</th><th scope="col">S<sub>2</sub> ↓<br>(mm)</th><th scope="col">λ<br>(Å)</th></tr></thead><tbody></tbody></table>
+   <p class="msg" id="tmsg" role="status"></p>
+   <div class="row"><button id="addrow" hidden>Νέα γραμμή</button><button id="clear">Καθάρισε τον πίνακα</button></div>
+  </div>
+  <div>
+   <div class="scroll" tabindex="0" role="region" aria-label="Πίνακας ΙΙ">
+   <table id="t2"><caption>Πίνακας ΙΙ, από τις δικές σου τιμές</caption><thead><tr><th scope="col">U<br>(V)</th><th scope="col">√U<br>(√V)</th><th scope="col">μέσο S<sub>1</sub><br>(mm)</th><th scope="col">θ<sub>1</sub><br>(rad)</th><th scope="col">6,125/<br>sinθ<sub>1</sub></th><th scope="col">μέσο S<sub>2</sub><br>(mm)</th><th scope="col">θ<sub>2</sub><br>(rad)</th><th scope="col">6,125/<br>sinθ<sub>2</sub></th></tr></thead><tbody></tbody></table></div>
+   <p class="note" id="t2note">Σε μικρή οθόνη ο πίνακας κυλά προς τα δεξιά.</p>
+   <div class="row" style="margin-top:10px"><button id="copy">Αντιγραφή τιμών</button><button id="csv">Αρχείο CSV</button></div>
+   <p class="msg" id="cmsg" role="status"></p>
+  </div>
+ </div>
+</section>
+
+<div class="two">
+ <section class="card">
+  <h2>Η ευθεία 6,125/sinθ ως προς √U</h2>
+  <div class="key" id="key"></div>
+  <div id="chart"><svg id="plot" role="img" aria-label="Διάγραμμα 6,125/sinθ ως προς ρίζα U. Οι τιμές βρίσκονται στον Πίνακα ΙΙ."></svg><div id="tip"></div></div>
+ </section>
+ <section class="card">
+  <h2>Αποστάσεις πλεγματικών επιπέδων</h2>
+  <p>Από τη σχέση 6,125/sinθ<sub>i</sub> = d<sub>i</sub> √U, η κλίση της ευθείας είναι το d<sub>i</sub> σε Å. Χρειάζονται τουλάχιστον τρεις τάσεις.</p>
+  <button class="pri" id="calc">Χάραξε τις ευθείες και βρες τα d</button>
+  <div id="res" aria-live="polite"></div>
+ </section>
+</div>
+
+<details class="card"><summary>Μοντέλο, παραδοχές και όρια</summary>
+ <h3>Εξισώσεις</h3>
+ <p>E<sub>k</sub> = eU, λ = h/p = 12,25/√U Å (U σε V), 2d sinθ = λ, S = 4Dθ. Οι ευθείες βγαίνουν με ελάχιστα τετράγωνα και ίσα βάρη. Το σφάλμα της κλίσης είναι η τυπική απόκλιση από τη διασπορά των σημείων. Η επίδραση του D ± 2 mm δίνεται χωριστά, γιατί μετακινεί όλα τα σημεία μαζί.</p>
+ <h3>Δικές μας υποθέσεις</h3>
+ <ul class="b">
+  <li>Το πλάτος του θολού κύκλου είναι σταθερό, περίπου 4 mm στο μισό της φωτεινότητας, σε όλες τις τάσεις.</li>
+  <li>Η φωτεινότητα της εικόνας και πώς αυξάνεται με την τάση. Κάτω από 500 V δεν δείχνουμε εικόνα.</li>
+  <li>Το S μετριέται στο μέσο του θολού κύκλου.</li>
+  <li>Η οθόνη φωσφορίζει ως 50° από τον άξονα, μετρώντας από το κέντρο της σφαίρας.</li>
+  <li>Το βολτόμετρο έχει υποδιαιρέσεις των 100 V.</li>
+ </ul>
+ <h3>Τι δεν δείχνει</h3>
+ <ul class="b">
+  <li>Δεν προσθέτουμε τυχαίο σφάλμα. Η διασπορά στις εικονικές μετρήσεις είναι μόνο δική σου, από το πού έβαλες το Α και το Β.</li>
+  <li>Σφάλμα βολτομέτρου, αστάθεια τάσης, ελλειπτικούς ή έκκεντρους κύκλους, ανώτερες τάξεις και άλλα πλεγματικά επίπεδα.</li>
+  <li>Τη σχετικιστική διόρθωση. Στα 3800 V αλλάζει το λ κατά λιγότερο από 0,2%.</li>
+ </ul>
+</details>
+</main>
+<footer>
+<p>Η άσκηση, τα εύρη και οι πίνακες ακολουθούν τον οδηγό: Τομέας Φυσικής ΣΕΜΦΕ ΕΜΠ, Άσκηση 34 «Περίθλαση ηλεκτρονίων», σελ. 178-189, <a href="http://old.physics.ntua.gr/ergasthria/askhseis_ergasthrion/askhsh_34.pdf">askhsh_34.pdf</a>. Τα σχήματα της σελίδας είναι δικά μας. Οι εικονικές τιμές είναι προσομοιωμένες, δεν είναι μετρήσεις της διάταξης.</p>
+</footer>
+
+<script>
+"use strict";
+/* ---------- Φυσικό μοντέλο: καθαρές συναρτήσεις. Μήκη σε mm, d και λ σε Å, γωνίες σε rad ---------- */
+const SIM = (() => {
+  const P = { D:135, dD:2, d:[2.13,1.23], voltages:[1400,1700,2000,2300,2600,2900,3200,3500,3800],
+              sigma:1.7, sigma0:2.2, amp0:1, amp:[0.62,0.5], bg:0.07, cap:50*Math.PI/180, Umin:500 };
+  const lambda = U => U > 0 ? 12.25/Math.sqrt(U) : NaN;
+  const theta = (U,d) => { const q = lambda(U)/(2*d); return q < 1 ? Math.asin(q) : NaN; };      // Bragg, n = 1
+  const arc = (U,d,D=P.D) => 4*D*theta(U,d);                                                     // S από άκρη σε άκρη
+  const thetaFromArc = (S,D=P.D) => S/(4*D);
+  const yFromArc = (S,D=P.D) => 6.125/Math.sin(thetaFromArc(S,D));
+  const project = (s,D=P.D) => D/2*Math.sin(s/(D/2));                                            // τόξο από το κέντρο -> προβολή από μπροστά
+  const unproject = (x,D=P.D) => D/2*Math.asin(Math.max(-1,Math.min(1,x/(D/2))));
+  const screenPoint = (phi,D=P.D) => ({x:D/2*Math.cos(2*phi), y:D/2*Math.sin(2*phi)});           // ακτίνα με απόκλιση phi, αρχή στο Κ
+  const brightness = U => U <= P.Umin ? 0 : Math.min(1,(U-P.Umin)/500)*(0.5+0.5*Math.min(1,(U-P.Umin)/3300));
+  const profile = (s,U) => {                                                                     // φωτεινότητα σε τόξο s από το κέντρο
+    const b = brightness(U); if (!b) return 0;
+    let I = P.bg + P.amp0*Math.exp(-s*s/(2*P.sigma0**2));
+    P.d.forEach((d,i) => { const s0 = arc(U,d)/2; if (s0 === s0) I += P.amp[i]*Math.exp(-((Math.abs(s)-s0)**2)/(2*P.sigma**2)); });
+    return b*I;
+  };
+  const fit = (x,y) => {                                                                         // y = a + d x
+    const n = x.length; if (n < 3) return null;
+    const mx = x.reduce((p,c)=>p+c,0)/n, my = y.reduce((p,c)=>p+c,0)/n;
+    let sxx=0, sxy=0; x.forEach((v,i)=>{ sxx += (v-mx)**2; sxy += (v-mx)*(y[i]-my); });
+    if (sxx < 1e-9) return null;
+    const d = sxy/sxx, a = my-d*mx; let r=0; x.forEach((v,i)=>{ r += (y[i]-a-d*v)**2; });
+    const s2 = r/(n-2);
+    return { n, d, a, sd:Math.sqrt(s2/sxx), sa:Math.sqrt(s2*(1/n+mx*mx/sxx)) };
+  };
+  const fit0 = (x,y) => {                                                                        // y = d x
+    const n = x.length; if (n < 2) return null;
+    let sxx=0, sxy=0; x.forEach((v,i)=>{ sxx += v*v; sxy += v*y[i]; });
+    const d = sxy/sxx; let r=0; x.forEach((v,i)=>{ r += (y[i]-d*v)**2; });
+    return { n, d, sd:Math.sqrt(r/(n-1)/sxx) };
+  };
+  /* rows: [{U, S:[[S1a,S1b],[S2a,S2b]]}] με NaN όπου λείπει τιμή -> σημεία για τον κύκλο i */
+  const mean = v => { const k = v.filter(Number.isFinite); return k.length ? k.reduce((p,c)=>p+c,0)/k.length : NaN; };
+  const points = (rows,i,D=P.D) => rows.map(r => ({U:r.U, x:Math.sqrt(r.U), S:mean(r.S[i])}))
+    .filter(p => Number.isFinite(p.x) && p.x>0 && Number.isFinite(p.S)).map(p => ({...p, th:thetaFromArc(p.S,D), y:yFromArc(p.S,D)}));
+  const analyse = (rows,i) => {
+    const f = D => { const p = points(rows,i,D); return fit(p.map(q=>q.x),p.map(q=>q.y)); };
+    const m = f(P.D); if (!m) return null;
+    const p = points(rows,i);
+    return {...m, dSys:Math.abs(f(P.D+P.dD).d-f(P.D-P.dD).d)/2, origin:fit0(p.map(q=>q.x),p.map(q=>q.y))};
+  };
+  return { P, lambda, theta, arc, thetaFromArc, yFromArc, project, unproject, screenPoint, brightness, profile, fit, fit0, mean, points, analyse };
+})();
+window.SIM = SIM;
+
+/* ---------- Βοηθητικά ---------- */
+const $ = id => document.getElementById(id), P = SIM.P;
+const gr = (v,n) => Number.isFinite(v) ? v.toFixed(n).replace(".",",").replace("-","−") : "";
+const num = t => { t = String(t).trim().replace(",","."); return /^\d+(\.\d*)?$/.test(t) ? parseFloat(t) : NaN; };
+const NS = "http://www.w3.org/2000/svg";
+const el = (n,a,parent,txt) => { const e = document.createElementNS(NS,n); for (const k in a) e.setAttribute(k,a[k]); if (txt!=null) e.textContent = txt; if (parent) parent.appendChild(e); return e; };
+const color = I => { // σκούρο -> πράσινο -> ανοιχτό πράσινο
+  I = Math.max(0,Math.min(1,I)); const c = [[6,18,11],[52,226,104],[222,255,226]];
+  const t = I < .62 ? [0,1,Math.pow(I/.62,.85)] : [1,2,(I-.62)/.38];
+  return "rgb("+[0,1,2].map(k => Math.round(c[t[0]][k]+(c[t[1]][k]-c[t[0]][k])*t[2])).join(",")+")"; };
+const st = { U:1400, a:-48, b:48, set:"v", shown:false };
+
+/* ---------- Λυχνία από το πλάι ---------- */
+const TX = 325, TY = 113, TK = 100/(P.D/2);
+function drawTube(){
+  const g = $("tube"); g.textContent = "";
+  const f = {x:TX-100, y:TY}, b = SIM.brightness(st.U);
+  el("path",{d:`M ${TX-96.6} ${TY-26} A 100 100 0 1 1 ${TX-96.6} ${TY+26} L 22 ${TY+26} Q 12 ${TY+26} 12 ${TY+16} L 12 ${TY-16} Q 12 ${TY-26} 22 ${TY-26} Z`,fill:"#eef4f3",stroke:"#6d7f7b","stroke-width":1.6},g);
+  const pt = (phi,r=1) => { const p = SIM.screenPoint(phi); return {x:TX+p.x*TK*r, y:TY-p.y*TK*r}; };
+  const e1 = pt(P.cap/2,.975), e2 = pt(-P.cap/2,.975);
+  el("path",{d:`M ${e1.x} ${e1.y} A 97.5 97.5 0 0 1 ${e2.x} ${e2.y}`,fill:"none",stroke:"#23402f","stroke-width":5},g);
+  // ηλεκτρονιοβόλο
+  el("path",{d:`M 24 ${TY-8} L 50 ${TY-8} M 24 ${TY+8} L 50 ${TY+8}`,stroke:"#5b655f","stroke-width":1.5},g);
+  el("rect",{x:50,y:TY-10,width:8,height:20,fill:"#c4622d",stroke:"#5b3015"},g);
+  for (const s of [-1,1]) el("rect",{x:74,y:s<0?TY-19:TY+7,width:26,height:12,fill:"#9aa5a0",stroke:"#4d5853"},g);
+  for (const s of [-1,1]) el("rect",{x:196,y:s<0?TY-21:TY+5,width:28,height:16,fill:"#9aa5a0",stroke:"#4d5853"},g);
+  el("line",{x1:f.x,x2:f.x,y1:TY-6,y2:TY+6,stroke:"#111","stroke-width":3},g);
+  if (b>0){
+    el("line",{x1:58,y1:TY,x2:f.x,y2:TY,stroke:"#1f8f57","stroke-width":2.5},g);
+    const rays = [[0,1]]; P.d.forEach((d,i)=>{ const t = SIM.theta(st.U,d); if (t===t) rays.push([2*t,i+2],[-2*t,i+2]); });
+    rays.forEach(([phi,k])=>{ const p = pt(phi,.975);
+      el("line",{x1:f.x,y1:f.y,x2:p.x,y2:p.y,stroke:"#1f8f57","stroke-width":k===1?2:1.4,"stroke-dasharray":k===1?"none":k===2?"none":"6 3",opacity:k===1?1:.8},g);
+      const h = (k===1?P.sigma0:P.sigma)/(P.D/2)/2, q1 = pt(phi+h,.975), q2 = pt(phi-h,.975);
+      el("path",{d:`M ${q1.x} ${q1.y} A 97.5 97.5 0 0 1 ${q2.x} ${q2.y}`,fill:"none",stroke:"#34e268","stroke-width":5,opacity:.4+.6*b},g); });
+  }
+  [[1,54,TY-38],[2,87,TY-38],[3,210,TY-38],[4,262,TY-94],[5,428,TY-56]].forEach(([n,x,y])=>{
+    if (n<4) el("line",{x1:x,x2:x,y1:y+9,y2:n===1?TY-10:n===2?TY-19:TY-21,stroke:"#525c55"},g);
+    el("circle",{cx:x,cy:y,r:9,fill:"#fff",stroke:"#1b211d"},g);
+    el("text",{x,y:y+4.5,"text-anchor":"middle","font-size":13,"font-weight":600,fill:"#1b211d"},g,n); });
+}
+/* ---------- Βολτόμετρο ---------- */
+function drawMeter(){
+  const g = $("meter"); g.textContent = ""; const x0=75,y0=82,R=62, A = v => Math.PI*(1-(.08+.84*v/5000));
+  el("rect",{x:1,y:1,width:148,height:94,rx:5,fill:"#fff",stroke:"#8b958d"},g);
+  for (let v=0;v<=5000;v+=100){ const a=A(v), L=v%1000===0?9:v%500===0?6:3.5;
+    el("line",{x1:x0+R*Math.cos(a),y1:y0-R*Math.sin(a),x2:x0+(R-L)*Math.cos(a),y2:y0-(R-L)*Math.sin(a),stroke:"#1b211d","stroke-width":v%500===0?1.3:.7},g);
+    if (v%1000===0) el("text",{x:x0+(R-17)*Math.cos(a),y:y0-(R-17)*Math.sin(a)+4,"text-anchor":"middle","font-size":12,fill:"#1b211d"},g,v/1000); }
+  const a=A(st.U); el("line",{x1:x0,y1:y0,x2:x0+(R-3)*Math.cos(a),y2:y0-(R-3)*Math.sin(a),stroke:"#b3261e","stroke-width":1.8},g);
+  el("circle",{cx:x0,cy:y0,r:4,fill:"#1b211d"},g); el("text",{x:x0+24,y:y0+6,"font-size":12,fill:"#1b211d"},g,"kV");
+}
+/* ---------- Οθόνη από μπροστά ---------- */
+const XC = SIM.project(P.D/2*P.cap);                       // προβολή του άκρου της οθόνης
+function prep(c){ const r = c.getBoundingClientRect(), k = Math.min(3,window.devicePixelRatio||1), w=Math.round(r.width*k), h=Math.round(r.height*k);
+  if (c.width!==w) c.width=w; if (c.height!==h) c.height=h; const x=c.getContext("2d"); x.setTransform(k,0,0,k,0,0); x.clearRect(0,0,r.width,r.height); return [x,r.width,r.height]; }
+function geom(w){ return {o:w/2, k:(w/2-6)/XC}; }
+function drawScreen(){
+  const [c,w,h] = prep($("screen")); if (!w) return;
+  const {o,k} = geom(w), rr = XC*k, px = s => o+SIM.project(s)*k;
+  const gd = c.createRadialGradient(o,o,0,o,o,rr), N=260;
+  for (let i=0;i<=N;i++) gd.addColorStop(i/N,color(SIM.profile(SIM.unproject(i/N*XC),st.U)));
+  c.fillStyle=gd; c.beginPath(); c.arc(o,o,rr,0,7); c.fill();
+  c.lineWidth=3; c.strokeStyle="#8fa39b"; c.stroke();
+  // ταινία: μηδέν στο Α, χιλιοστά ίσα πάνω στη σφαίρα
+  const end = P.D/2*P.cap-1.5, H = Math.max(20,w*.06), y=o;
+  c.fillStyle="#f6eec4"; c.fillRect(px(st.a),y,px(end)-px(st.a),H); c.strokeStyle="#6b6231"; c.lineWidth=.8; c.strokeRect(px(st.a),y,px(end)-px(st.a),H);
+  c.strokeStyle="#222"; c.fillStyle="#222"; c.font=(w<360?10:11)+"px system-ui,Arial"; c.textAlign="center";
+  for (let m=0; st.a+m<=end; m++){ const x=px(st.a+m), L=m%10===0?8:m%5===0?6:3.5; c.lineWidth=m%5===0?1:.5; c.beginPath(); c.moveTo(x,y); c.lineTo(x,y+L); c.stroke();
+    if (m%10===0 && m>0 && st.a+m<end-2) c.fillText(m,x,y+H-3); }
+  for (const [s,t] of [[st.a,"Α"],[st.b,"Β"]]){ const x=px(s), y1=y-w*.085;
+    c.strokeStyle="#fff"; c.lineWidth=1.6; c.beginPath(); c.moveTo(x,y1); c.lineTo(x,y+H+4); c.stroke();
+    c.fillStyle="#fff"; c.beginPath(); c.arc(x,y1-10,11,0,7); c.fill(); c.strokeStyle="#222"; c.lineWidth=1; c.stroke();
+    c.fillStyle="#111"; c.font="600 14px system-ui,Arial"; c.fillText(t,x,y1-5); }
+}
+function drawLoupe(id,s){
+  const [c,w,h] = prep($(id)); if (!w) return; const half=7, k=w/(2*half), top=Math.round(h*.52);
+  for (let x=0;x<w;x++){ c.fillStyle=color(SIM.profile(s+(x+.5-w/2)/k,st.U)); c.fillRect(x,0,1.6,top); }
+  c.fillStyle="#dfe3dc"; c.fillRect(0,top,w,h-top);
+  const x0=w/2+(st.a-s)*k; c.fillStyle="#f6eec4"; c.fillRect(Math.max(0,x0),top,w,h-top);
+  c.fillStyle=c.strokeStyle="#222"; c.font="13px system-ui,Arial"; c.textAlign="center";
+  for (let m=Math.max(0,Math.ceil(s-st.a-half)); m<=s-st.a+half; m++){ const x=x0+m*k, L=m%10===0?20:m%5===0?17:11;
+    c.lineWidth=m%5===0?1.6:1; c.beginPath(); c.moveTo(x,top); c.lineTo(x,top+L); c.stroke();
+    if (m%5===0) { const tw=9; c.fillText(m,Math.max(tw,Math.min(w-tw,x)),h-6); } }
+  c.lineWidth=1.5; c.strokeStyle="#fff"; c.beginPath(); c.moveTo(w/2,0); c.lineTo(w/2,top); c.stroke();
+  c.strokeStyle="#b3261e"; c.beginPath(); c.moveTo(w/2,top); c.lineTo(w/2,h-19); c.stroke();
+  c.strokeStyle="#8b958d"; c.lineWidth=1; c.strokeRect(.5,.5,w-1,h-1);
+}
+function drawView(){ drawScreen(); drawLoupe("la",st.a); drawLoupe("lb",st.b);
+  $("a").value=st.a; $("b").value=st.b;
+  $("a").setAttribute("aria-valuetext",gr(-st.a,1)+" mm αριστερά από το κέντρο");
+  $("b").setAttribute("aria-valuetext","ένδειξη ταινίας "+gr(st.b-st.a,1)+" mm"); }
+function setAB(k,v){ st[k] = k==="a" ? Math.max(-56,Math.min(0,v)) : Math.max(0,Math.min(56,v)); drawView(); }
+function setU(v){ st.U=Math.max(0,Math.min(5000,v)); $("u").value=st.U; $("uout").textContent=st.U+" V"; $("u").setAttribute("aria-valuetext",st.U+" βολτ");
+  $("uout2").textContent=st.U+" V"; for (const k of ["","2"]){ $("um"+k).disabled=st.U<=0; $("up"+k).disabled=st.U>=5000; }
+  $("ustat").textContent = st.U<=P.Umin ? "Σε τόσο χαμηλή τάση δεν δείχνουμε εικόνα." : st.U<1400||st.U>3800 ? "Έξω από την περιοχή του οδηγού (1400 έως 3800 V)." : P.voltages.includes(st.U) ? "Τάση της σειράς του οδηγού." : "Μέσα στην περιοχή, αλλά όχι στη σειρά ανά 300 V.";
+  drawTube(); drawMeter(); drawView(); markRow(); }
+
+/* ---------- Δεδομένα και πίνακες ---------- */
+const KEY="askisi34-v1", blank=()=>P.voltages.map(u=>({U:String(u),c:["","","",""]}));
+let data={v:blank(),r:blank()};
+try{ const o=JSON.parse(localStorage.getItem(KEY)); if(o&&["v","r"].every(k=>Array.isArray(o[k])&&o[k].every(r=>typeof r.U==="string"&&Array.isArray(r.c)&&r.c.length===4))) data=o; }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
+const okS=t=>{ const v=num(t); return v>=5&&v<=200?v:NaN; }, okU=t=>{ const v=num(t); return v>=100&&v<=5000?v:NaN; };
+const rowsOf=k=>data[k].map(r=>{ const s=r.c.map(okS); return {U:okU(r.U),S:[[s[0],s[1]],[s[2],s[3]]]}; });
+const COL=["S1 ανεβαίνοντας","S1 κατεβαίνοντας","S2 ανεβαίνοντας","S2 κατεβαίνοντας"];
+function buildT1(){
+  const b=$("t1").tBodies[0]; b.textContent="";
+  data[st.set].forEach((r,i)=>{ const tr=b.insertRow();
+    const field=(val,label,fn)=>{ const x=document.createElement("input"); x.type="text"; x.inputMode="decimal"; x.autocomplete="off"; x.value=val; x.setAttribute("aria-label",label); x.addEventListener("input",()=>{ fn(x.value); save(); refresh(); }); tr.insertCell().appendChild(x); };
+    if (st.set==="r") field(r.U,"U, γραμμή "+(i+1),v=>r.U=v); else tr.insertCell().textContent=r.U;
+    r.c.forEach((v,j)=>field(v,COL[j]+", γραμμή "+(i+1)+(r.U?", "+r.U+" V":""),t=>r.c[j]=t));
+    tr.insertCell(); });
+  $("tv").setAttribute("aria-pressed",st.set==="v"); $("tr").setAttribute("aria-pressed",st.set==="r");
+  $("tv").className=st.set==="v"?"pri":""; $("tr").className=st.set==="r"?"pri":""; $("addrow").hidden=st.set!=="r";
+  $("tnote").textContent = st.set==="v" ? "Ό,τι μέτρησες στην εικόνα. Μπορείς να διορθώσεις τιμές και μέσα στον πίνακα. Οι τιμές μένουν αποθηκευμένες μόνο σε αυτόν τον browser."
+    : "Γράψε τις τιμές που μέτρησες στο πραγματικό εργαστήριο. Μπορείς να αλλάξεις και τις τάσεις. Οι τιμές μένουν αποθηκευμένες μόνο σε αυτόν τον browser.";
+  markRow(); refresh(); }
+function markRow(){ [...$("t1").tBodies[0].rows].forEach((tr,i)=>tr.className = st.set==="v"&&data.v[i]&&+data.v[i].U===st.U?"now":""); }
+function refresh(){
+  const rows=rowsOf(st.set), trs=$("t1").tBodies[0].rows, b2=$("t2").tBodies[0]; b2.textContent=""; let msg="";
+  rows.forEach((r,i)=>{ const raw=data[st.set][i], inp=[...trs[i].querySelectorAll("input")], off=st.set==="r"?1:0;
+    const bad=(x,t,ok)=>{ const w=t.trim()!==""&&!(ok===ok); x.setAttribute("aria-invalid",w); return w; };
+    if (off&&bad(inp[0],raw.U,r.U)) msg="Η τάση γράφεται σε V, από 100 έως 5000.";
+    raw.c.forEach((t,j)=>{ if (bad(inp[j+off],t,okS(t))) msg="Το S γράφεται σε mm, από 5 έως 200, π.χ. 38,5."; });
+    const m1=SIM.mean(r.S[0]), m2=SIM.mean(r.S[1]);
+    if (!msg&&m1>=m2) msg="Στα "+raw.U+" V το S1 δεν είναι μικρότερο από το S2. Μήπως μπήκαν ανάποδα;";
+    trs[i].lastChild.textContent=gr(SIM.lambda(r.U),4);
+    const tr=b2.insertRow(), put=t=>{ tr.insertCell().textContent=t; };
+    put(raw.U||""); put(gr(Math.sqrt(r.U),2));
+    [m1,m2].forEach(m=>{ put(gr(m,2)); put(gr(SIM.thetaFromArc(m),4)); put(gr(SIM.yFromArc(m),1)); }); });
+  $("tmsg").textContent=msg; $("tmsg").className="msg"+(msg?" err":"");
+  drawChart(); if (st.shown) results(); }
+
+/* ---------- Διάγραμμα ---------- */
+const COLR=["#2a78d6","#eb6834"], SETS=[["v","Εικονικές"],["r","Εργαστήριο"]];
+const mark=(g,set,i,x,y)=> set==="v" ? el("circle",{cx:x,cy:y,r:5,fill:COLR[i],stroke:"#fff","stroke-width":1.5},g) : el("rect",{x:x-5,y:y-5,width:10,height:10,fill:"#fff",stroke:COLR[i],"stroke-width":2},g);
+function drawChart(){
+  const g=$("plot"), W=Math.max(280,$("chart").clientWidth), H=W<450?300:370, m={l:48,r:16,t:12,b:46}; g.textContent=""; $("tip").style.display="none";
+  g.setAttribute("viewBox",`0 0 ${W} ${H}`); g.setAttribute("width",W); g.setAttribute("height",H);
+  const S=[]; SETS.forEach(([k])=>{ const r=rowsOf(k); [0,1].forEach(i=>S.push({k,i,p:SIM.points(r,i)})); });
+  const all=S.flatMap(s=>s.p), xm=Math.max(70,...all.map(p=>p.x+2)), ym=Math.max(140,...all.map(p=>p.y+6)), ys=[20,50,100,200,500,1000].find(s=>ym/s<=8)||2000;
+  const X=v=>m.l+v/xm*(W-m.l-m.r), Y=v=>H-m.b-v/ym*(H-m.t-m.b), T={"font-size":13,fill:"#525c55"};
+  for (let v=0;v<=ym;v+=ys){ el("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:v?"#e4e8e2":"#525c55"},g); el("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end",...T},g,v); }
+  for (let v=0;v<=xm;v+=10){ el("line",{x1:X(v),x2:X(v),y1:H-m.b,y2:H-m.b+5,stroke:"#525c55"},g); el("text",{x:X(v),y:H-m.b+19,"text-anchor":"middle",...T},g,v); }
+  el("text",{x:(m.l+W-m.r)/2,y:H-6,"text-anchor":"middle","font-size":14,fill:"#1b211d"},g,"√U  (√V)");
+  el("text",{transform:`translate(13 ${(H-m.b)/2}) rotate(-90)`,"text-anchor":"middle","font-size":14,fill:"#1b211d"},g,"6,125/sinθ");
+  if (!all.length) el("text",{x:(m.l+W-m.r)/2,y:H/2-20,"text-anchor":"middle","font-size":15,fill:"#525c55"},g,"Δεν υπάρχουν μετρήσεις ακόμη");
+  if (st.shown) S.forEach(s=>{ const f=SIM.fit(s.p.map(p=>p.x),s.p.map(p=>p.y)); if(!f) return;
+    let x1=f.a<0&&f.d>0?-f.a/f.d:0, x2=xm; if (f.a+f.d*x2>ym) x2=(ym-f.a)/f.d; if (!(x2>x1)) return;
+    el("line",{x1:X(x1),y1:Y(f.a+f.d*x1),x2:X(x2),y2:Y(f.a+f.d*x2),stroke:COLR[s.i],"stroke-width":2,"stroke-dasharray":s.k==="r"?"7 5":"none"},g); });
+  S.forEach(s=>s.p.forEach(p=>{ mark(g,s.k,s.i,X(p.x),Y(p.y));
+    const h=el("circle",{cx:X(p.x),cy:Y(p.y),r:14,fill:"transparent"},g);
+    h.addEventListener("pointerenter",()=>{ const t=$("tip"); t.textContent=S.flatMap(q=>q.p.filter(o=>Math.hypot(X(o.x)-X(p.x),Y(o.y)-Y(p.y))<7).map(o=>`Κύκλος ${q.i+1}, ${q.k==="v"?"εικονική":"εργαστήριο"}: ${o.U} V, ${gr(o.y,1)}`)).join("\n"); t.style.display="block"; t.style.left=Math.max(0,Math.min(W-t.offsetWidth,X(p.x)-t.offsetWidth/2))+"px"; t.style.top=(Y(p.y)-t.offsetHeight-12)+"px"; });
+    h.addEventListener("pointerleave",()=>$("tip").style.display="none"); }));
+  [0,1].forEach(i=>{ const p=S.filter(s=>s.i===i).flatMap(s=>s.p).sort((a,b)=>a.x-b.x)[0]; if (p) el("text",{x:i?X(p.x)+10:X(p.x)-12,y:Y(p.y)+(i?26:-8),"text-anchor":i?"start":"end","font-size":13,"font-weight":600,fill:"#1b211d"},g,"κύκλος "+(i+1)); });
+}
+function drawKey(){ const k=$("key"); SETS.forEach(([s,n])=>[0,1].forEach(i=>{ const sp=document.createElement("span"), v=el("svg",{width:14,height:14}); mark(v,s,i,7,7); sp.append(v,n+", κύκλος "+(i+1)); k.appendChild(sp); })); }
+
+/* ---------- Αποτελέσματα ---------- */
+const pm=(v,s)=>{ if (!Number.isFinite(s)) return gr(v,3); let n=3; if (s>0){ const e=Math.floor(Math.log10(s)); n=Math.max(0,Math.min(4,(s/10**e<1.95?1:0)-e)); } return gr(v,n)+" ± "+gr(s,n); };
+function results(){
+  const box=$("res"); box.textContent=""; const A={}, add=(t,h,c)=>{ const e=document.createElement(t); if(c) e.className=c; e.innerHTML=h; box.appendChild(e); };
+  SETS.forEach(([k,n])=>{ A[k]=[0,1].map(i=>SIM.analyse(rowsOf(k),i)); const some=[0,1].some(i=>SIM.points(rowsOf(k),i).length); if (!some) return;
+    add("h3",n==="Εργαστήριο"?"Από το εργαστήριο":"Εικονικές μετρήσεις");
+    A[k].forEach((f,i)=>{ const q=`d<sub>${i+1}</sub>`;
+      if (!f) return add("p",`${q}: χρειάζονται τουλάχιστον τρεις διαφορετικές τάσεις.`);
+      add("p",`${q} = ${pm(f.d,f.sd)} Å`,"res");
+      add("p",`${f.n} τάσεις. Από το D ± 2 mm: ± ${gr(f.dSys,3)} Å. Σταθερός όρος: ${pm(f.a,f.sa)}. Με ευθεία από την αρχή των αξόνων: ${pm(f.origin.d,f.origin.sd)} Å.`,"note"); }); });
+  if (!A.v.concat(A.r).some(Boolean)) { box.textContent=""; add("p","Χρειάζονται μετρήσεις σε τουλάχιστον τρεις τάσεις. Γράψε τες πρώτα στον πίνακα.","msg"); return; }
+  const cmp=[0,1].filter(i=>A.v[i]&&A.r[i]); if (cmp.length){ add("h3","Εργαστήριο − εικονικό");
+    cmp.forEach(i=>{ const a=A.r[i], b=A.v[i], s=Math.hypot(a.sd,b.sd); add("p",`d<sub>${i+1}</sub>: διαφορά ${pm(a.d-b.d,s)} Å`+(s>0?`, δηλαδή ${gr(Math.abs(a.d-b.d)/s,1)} φορές το σφάλμα της.`:"."),"res"); }); }
+  add("p","Το πρώτο σφάλμα έρχεται από τη διασπορά των σημείων. Αν μετράς συστηματικά την έξω ή τη μέσα άκρη του κύκλου, αυτό δεν το δείχνει. Πώς θα το καταλάβαινες;","note"); }
+
+/* ---------- Συμβάντα ---------- */
+$("u").addEventListener("input",e=>setU(+e.target.value));
+for (const k of ["","2"]){ $("um"+k).onclick=()=>setU(st.U-300); $("up"+k).onclick=()=>setU(st.U+300); }
+for (const k of ["a","b"]){ $(k).addEventListener("input",e=>setAB(k,+e.target.value)); $(k+"m").onclick=()=>setAB(k,Math.round(st[k]*10-1)/10); $(k+"p").onclick=()=>setAB(k,Math.round(st[k]*10+1)/10); }
+{ const c=$("screen"); let grab=null; const pos=e=>{ const r=c.getBoundingClientRect(), {o,k}=geom(r.width); return SIM.unproject((e.clientX-r.left-o)/k); };
+  c.addEventListener("pointerdown",e=>{ const s=pos(e); grab=Math.abs(s-st.a)<Math.abs(s-st.b)?"a":"b"; c.setPointerCapture(e.pointerId); setAB(grab,s); });
+  c.addEventListener("pointermove",e=>{ if (grab) setAB(grab,pos(e)); });
+  for (const n of ["pointerup","pointercancel"]) c.addEventListener(n,()=>grab=null); }
+$("entry").addEventListener("submit",e=>{ e.preventDefault();
+  const say=(t,bad)=>{ $("emsg").textContent=t; $("emsg").className="msg"+(bad?" err":""); $("sread").setAttribute("aria-invalid",!!bad); };
+  const ring=+document.querySelector("[name=ring]:checked").value, dir=+document.querySelector("[name=dir]:checked").value, v=okS($("sread").value);
+  if (!(v===v)) return say("Γράψε το S σε mm, από 5 έως 200, π.χ. 38,5.",true);
+  const r=data.v.find(q=>+q.U===st.U); if (!r) return say("Η τάση "+st.U+" V δεν είναι στον πίνακα. Διάλεξε 1400, 1700, … 3800 V.",true);
+  r.c[ring*2+dir]=$("sread").value.trim().replace(".",","); save(); st.set="v"; buildT1(); $("sread").value="";
+  const other=1-ring, next=r.c[other*2+dir]===""; if (next) document.querySelectorAll("[name=ring]")[other].checked=true;
+  say(`Γράφτηκε το S${ring+1} στα ${st.U} V. `+(next?`Μέτρησε τώρα το S${other+1}.`:"Άλλαξε τάση για την επόμενη μέτρηση.")); });
+$("tv").onclick=()=>{ st.set="v"; buildT1(); }; $("tr").onclick=()=>{ st.set="r"; buildT1(); };
+$("addrow").onclick=()=>{ data.r.push({U:"",c:["","","",""]}); save(); buildT1(); };
+$("clear").onclick=()=>{ if (confirm(st.set==="v"?"Να σβηστούν οι εικονικές μετρήσεις;":"Να σβηστούν οι μετρήσεις του εργαστηρίου;")){ data[st.set]=blank(); save(); buildT1(); } };
+$("calc").onclick=()=>{ st.shown=true; drawChart(); results(); };
+function sheet(sep){ const out=[["Σύνολο","U (V)","S1 ↑ (mm)","S1 ↓ (mm)","S2 ↑ (mm)","S2 ↓ (mm)","λ (Å)","√U","μέσο S1 (mm)","θ1 (rad)","6,125/sinθ1","μέσο S2 (mm)","θ2 (rad)","6,125/sinθ2"]];
+  SETS.forEach(([k,n])=>rowsOf(k).forEach((r,i)=>{ if (!r.S.flat().some(Number.isFinite)) return; const m=r.S.map(SIM.mean);
+    out.push([k==="v"?"Προσομοίωση":n,gr(r.U,0),...r.S.flat().map(v=>Number.isFinite(v)?String(v).replace(".",","):""),gr(SIM.lambda(r.U),4),gr(Math.sqrt(r.U),2),...m.flatMap(q=>[gr(q,2),gr(SIM.thetaFromArc(q),4),gr(SIM.yFromArc(q),2)])]); }));
+  return out.length>1?out.map(r=>r.join(sep)).join("\r\n"):""; }
+$("copy").onclick=async()=>{ const t=sheet("\t"), m=$("cmsg"); if (!t){ m.textContent="Δεν υπάρχουν μετρήσεις για αντιγραφή."; return; }
+  try{ await navigator.clipboard.writeText(t); m.textContent="Αντιγράφηκαν. Επικόλλησέ τες σε υπολογιστικό φύλλο."; }
+  catch(e){ m.textContent="Διάλεξε και αντίγραψε το κείμενο:"; const a=document.createElement("textarea"); a.readOnly=true; a.value=t; a.setAttribute("aria-label","Τιμές για αντιγραφή"); m.appendChild(a); a.select(); } };
+$("csv").onclick=()=>{ const t=sheet(";"), m=$("cmsg"); if (!t){ m.textContent="Δεν υπάρχουν μετρήσεις για αποθήκευση."; return; }
+  const u=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"})), a=document.createElement("a"); a.href=u; a.download="askisi34.csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000); m.textContent="Το αρχείο askisi34.csv αποθηκεύτηκε."; };
+
+/* ---------- Σχήμα γεωμετρίας (γωνίες μεγαλωμένες) ---------- */
+(function(){ const g=$("geo"), K={x:130,y:105}, R=92, F={x:K.x-R,y:K.y}, q=.3, pt=a=>({x:K.x+R*Math.cos(a),y:K.y-R*Math.sin(a)}), t=pt(4*q), b=pt(-4*q);
+  const ar=(c,r,a)=>`M ${c.x+r} ${c.y} A ${r} ${r} 0 0 0 ${c.x+r*Math.cos(a)} ${c.y-r*Math.sin(a)}`, tx=(x,y,s,w)=>el("text",{x,y,"font-size":15,"font-weight":w||400,fill:"#1b211d"},g,s);
+  el("circle",{cx:K.x,cy:K.y,r:R,fill:"#f3f7f5",stroke:"#6d7f7b"},g);
+  el("path",{d:`M ${t.x} ${t.y} A ${R} ${R} 0 0 1 ${b.x} ${b.y}`,fill:"none",stroke:"#17603a","stroke-width":5},g);
+  el("line",{x1:t.x,y1:t.y,x2:b.x,y2:b.y,stroke:"#8a3b00","stroke-dasharray":"4 4"},g);
+  el("line",{x1:F.x,y1:F.y,x2:K.x+R,y2:K.y,stroke:"#525c55","stroke-dasharray":"2 3"},g);
+  for (const p of [t,b]){ el("line",{x1:F.x,y1:F.y,x2:p.x,y2:p.y,stroke:"#1f8f57","stroke-width":2},g); el("line",{x1:K.x,y1:K.y,x2:p.x,y2:p.y,stroke:"#525c55"},g); }
+  el("path",{d:ar(F,42,2*q),fill:"none",stroke:"#1b211d"},g); el("path",{d:ar(K,18,4*q),fill:"none",stroke:"#1b211d"},g);
+  el("circle",{cx:F.x,cy:F.y,r:4,fill:"#111"},g); el("circle",{cx:K.x,cy:K.y,r:3,fill:"#111"},g);
+  tx(F.x+48,F.y-7,"2θ"); tx(K.x+20,K.y-10,"4θ"); tx(F.x-18,F.y+5,"Γ"); tx(K.x-5,K.y+19,"Κ"); tx(K.x+R+10,K.y+5,"S",700);
+  el("text",{x:t.x+5,y:K.y+36,"font-size":13,fill:"#8a3b00"},g,"χορδή"); })();
+
+drawKey(); buildT1(); setU(1400);
+addEventListener("resize",()=>{ drawView(); drawChart(); });
+</script>
+</body>
+</html>

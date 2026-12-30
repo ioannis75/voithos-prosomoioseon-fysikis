@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ο τόνος της κούπας</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#f4f6f7; --panel:#ffffff; --ink:#1c2830; --soft:#4a5a64; --line:#c3ccd2;
+  --main:#0b5a73; --main-dark:#07465a; --tint:#e3eff3;
+  --coffee:#8a3f0c; --water:#0b5a73; --fs:24px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 var(--fs)/1.4 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg)}
+.wrap{max-width:1360px;margin:0 auto;padding:16px 28px 28px}
+header{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:34px;line-height:1.2;margin:0 0 2px}
+header p{margin:0;order:3;width:100%}
+.tools{display:flex;gap:10px;flex:none}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:8px;border:2px solid var(--main);background:#fff;padding:8px 16px;min-height:48px;text-align:left}
+button:hover{background:var(--tint)}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:4px solid #d07a00;outline-offset:2px}
+.tools button{font-size:18px;min-height:44px;border-color:var(--line);padding:6px 14px}
+.primary{background:var(--main);color:#fff;font-weight:600;text-align:center}
+.primary:hover{background:var(--main-dark)}
+.primary.locked{background:#e4e9ec;color:var(--soft);border-color:#a9b5bc}
+main{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:16px 24px;align-items:start;grid-template-rows:auto 1fr}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.stage{grid-row:1 / span 2;grid-column:1;padding:12px 18px 16px}
+.card{grid-column:2;min-height:270px}
+.plot{grid-column:2;padding:12px 16px 8px}
+#cup{display:block;width:100%;height:auto;max-height:384px}
+.note{font-size:18px;color:var(--soft);margin:2px 0 8px;line-height:1.35}
+#tap{width:100%;font-size:28px;min-height:62px}
+.read{display:flex;align-items:center;gap:14px;margin:10px 0}
+#hz{font-size:34px;font-weight:700;min-width:150px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#trace{flex:1;min-width:0;height:52px;display:block;background:#f4f6f7;border-radius:6px}
+#nudge{margin:10px 0;font-size:22px}
+.warn{font-weight:700;color:#8a3f0c}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.row button{font-size:20px;min-height:46px;padding:6px 14px}
+.row label{font-size:20px;display:flex;gap:8px;align-items:center;min-height:46px;cursor:pointer}
+.row input{width:22px;height:22px;accent-color:var(--main)}
+.steps{list-style:none;display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 8px;padding:0;font-size:18px;color:var(--soft)}
+.steps [aria-current]{color:var(--main);font-weight:700;border-bottom:3px solid var(--main)}
+h2{font-size:26px;line-height:1.25;margin:0 0 8px}
+h2:focus{outline:none}
+.card p,.plot p{margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+.opts button[aria-pressed=true]{background:var(--tint);border-width:3px;font-weight:600}
+.fb{font-weight:600}
+.fb:empty{display:none}
+.plot h3{font-size:20px;margin:0;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:18px;color:var(--soft);margin:0}
+#chart,#lam{display:block;width:100%}
+svg text{font-family:inherit;fill:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:21px;margin:0 0 10px}
+th,td{border-bottom:1px solid var(--line);padding:4px 10px 4px 0;text-align:left;font-weight:400;vertical-align:top}
+thead th{color:var(--soft);font-size:18px}
+footer{margin-top:20px;font-size:18px;color:var(--soft)}
+footer p{margin:0 0 8px}
+details{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 20px;color:var(--ink)}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details li{margin:0 0 8px;max-width:75em}
+a{color:var(--main);overflow-wrap:anywhere}
+@media(max-width:1000px){
+  :root{--fs:18px}
+  .wrap{padding:12px 14px 24px}
+  header{display:block}
+  h1{font-size:26px}
+  .tools{margin-top:8px}
+  .tools button{font-size:16px}
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:12px}
+  .stage,.card,.plot{grid-column:1;grid-row:auto}
+  .box{padding:12px 14px}
+  .card{min-height:0}
+  #cup{max-height:300px}
+  #tap{font-size:22px;min-height:56px}
+  #hz{font-size:28px;min-width:118px}
+  h2{font-size:21px}
+  .note,.steps,.key,footer{font-size:16px}
+  .row button,.row label,.plot h3{font-size:17px}
+  table{font-size:16px} thead th{font-size:15px}
+  th,td{padding-right:6px} th:last-child,td:last-child{padding-right:0}
+  .opts button{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Ο τόνος της κούπας</h1>
+  <p>Χτυπάς με το κουτάλι τον πάτο μιας κούπας με φρέσκο καφέ, ξανά και ξανά. Τι κάνει ο τόνος;</p>
+  <div class="tools">
+    <button type="button" id="full">Πλήρης οθόνη</button>
+    <button type="button" id="restart">Από την αρχή</button>
+  </div>
+</header>
+
+<main>
+  <section class="box stage" aria-label="Η κούπα">
+    <svg id="cup" viewBox="0 0 480 384" role="img" aria-labelledby="cupT">
+      <title id="cupT">Τομή κούπας με υγρό. Ένα κουτάλι χτυπά τον πάτο από κάτω.</title>
+      <defs><clipPath id="liqClip"><path id="clipPath" d=""/></clipPath></defs>
+      <path d="M356 96 h30 q50 0 50 58 t-50 58 h-30" fill="none" stroke="#7d8b94" stroke-width="20"/>
+      <path d="M104 34 V300 Q104 320 124 320 H340 Q360 320 360 300 V34 H342 V302 H122 V34 Z" fill="#dfe5e8" stroke="#5b6a73" stroke-width="2.5"/>
+      <path id="liquid" d=""/>
+      <g clip-path="url(#liqClip)"><g id="bubbles"></g></g>
+      <g id="layers"></g>
+      <path id="flash" d="M122 302 H342" stroke="#ffd37a" stroke-width="10" opacity="0"/>
+      <g id="waveLabels" hidden font-size="21">
+        <text x="2" y="72">κινείται</text><text x="2" y="96">πολύ</text>
+        <text x="2" y="288">μένει</text><text x="2" y="312">ακίνητο</text>
+      </g>
+      <g id="spoon"><path d="M252 352 L470 372" stroke="#5b6a73" stroke-width="9" stroke-linecap="round"/><ellipse cx="232" cy="350" rx="33" ry="15" transform="rotate(5 232 350)" fill="#a9b5bc" stroke="#5b6a73" stroke-width="2.5"/></g>
+    </svg>
+    <p class="note" id="stageNote"></p>
+    <button type="button" id="tap" class="primary">Χτύπα την κούπα</button>
+    <p id="nudge" role="status"></p>
+    <div class="read" id="read">
+      <output id="hz" aria-live="polite">– Hz</output>
+      <svg id="trace" viewBox="0 0 260 52" preserveAspectRatio="none" role="img" aria-label="Το ηχητικό κύμα σε 10 χιλιοστά του δευτερολέπτου"><path id="traceP" d="M0 26H260" fill="none" stroke="#0b5a73" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+    </div>
+    <div class="row">
+      <button type="button" id="fresh">Νέος καφές</button>
+      <button type="button" id="plain" hidden>Σκέτο νερό</button>
+      <label><input type="checkbox" id="sound" checked> Ήχος</label>
+    </div>
+  </section>
+
+  <section class="box card" aria-label="Βήματα">
+    <ol class="steps"><li>1. Πρόβλεψη</li><li>2. Χτύπημα</li><li>3. Γιατί;</li></ol>
+    <div id="card"></div>
+  </section>
+
+  <section class="box plot" id="plotBox">
+    <div id="chartWrap">
+      <h3 id="chartT">Συχνότητα σε κάθε χτύπημα (Hz)</h3>
+      <svg id="chart" role="img" aria-labelledby="chartT"></svg>
+      <p class="key" id="key" hidden><span><b style="color:var(--coffee)">●</b> καφές</span><span><b style="color:var(--water)">□</b> σκέτο νερό</span></p>
+    </div>
+    <div id="lamWrap" hidden>
+      <h3 id="lamT">Πόσο κινείται το υγρό (η κούπα ξαπλωμένη)</h3>
+      <svg id="lam" role="img" aria-labelledby="lamT"></svg>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Προσομοίωση με βάση το άρθρο: A. Bossart, R. Fleury, B. Apffel, «Science of a coffee cup: a physicist walks into a bar...», arXiv:2501.01180v1 (2025), ενότητα 4. <a href="https://arxiv.org/abs/2501.01180" rel="noopener">https://arxiv.org/abs/2501.01180</a></p>
+  <p>Οι συχνότητες υπολογίζονται από μοντέλο. Δεν είναι ηχογράφηση.</p>
+  <details id="teacher">
+    <summary>Για τον εκπαιδευτικό: απλοποιήσεις και όρια (περιέχει την απάντηση)</summary>
+    <ul>
+      <li><b>Από το άρθρο:</b> τελική συχνότητα 1,1 kHz, χρόνος μείωσης των φυσαλίδων 2,2 s και αρχικός αέρας περίπου 0,5 mL σε 1 L. Σε τρεις δοκιμές οι συγγραφείς βρήκαν τελική συχνότητα 0,8 έως 1,1 kHz και χρόνο 2,1 έως 3,3 s. Εδώ δείχνουμε τη μία. Οι ενδείξεις στρογγυλεύονται στα 10 Hz, αλλά η αβεβαιότητα των μετρήσεων ήταν ±100 Hz.</li>
+      <li><b>Τα 1100 Hz δεν βγαίνουν από το ύψος της κούπας.</b> Με ταχύτητα ήχου 1480 m/s και ύψος νερού 7 cm, ο τύπος f = v/(4h) δίνει περίπου 5300 Hz. Το άρθρο δεν δίνει ύψος και δεν εξηγεί τη διαφορά. Ίσως υποχωρούν τα τοιχώματα ή ο πάτος, ίσως μένουν λίγες φυσαλίδες. Σε κεραμική κούπα τα τοιχώματα μόνα τους δεν αρκούν: με τυπικές διαστάσεις, που είναι δική μας υπόθεση, ρίχνουν την ταχύτητα κατά 20 έως 25% περίπου. Μάλιστα ο Crawford μέτρησε περίπου 5000 Hz σε κούπα με 6,8 cm κρύο νερό.</li>
+      <li><b>Πώς το χειριστήκαμε:</b> τα 1100 Hz μπαίνουν ως μετρημένη τιμή. Η σελίδα δεν γράφει ύψος ούτε ταχύτητα σε m/s, μόνο πόσο αλλάζει η ταχύτητα σε σχέση με το υγρό χωρίς φυσαλίδες. Μη ζητήσετε από τους μαθητές να βρουν το ύψος από τη συχνότητα. Αν κάτι άλλο εκτός από τις φυσαλίδες χαμηλώνει την τελική συχνότητα, ο πραγματικός αέρας θα ήταν περισσότερος από 0,5 mL.</li>
+      <li><b>Δικές μας υποθέσεις:</b> το νερό έχει ηρεμήσει, δεν έχει φυσαλίδες και δίνει την ίδια τελική συχνότητα με τον καφέ. Ο χρόνος μετρά από το πρώτο χτύπημα. Το πώς φεύγουν οι φυσαλίδες στην εικόνα είναι δική μας απεικόνιση.</li>
+      <li><b>Τι λείπει:</b> η ταλάντωση κάθε φυσαλίδας, η απορρόφηση του ήχου, οι άλλοι ήχοι της κούπας και οι ανώτεροι τρόποι ταλάντωσης. Ακούγεται ένας καθαρός τόνος που σβήνει. Η εκθετική μείωση των φυσαλίδων είναι προσαρμογή σε μετρήσεις, όχι νόμος.</li>
+      <li><b>Κλίμακα:</b> οι φυσαλίδες είναι μεγεθυμένες και το πλήθος τους είναι ανάλογο με τον αέρα. Οι γραμμές μέσα στο υγρό κινούνται 1000 φορές πιο αργά και πολύ πιο πλατιά από ό,τι στην πραγματικότητα.</li>
+      <li><b>Στην τάξη:</b> το πραγματικό πείραμα γίνεται με φρέσκο καφέ μηχανής που ανακατεύεται με τον αφρό του. Χτυπάμε τον πάτο, όχι το πλάι. Προσοχή, ο καφές καίει: καλύτερα να το κάνει ο εκπαιδευτικός.</li>
+      <li>Δεύτερη πηγή: F. S. Crawford, «The hot chocolate effect», American Journal of Physics 50(5), 1982. <a href="https://www.osti.gov/servlets/purl/1090455" rel="noopener">https://www.osti.gov/servlets/purl/1090455</a></li>
+    </ul>
+  </details>
+</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Μοντέλο: καθαρές συναρτήσεις. Εικόνα, ενδείξεις και ήχος διαβάζουν μόνο από εδώ. ---------- */
+window.SIM = (function(){
+  const P = Object.freeze({
+    fMax: 1100,   // Hz, χωρίς φυσαλίδες (άρθρο, μέτρηση)
+    tau: 2.2,     // s, μείωση φυσαλίδων (άρθρο, μέτρηση)
+    x0: 5e-4,     // αρχικό κλάσμα όγκου αέρα (άρθρο, εκτίμηση)
+    B: 1.5e4,     // K_νερού / K_αέρα (άρθρο)
+    drawn: 70     // σχεδιασμένες φυσαλίδες όταν x = x0
+  });
+  const pos = v => (Number.isFinite(v) && v > 0) ? v : 0;
+  const airFraction = (t, liquid = "coffee") => liquid === "water" ? 0 : P.x0 * Math.exp(-pos(t) / P.tau);
+  const speedRatio = x => 1 / Math.sqrt(1 + P.B * pos(x));     // v / v(χωρίς φυσαλίδες)
+  const frequency = x => P.fMax * speedRatio(x);               // λ = 4h σταθερό, άρα f ανάλογη της v
+  const frequencyAt = (t, liquid = "coffee") => frequency(airFraction(t, liquid));
+  const displacement = s => Math.sin(Math.PI * s / 2);         // s = z/h, 0 στον πάτο, 1 στην επιφάνεια
+  const bubbleCount = x => Math.round(P.drawn * pos(x) / P.x0);
+  const show = f => Math.round(f / 10) * 10;                   // ένδειξη στα 10 Hz
+  // Ο ήχος ενός χτυπήματος: ημίτονο f που σβήνει, κορυφή 0,12
+  function tone(ctx, f, when){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(0.12, when + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0004, when + 0.55);
+    o.connect(g).connect(ctx.destination);
+    o.start(when); o.stop(when + 0.57);
+    return o;
+  }
+  return Object.freeze({params:P, airFraction, speedRatio, frequency, frequencyAt, displacement, bubbleCount, show, tone});
+})();
+
+/* ---------- Σελίδα ---------- */
+(function(){
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const el = (n, a, parent) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const L = 122, R = 342, BOT = 302, TOP = 74, H = BOT - TOP;   // υγρό στο σχέδιο
+const WORD = {up:"θα ανέβει", down:"θα κατέβει", same:"θα μείνει ίδιος"};
+let S, audio = null, phase = 0, lastFrame = 0, hitAt = -1e9;
+
+function initial(){ return {step:"predict", guess:null, liquid:"coffee", t0:null, coffee:[], water:[], first:0, last:0, seen:false, waterDone:false}; }
+const now = () => performance.now() / 1000;
+const elapsed = () => S.t0 === null ? 0 : now() - S.t0;
+const showWave = () => S.step === "speed" || S.step === "end";
+
+/* --- φυσαλίδες --- */
+let bubbles = [];
+function makeBubbles(){
+  const g = $("bubbles"); g.textContent = ""; bubbles = [];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < SIM.params.drawn; i++){
+    const r = 3.5 + 4.5 * rnd(), x = L + 11 + (R - L - 22) * rnd(), y = TOP + 14 + (H - 26) * rnd();
+    bubbles.push({x, y, r, w:rnd() * 6.28, up:0, e:el("circle", {r:r.toFixed(1), fill:"#fbeedd", stroke:"#4b260f", "stroke-width":1.2}, g)});
+  }
+}
+function drawBubbles(x, dt, t, shift){
+  const n = SIM.bubbleCount(x);
+  bubbles.forEach((b, i) => {
+    let vis = S.liquid === "coffee";
+    if (i >= n) { b.up += calm.matches ? 1e4 : 150 * dt; } else b.up = 0;
+    const y = b.y - b.up;
+    if (y < TOP - 8) vis = false;
+    b.e.setAttribute("visibility", vis ? "visible" : "hidden");
+    if (vis){
+      const wob = calm.matches ? 0 : 2 * Math.sin(1.3 * t + b.w);
+      b.e.setAttribute("cx", (b.x + wob).toFixed(1));
+      b.e.setAttribute("cy", (y - shift(Math.max(0, Math.min(1, (BOT - y) / H)))).toFixed(1));
+    }
+  });
+}
+/* --- στρώματα υγρού --- */
+const layers = [];
+for (let i = 1; i <= 7; i++) layers.push({s:i / 8, e:el("line", {x1:L + 4, x2:R - 4, "stroke-width":3, "stroke-dasharray":"12 8"}, $("layers"))});
+
+function frame(ms){
+  const t = ms / 1000, dt = Math.min(0.1, Math.max(0, t - lastFrame)); lastFrame = t;
+  const x = SIM.airFraction(elapsed(), S.liquid), f = SIM.frequency(x);
+  phase += 2 * Math.PI * (f / 1000) * dt;                       // 1000 φορές πιο αργά
+  const wave = showWave(), A = wave ? 20 * (calm.matches ? 1 : Math.sin(phase)) : 0;
+  const shift = s => A * SIM.displacement(s);
+  const top = TOP - shift(1), d = `M${L} ${top.toFixed(1)}H${R}V${BOT}H${L}Z`;
+  $("liquid").setAttribute("d", d); $("clipPath").setAttribute("d", d);
+  $("liquid").setAttribute("fill", S.liquid === "coffee" ? "#8a5a38" : "#c4e2ee");
+  layers.forEach(l => {
+    const y = (BOT - l.s * H - shift(l.s)).toFixed(1);
+    l.e.setAttribute("y1", y); l.e.setAttribute("y2", y);
+    l.e.setAttribute("stroke", S.liquid === "coffee" ? "#ffffff" : "#0b5a73");
+    l.e.setAttribute("visibility", wave ? "visible" : "hidden");
+  });
+  drawBubbles(x, dt, t, shift);
+  const a = now() - hitAt, k = a < 0.05 ? 1 : Math.max(0, 1 - (a - 0.05) / 0.16);
+  $("spoon").setAttribute("transform", `translate(0 ${(-16 * k).toFixed(1)})`);
+  $("flash").setAttribute("opacity", k.toFixed(2));
+  requestAnimationFrame(frame);
+}
+
+/* --- χτύπημα --- */
+function tap(){
+  if (S.step === "predict"){ $("nudge").className = "warn"; $("nudge").textContent = "Διάλεξε πρώτα μία πρόβλεψη."; $("card").scrollIntoView({block:"nearest"}); return; }
+  if (now() - hitAt < 0.08) return;
+  hitAt = now();
+  if (S.t0 === null) S.t0 = now();
+  const t = elapsed(), f = SIM.frequencyAt(t, S.liquid);
+  S[S.liquid].push({t, f});
+  if ($("sound").checked) play(f);
+  $("hz").textContent = SIM.show(f) + " Hz";
+  drawTrace(f); drawChart();
+  if (S.liquid === "coffee"){
+    const c = S.coffee;
+    if (S.step === "tap" && (S.seen || (c.length >= 4 && f > 2 * c[0].f)) && c.length > 1){
+      S.first = c[0].f; S.last = f;
+      if (!S.seen){ S.seen = true; card(); } else resultText();
+    } else if (S.step === "tap" && !S.seen) progress();
+  } else if (S.step === "test" && !S.waterDone && S.water.length >= 3){ S.waterDone = true; card(); }
+}
+function play(f){
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    SIM.tone(audio, f, audio.currentTime + 0.005);
+  } catch (e) { /* χωρίς ήχο μένει η εικόνα */ }
+}
+function drawTrace(f){                                           // παράθυρο 10 ms
+  let d = "";
+  for (let i = 0; i <= 520; i++) d += (i ? "L" : "M") + (i / 2) + " " + (26 - 19 * Math.sin(2 * Math.PI * f * 0.01 * i / 520)).toFixed(1);
+  $("traceP").setAttribute("d", f ? d : "M0 26H260");
+}
+function pour(liquid){
+  S.liquid = liquid; S.t0 = null; S[liquid] = []; hitAt = -1e9;
+  $("hz").textContent = "– Hz"; drawTrace(0); drawChart(); progress(); stage();
+}
+
+/* --- διάγραμμα --- */
+function drawChart(){
+  const svg = $("chart"), W = Math.max(260, svg.clientWidth || 600), small = innerWidth <= 1000, fs = small ? 14 : 18;
+  const Ht = small ? 210 : S.step === "end" ? 184 : 218, l = small ? 48 : 62, r = 18, tp = 14, b = small ? 44 : 50;
+  svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`); svg.style.height = Ht + "px"; svg.textContent = "";
+  const all = S.coffee.concat(S.water), far = all.reduce((m, p) => Math.max(m, p.t), 0);
+  const tMax = [12, 30, 60, 120, 300, 600, 1800, 3600].find(v => v >= far) || Math.ceil(far / 3600) * 3600;
+  const X = t => l + (W - l - r) * t / tMax, Y = f => Ht - b - (Ht - b - tp) * f / 1200;
+  const txt = (x, y, s, o = {}) => { el("text", Object.assign({x, y, "font-size":fs}, o), svg).textContent = s; };
+  [0, 400, 800, 1200].forEach(v => { el("line", {x1:l, x2:W - r, y1:Y(v), y2:Y(v), stroke:v ? "#dde3e6" : "#5b6a73"}, svg); txt(l - 12, Y(v) + fs / 3, v, {"text-anchor":"end"}); });
+  for (let i = 0; i <= 6; i++){ const v = tMax * i / 6; txt(X(v), Ht - b + fs + 4, v, {"text-anchor":"middle"}); }
+  txt((l + W - r) / 2, Ht - 4, "Χρόνος από το πρώτο χτύπημα (s)", {"text-anchor":"middle"});
+  if (!all.length) txt((l + W - r) / 2, Y(600) + fs / 3, W < 560 ? "Κάθε χτύπημα, ένα σημείο" : "Κάθε χτύπημα θα αφήνει εδώ ένα σημείο", {"text-anchor":"middle"});
+  S.water.forEach(p => el("rect", {x:X(p.t) - 6, y:Y(p.f) - 6, width:12, height:12, fill:"#fff", stroke:"#0b5a73", "stroke-width":3, "data-t":p.t, "data-f":p.f, class:"pw"}, svg));
+  S.coffee.forEach(p => el("circle", {cx:X(p.t), cy:Y(p.f), r:6.5, fill:"#8a3f0c", "data-t":p.t, "data-f":p.f, class:"pc"}, svg));
+  $("key").hidden = !S.water.length;
+}
+function drawLam(){
+  const svg = $("lam"), W = Math.max(260, svg.clientWidth || 600), small = innerWidth <= 1000, fs = small ? 14 : 19;
+  const Ht = small ? 190 : 210, l = 8, q = (W - 16) / 4, mid = Ht / 2 - 8, amp = small ? 44 : 52;
+  svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`); svg.style.height = Ht + "px"; svg.textContent = "";
+  const txt = (x, y, s, o = {}) => { el("text", Object.assign({x, y, "font-size":fs, "text-anchor":"middle"}, o), svg).textContent = s; };
+  el("rect", {x:l, y:mid - amp - 10, width:q, height:2 * amp + 20, fill:"#e3eff3"}, svg);
+  el("path", {d:`M${l + q} ${mid - amp - 10}H${l}V${mid + amp + 10}H${l + q}`, fill:"none", stroke:"#5b6a73", "stroke-width":6}, svg);
+  el("line", {x1:l, x2:W - 8, y1:mid, y2:mid, stroke:"#a9b5bc"}, svg);
+  const curve = (a, z) => { let d = ""; for (let i = 0; i <= 80; i++){ const s = a + (z - a) * i / 80; d += (i ? "L" : "M") + (l + q * s).toFixed(1) + " " + (mid - amp * SIM.displacement(s)).toFixed(1); } return d; };
+  el("path", {d:curve(1, 4), fill:"none", stroke:"#5b6a73", "stroke-width":3, "stroke-dasharray":"8 7"}, svg);
+  el("path", {d:curve(0, 1), fill:"none", stroke:"#8a3f0c", "stroke-width":6}, svg);
+  for (let i = 1; i < 4; i++) el("line", {x1:l + q * i, x2:l + q * i, y1:mid - 7, y2:mid + 7, stroke:"#5b6a73", "stroke-width":2}, svg);
+  const yb = mid + amp + 24;
+  el("path", {d:`M${l} ${yb}H${W - 8}M${l} ${yb - 6}v12M${W - 8} ${yb - 6}v12`, stroke:"#1c2830", "stroke-width":2, fill:"none"}, svg);
+  txt(W / 2, yb + fs + 4, small ? "λ = 4 φορές το ύψος του υγρού" : "ένα ολόκληρο μήκος κύματος λ = 4 φορές το ύψος του υγρού");
+  txt(l + q / 2, mid + amp - 2, "κούπα");
+}
+
+/* --- κάρτα βημάτων --- */
+function options(list, pick){
+  const box = document.createElement("div"); box.className = "opts";
+  list.forEach(([id, label]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.dataset.id = id; b.setAttribute("aria-pressed", "false");
+    b.onclick = () => { box.querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", String(o === b))); pick(id, box); };
+    box.appendChild(b);
+  });
+  return box;
+}
+function go(step, focus = true){ S.step = step; card(); stage(); if (focus){ const h = $("card").querySelector("h2"); h.focus({preventScroll:true});
+  if (innerWidth <= 1000) (step === "tap" || step === "test" ? $("tap").closest("section") : $("card").parentNode).scrollIntoView({block:"start"}); } }
+function next(label, step){ const b = document.createElement("button"); b.type = "button"; b.className = "primary"; b.id = "next"; b.textContent = label; b.onclick = () => go(step); return b; }
+function progress(){ const p = $("prog"); if (p) p.textContent = S.coffee.length ? "Χτυπήματα: " + S.coffee.length + ". Συνέχισε, με σταθερό ρυθμό." : "Χτύπα πολλές φορές στη σειρά, για 10 δευτερόλεπτα περίπου."; }
+function resultText(){ const r = $("res"); if (r) r.textContent = `Ο τόνος ανέβηκε: από ${SIM.show(S.first)} σε ${SIM.show(S.last)} Hz.`; }
+
+function card(){
+  const c = $("card"), html = h => { c.innerHTML = h; };
+  document.querySelectorAll(".steps li").forEach((li, i) => { const on = i === ({predict:0, tap:1}[S.step] ?? 2); on ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current"); });
+  const guess = `<p>Η πρόβλεψή σου: <b>${WORD[S.guess] || ""}</b>.</p>`;
+  if (S.step === "predict"){
+    html(`<h2 tabindex="-1">Τι προβλέπεις; Ο τόνος…</h2>`);
+    c.appendChild(options([["up","↑ θα ανέβει (πιο οξύς)"],["down","↓ θα κατέβει (πιο βαρύς)"],["same","= θα μείνει ίδιος"]], id => { S.guess = id; go("tap"); }));
+  } else if (S.step === "tap" && !S.seen){
+    html(`<h2 tabindex="-1">Χτύπα την κούπα και άκου</h2>${guess}<p id="prog" role="status"></p><p>Κοίτα τη συχνότητα. Κοίτα και μέσα στην κούπα.</p>`); progress();
+  } else if (S.step === "tap"){
+    html(`<h2 tabindex="-1" id="res" role="status"></h2>${guess}<p>${S.guess === "up" ? "Συμφωνεί με αυτό που ακούστηκε." : "Δεν συμφωνεί με αυτό που ακούστηκε."} Τι άλλαξε όμως μέσα στην κούπα;</p>`);
+    resultText(); c.appendChild(next("Βρες γιατί", "test"));
+  } else if (S.step === "test" && !S.waterDone){
+    html(`<h2 tabindex="-1">Δοκίμασε με άλλο υγρό</h2><p>Πάτησε «Σκέτο νερό», στην ίδια κούπα και ως το ίδιο ύψος. Χτύπα τουλάχιστον 3 φορές. Ανεβαίνει και τώρα ο τόνος;</p>`);
+  } else if (S.step === "test"){
+    html(`<h2 tabindex="-1" role="status">Με το νερό ο τόνος δεν αλλάζει</h2><p>Τι κάνει λοιπόν τον τόνο του καφέ να ανεβαίνει;</p>`);
+    c.appendChild(options([["h","Αλλάζει το ύψος του"],["T","Ο καφές κρυώνει"],["b","Φεύγουν οι φυσαλίδες"]], (id, box) => {
+      $("fb").textContent = {h:"Κοίτα τη στάθμη: μένει στην ίδια θέση.", T:"Σε 10 δευτερόλεπτα η θερμοκρασία σχεδόν δεν αλλάζει.", b:"Ναι. Στο νερό, χωρίς φυσαλίδες, ο τόνος μένει ίδιος."}[id];
+      if (id === "b" && !$("next")) c.appendChild(next("Τι σχέση έχουν με τον τόνο;", "speed"));
+    }));
+    c.insertAdjacentHTML("beforeend", `<p class="fb" id="fb" role="status"></p>`);
+  } else if (S.step === "speed"){
+    html(`<h2 tabindex="-1">Ένα κύμα κλεισμένο στην κούπα</h2><p>Στον πάτο το υγρό μένει ακίνητο, στην επιφάνεια κινείται ελεύθερα. Το ύψος δεν αλλάζει, άρα ούτε το <b>λ</b>. Ισχύει <b style="white-space:nowrap">v = λ · f</b>. Στον καφέ η f ανεβαίνει, άρα η ταχύτητα του ήχου μέσα του…</p>`);
+    c.appendChild(options([["up","μεγαλώνει"],["down","μικραίνει"],["same","μένει ίδια"]], (id, box) => {
+      $("fb").textContent = {up:"Σωστά: ίδιο λ, μεγαλύτερη f, άρα μεγαλύτερη v.", down:"Με ίδιο λ και μικρότερη v, η f θα κατέβαινε.", same:"Με ίδιο λ και ίδια v, η f δεν θα άλλαζε."}[id];
+      if (id === "up" && !$("next")) c.appendChild(next("Η εξήγηση", "end"));
+    }));
+    c.insertAdjacentHTML("beforeend", `<p class="fb" id="fb" role="status"></p>`);
+  } else {
+    const x = SIM.params.x0, pc = v => Math.round(100 * SIM.speedRatio(v)) + "%", ml = (x * 1000).toFixed(1).replace(".", ",");
+    html(`<h2 tabindex="-1">Γιατί ανεβαίνει ο τόνος</h2>
+<p>Οι φυσαλίδες συμπιέζονται εύκολα. Με αυτές το υγρό γίνεται πιο «μαλακό», όχι ελαφρύτερο, και ο ήχος ταξιδεύει πιο αργά. Όσο φεύγουν, ο ήχος επιταχύνει και ο τόνος ανεβαίνει.</p>
+<table><thead><tr><th>Καφές</th><th>Αέρας σε 1 L</th><th>Ταχύτητα ήχου</th><th>Συχνότητα</th></tr></thead><tbody>
+<tr><td>στην αρχή</td><td>${ml} mL</td><td>${pc(x)}</td><td>${SIM.show(SIM.frequency(x))} Hz</td></tr>
+<tr><td>χωρίς φυσαλίδες</td><td>0 mL</td><td>${pc(0)}</td><td>${SIM.show(SIM.frequency(0))} Hz</td></tr></tbody></table>
+<p><b>Σκέψου:</b> τι θα ακούσεις αν ανακατέψεις ξανά και μπουν φυσαλίδες; Πάτησε «Νέος καφές».</p>`);
+  }
+  $("lamWrap").hidden = S.step !== "speed"; $("chartWrap").hidden = S.step === "speed";
+  S.step === "speed" ? drawLam() : drawChart();
+}
+function stage(){
+  const locked = S.step === "predict", b = $("tap");
+  $("nudge").hidden = !locked; $("read").hidden = locked;
+  if (locked){ $("nudge").className = ""; $("nudge").textContent = "Πρώτα πρόβλεψε, μετά χτύπα."; }
+  b.classList.toggle("locked", locked); b.setAttribute("aria-disabled", String(locked));
+  $("plain").hidden = S.step === "predict" || S.step === "tap";
+  $("fresh").hidden = locked;
+  $("waveLabels").toggleAttribute("hidden", !showWave());
+  $("stageNote").textContent = showWave() ? "Οι γραμμές δείχνουν την ταλάντωση του υγρού, 1000 φορές πιο αργά και πολύ μεγεθυμένη."
+    : S.liquid === "coffee" ? "Τομή της κούπας. Οι φυσαλίδες είναι μεγεθυμένες." : "Τομή της κούπας. Το νερό δεν έχει φυσαλίδες.";
+}
+function restart(){ S = initial(); hitAt = -1e9; $("hz").textContent = "– Hz"; drawTrace(0); makeBubbles(); card(); stage(); }
+
+$("tap").onclick = tap;
+$("fresh").onclick = () => pour("coffee");
+$("plain").onclick = () => pour("water");
+$("restart").onclick = restart;
+$("full").onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); };
+document.addEventListener("fullscreenchange", () => { $("full").textContent = document.fullscreenElement ? "Έξοδος" : "Πλήρης οθόνη"; });
+if (!document.documentElement.requestFullscreen) $("full").hidden = true;
+addEventListener("resize", () => S.step === "speed" ? drawLam() : drawChart());
+restart(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
