@@ -434,7 +434,7 @@ def gallery_href(item: dict) -> str:
 
 def render_gallery() -> str:
     """Λίγα επιλεγμένα (featured = true)· τα υπόλοιπα κλειστά από κάτω."""
-    items = load_gallery()
+    items = [i for i in load_gallery() if i.get("listed", True)]
     rest = [i for i in items if not i.get("featured")]
     out = render_cards([i for i in items if i.get("featured")])
     if rest:

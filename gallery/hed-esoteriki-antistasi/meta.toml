@@ -9,6 +9,7 @@ license = "CC-BY-4.0"
 group = "creators"
 order = 3
 short = "ΗΕΔ και εσωτερική αντίσταση"
-featured = true
 worksheet = "fyllo-ergasias.html"
 source = "Αρχεία HTML από τον δημιουργό (agnosti_pigi_eikoniko_peirama.html, agnosti_pigi_fyllo_ergasias_v2.html)"
+# Φτιάχτηκε με παλιότερη έκδοση: η διεύθυνσή της δουλεύει, αλλά δεν φαίνεται στη σελίδα.
+listed = false

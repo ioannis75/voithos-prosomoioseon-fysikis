@@ -10,3 +10,5 @@ group = "creators"
 order = 9
 short = "Από τα bits στα qubits"
 url = "https://ioannis75.github.io/bits-to-qubits/"
+# Φτιάχτηκε με παλιότερη έκδοση: η διεύθυνσή της δουλεύει, αλλά δεν φαίνεται στη σελίδα.
+listed = false

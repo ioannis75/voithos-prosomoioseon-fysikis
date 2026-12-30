@@ -12,3 +12,5 @@ short = "Μέλαν σώμα"
 # Το αρχείο φορτώνει γραμματοσειρές από το Google Fonts.
 allow_external = ["fonts.googleapis.com", "fonts.gstatic.com"]
 source = "Claude artifact"
+# Φτιάχτηκε με παλιότερη έκδοση: η διεύθυνσή της δουλεύει, αλλά δεν φαίνεται στη σελίδα.
+listed = false

@@ -11,3 +11,5 @@ order = 8
 short = "Πάγκος Ηλεκτρονικών ΙΙ"
 # Το αρχείο φορτώνει γραμματοσειρές από το Google Fonts.
 allow_external = ["fonts.googleapis.com", "fonts.gstatic.com"]
+# Φτιάχτηκε με παλιότερη έκδοση: η διεύθυνσή της δουλεύει, αλλά δεν φαίνεται στη σελίδα.
+listed = false

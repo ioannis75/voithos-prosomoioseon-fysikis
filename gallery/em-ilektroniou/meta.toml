@@ -9,5 +9,6 @@ license = "CC-BY-4.0"
 group = "creators"
 order = 2
 short = "Το e/m του ηλεκτρονίου"
-featured = true
 source = "Αρχείο HTML από τον δημιουργό (em_lykeio.html)"
+# Φτιάχτηκε με παλιότερη έκδοση: η διεύθυνσή της δουλεύει, αλλά δεν φαίνεται στη σελίδα.
+listed = false
