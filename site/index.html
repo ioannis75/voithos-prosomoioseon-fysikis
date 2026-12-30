@@ -97,11 +97,15 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
     e.preventDefault();
     const href = a.getAttribute("href"), filename = href.split("/").pop();
     try {
-      const d = await window.claude.use("downloads"), zip = filename.endsWith(".zip");
+      const d = await Promise.race([window.claude.use("downloads"), new Promise(r => setTimeout(r, 4000))]), zip = filename.endsWith(".zip");
       const r = await fetch(zip ? href + ".b64.txt" : href); if (!r.ok) throw 0;
       const data = zip ? new Blob([Uint8Array.from(atob(await r.text()), c => c.charCodeAt(0))], { type: "application/zip" }) : await r.blob();
       await d.save({ filename, data }); st.textContent = "Κατέβηκε: " + filename;
-    } catch { st.textContent = "Η λήψη δεν ολοκληρώθηκε εδώ. Ζητήστε μας το αρχείο με email."; }
+    } catch {
+      let ok = false;
+      if (filename.endsWith(".md")) try { await navigator.clipboard.writeText(await (await fetch(href)).text()); ok = true; } catch {}
+      st.textContent = ok ? "Εδώ δεν επιτρέπεται λήψη, οπότε αντιγράφηκε όλο το κείμενο. Επικολλήστε το σε νέα συνομιλία." : "Η λήψη δεν ολοκληρώθηκε εδώ. Ζητήστε μας το αρχείο με email.";
+    }
   }));
 })();
 </script>
