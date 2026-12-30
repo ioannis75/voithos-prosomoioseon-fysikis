@@ -133,5 +133,46 @@ class FrontPage(unittest.TestCase):
             self.assertIn(f'data-llm="{name}"', page)
 
 
+class CanBeFound(unittest.TestCase):
+    """Ό,τι χρειάζεται μια μηχανή αναζήτησης για να βρει και να δείξει τη σελίδα."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.meta = build.load_metadata()
+        cls.site = build.write_site(cls.meta)
+        cls.base = cls.meta["project"]["site_url"]
+
+    def file_of(self, url):
+        path = url.removeprefix(self.base)
+        return self.site / (path + "index.html" if path == "" or path.endswith("/") else path)
+
+    def test_every_sitemap_page_describes_itself(self):
+        import re
+        urls = re.findall(r"<loc>(.+?)</loc>", (self.site / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertGreater(len(urls), 8)
+        for url in urls:
+            page = self.file_of(url).read_text(encoding="utf-8")
+            with self.subTest(url=url):
+                self.assertEqual(re.findall(r'rel="canonical" href="(.+?)"', page), [url])
+                self.assertEqual(page.count('name="description"'), 1)
+                self.assertTrue(self.file_of(re.search(r'og:image" content="(.+?)"', page).group(1)).exists())
+                json.loads(re.search(r'(?s)application/ld\+json">(.+?)</script>', page).group(1))
+                for alt in re.findall(r'hreflang="[a-z-]+" href="(https.+?)"', page):
+                    self.assertTrue(self.file_of(alt).exists(), alt)
+
+    def test_local_links_of_generated_pages_exist(self):
+        import re
+        for rel in ["index.html", *build.render_pages(self.meta)]:
+            page = self.site / rel
+            for link in re.findall(r'(?:href|src)="([^":#]+)"', page.read_text(encoding="utf-8")):
+                target = page.parent / link
+                self.assertTrue((target / "index.html" if link.endswith("/") else target).exists(), f"{rel} → {link}")
+
+    def test_english_button_carries_the_same_protocol(self):
+        el, en = (build.one_click_text(self.meta, h) for h in ("header.md", "header.en.md"))
+        self.assertIn("in English", en)
+        self.assertEqual(el.split("\n---\n", 1)[1], en.split("\n---\n", 1)[1])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -11,3 +11,5 @@ license = "CC-BY-4.0"
 group = "creators"
 order = 2
 use = "ergastirio"
+short_en = "Electron diffraction"
+level_en = "University lab, from the lab guide"

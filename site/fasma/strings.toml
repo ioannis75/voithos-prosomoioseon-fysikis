@@ -1,0 +1,216 @@
+# Κείμενα της σελίδας «Από το χέρι στην AI», σε δύο γλώσσες.
+# [x.page] μπαίνουν στο index.html, [x.js] τα διαβάζει το app.js. Οι δύο γλώσσες έχουν τα ίδια κλειδιά.
+
+[el.page]
+title = "Από το χέρι στην AI: ένα πείραμα, έξι βαθμοί ελέγχου"
+description = "Η ίδια βολή σε έξι βήματα: με το χέρι, ως παιχνίδι, με βοηθό, ως ideathon, σε στερεοσκοπική προβολή και με πλήρη βελτιστοποίηση. Διαδραστικό, δωρεάν, για το μάθημα Φυσικής."
+home = "Βοηθός Προσομοιώσεων Φυσικής"
+other = "In English"
+h1 = "Από το χέρι στην AI"
+lead = "Μία βολή, έξι τρόποι να την κάνετε. Σε κάθε βήμα ο άνθρωπος αφήνει κάτι στη μηχανή. Δοκιμάστε τα με τη σειρά και δείτε τι κρατάτε εσείς."
+levels_label = "Βαθμός ελέγχου"
+end_human = "← όλα ο άνθρωπος"
+end_ai = "όλα η μηχανή →"
+canvas_label = "Η βολή από το πλάι, με τον στόχο στο έδαφος"
+vr_label = "Η βολή από τα μάτια σας, σε δύο εικόνες δίπλα δίπλα"
+angle = "Γωνία"
+speed = "Ταχύτητα"
+fire = "Βολή"
+take = "Ρίξε όπως προτείνει"
+full = "Πλήρης οθόνη"
+reset = "Από την αρχή"
+idea_label = "Η ιδέα σας, σε μία πρόταση"
+idea_ph = "Πόσο αλλάζει η βολή αν παίζουμε στη Σελήνη;"
+idea_copy = "Αντιγραφή για το LLM σας"
+idea_share = "Κοινοποίηση στο GitHub"
+idea_note = "Το GitHub θέλει λογαριασμό και η ιδέα θα είναι δημόσια. Μη γράψετε ονόματα μαθητών."
+opt_q = "Τι σημαίνει «καλύτερη» βολή;"
+end_h = "Και αν το βήμα 6 ήταν η ζωή μας;"
+end_p1 = "Στο βήμα 6 η μηχανή βρίσκει τη βολή σε μια στιγμή. Βρίσκει όμως τρεις διαφορετικές, μία για κάθε σκοπό. Κανένας υπολογισμός δεν της λέει ποιον σκοπό να διαλέξει. Στη βολή αυτό είναι εύκολο. Σε ένα σχολείο, ένα νοσοκομείο ή μια πόλη οι σκοποί συγκρούονται και αφορούν άλλους ανθρώπους."
+end_1 = "Ποιος διάλεξε τον σκοπό, και ποιοι δεν ρωτήθηκαν;"
+end_2 = "Τι δεν μετράει ο υπολογισμός;"
+end_3 = "Ποιος μπορεί να πει «σταμάτα»;"
+end_p2 = "Το βήμα 6 δεν είναι ο προορισμός. Για κάθε δουλειά μπορείτε να διαλέξετε άλλο βήμα, και να γυρίσετε πίσω. Οι τρεις ερωτήσεις κάνουν για συζήτηση στην τάξη."
+own_h = "Φτιάξτε το δικό σας"
+own_p = "Ο βοηθός μας φτιάχνει τέτοιες προσομοιώσεις μαζί σας, με το LLM που ήδη χρησιμοποιείτε. Εσείς κρατάτε τον σκοπό και τον έλεγχο."
+own_b = "Άνοιγμα του βοηθού"
+model_h = "Το μοντέλο και τα όριά του"
+model_p = "Σημειακή μπάλα που φεύγει από ύψος 1,5 m, με g = 9,81 m/s² και αντίσταση αέρα ανάλογη του τετραγώνου της σχετικής ταχύτητας (k = 0,02 m⁻¹, περίπου μπάλα μπάσκετ). Ο άνεμος είναι οριζόντιος και σταθερός. Δεν υπάρχει περιστροφή ούτε αναπήδηση. Πετυχαίνει όποια βολή πέφτει έως 0,5 m από τον στόχο. Ο βοηθός του βήματος 3 και η αναζήτηση του βήματος 6 είναι απλοί αλγόριθμοι που τρέχουν στον browser σας, όχι LLM. Η αναζήτηση δοκιμάζει γωνίες από 5° έως 75° και ταχύτητες έως 30 m/s. Χωρίς αέρα, το μοντέλο συμφωνεί με τον αναλυτικό τύπο της βολής."
+foot = "Υπό έλεγχο από τους δημιουργούς. Κώδικας στο"
+
+[el.js]
+hit = "Πέτυχε, στα {x} m."
+short = "Έπεσε στα {x} m, {m} m πριν από τον στόχο."
+long = "Έπεσε στα {x} m, {m} m μετά τον στόχο."
+game = "Επιτυχίες: {s}. Βολές που μένουν: {l}."
+gameover = "Τέλος: {s} επιτυχίες σε {n} βολές. Πατήστε «Από την αρχή» για νέο γύρο."
+hint = "Ο βοηθός προτείνει {a}° και {v} m/s. Να τον εμπιστευτείτε;"
+count = "Χρειάστηκαν {n} βολές."
+env = "Ο στόχος είναι στα {d} m."
+tail = "Ούριος άνεμος {w} m/s."
+head = "Αντίθετος άνεμος {w} m/s."
+calm = "Άπνοια."
+who_goal = "Διαλέγει τον σκοπό"
+who_act = "Διαλέγει τη βολή"
+who_check = "Κρίνει το αποτέλεσμα"
+copied = "Αντιγράφηκε"
+idea_prompt = "Θέλω μια μικρή προσομοίωση HTML για αυτή την ιδέα: {idea}\nΡώτησέ με πρώτα ό,τι λείπει. Γράψε τι απλοποιείς και δώσε μου δύο τιμές ελέγχου που μπορώ να υπολογίσω με το χέρι."
+g_effort = "Η πιο ξεκούραστη"
+g_time = "Η πιο γρήγορη"
+g_show = "Η πιο θεαματική"
+th_goal = "Σκοπός"
+th_a = "Γωνία"
+th_v = "Ταχύτητα"
+th_t = "Χρόνος"
+th_s = "Αν τρέμει το χέρι"
+opt_done = "Και οι τρεις πετυχαίνουν. Η μηχανή κράτησε {n} βολές που φτάνουν στον στόχο και πήρε την πρώτη για κάθε σκοπό. Η τελευταία στήλη δείχνει πόσο ξεφεύγει η βολή με λάθος 1° και 0,3 m/s."
+
+[[el.js.levels]]
+tab = "Χέρι"
+name = "Όλα με το χέρι"
+text = "Βάλτε γωνία και ταχύτητα, ρίξτε, δείτε πού έπεσε. Κανείς δεν σας βοηθά."
+goal = ["", "Εσείς"]
+act = ["", "Εσείς"]
+check = ["", "Εσείς"]
+[[el.js.levels]]
+tab = "Παιχνίδι"
+name = "Παιχνίδι"
+text = "Έξι βολές. Μετά από κάθε επιτυχία αλλάζουν ο στόχος και ο άνεμος. Παίζετε εσείς, αλλά τους κανόνες και το σκορ τα κρατά το παιχνίδι."
+goal = ["ai", "Το παιχνίδι"]
+act = ["", "Εσείς"]
+check = ["ai", "Το σκορ"]
+[[el.js.levels]]
+tab = "Με βοηθό"
+name = "Με βοηθό"
+text = "Ρίξτε μία φορά. Ο βοηθός μαθαίνει από τις δικές σας βολές και προτείνει την επόμενη. Την ακολουθείτε ή όχι."
+goal = ["", "Εσείς"]
+act = ["ai", "Μαζί"]
+check = ["", "Εσείς"]
+[[el.js.levels]]
+tab = "Ideathon"
+name = "Ideathon"
+text = "Εδώ δεν ρίχνετε, ρωτάτε. Κάθε ομάδα γράφει μία ιδέα, το LLM φτιάχνει μια πρώτη προσομοίωση και η τάξη ψηφίζει ποια αξίζει να συνεχίσει."
+goal = ["", "Η ομάδα"]
+act = ["ai", "Το LLM"]
+check = ["", "Η τάξη"]
+[[el.js.levels]]
+tab = "VR"
+name = "Μέσα στη σκηνή"
+text = "Η ίδια βολή από τα μάτια σας. Σύρετε για να κοιτάξετε γύρω. Οι δύο εικόνες είναι μία για κάθε μάτι, για κινητό σε απλή θήκη VR. Σε κάσκα VR δεν έχει δοκιμαστεί."
+goal = ["", "Εσείς"]
+act = ["", "Εσείς"]
+check = ["ai", "Ό,τι σας δείχνει η εικόνα"]
+[[el.js.levels]]
+tab = "Όλα AI"
+name = "Πλήρης βελτιστοποίηση"
+text = "Δεν ρίχνετε πια. Η μηχανή δοκιμάζει όλες τις γωνίες και βρίσκει την καλύτερη βολή. Σας ζητά μόνο ένα πράγμα."
+goal = ["", "Εσείς. Μόνο αυτό έμεινε"]
+act = ["ai", "Η μηχανή"]
+check = ["ai", "Η μηχανή"]
+
+[en.page]
+title = "From hand to AI: one experiment, six degrees of control"
+description = "The same throw in six steps: by hand, as a game, with an assistant, as an ideathon, in stereoscopic view, and fully optimised. Interactive, free, made for physics class."
+home = "Physics Simulation Assistant"
+other = "Στα ελληνικά"
+h1 = "From hand to AI"
+lead = "One throw, six ways to make it. At each step a person hands something over to the machine. Try them in order and see what you keep."
+levels_label = "Degree of control"
+end_human = "← all human"
+end_ai = "all machine →"
+canvas_label = "The throw seen from the side, with the target on the ground"
+vr_label = "The throw through your own eyes, as two pictures side by side"
+angle = "Angle"
+speed = "Speed"
+fire = "Throw"
+take = "Throw as suggested"
+full = "Full screen"
+reset = "Start over"
+idea_label = "Your idea, in one sentence"
+idea_ph = "How does the throw change if we play on the Moon?"
+idea_copy = "Copy for your LLM"
+idea_share = "Share on GitHub"
+idea_note = "GitHub needs an account and your idea will be public. Leave out students' names."
+opt_q = "What does the “best” throw mean?"
+end_h = "What if step 6 were our lives?"
+end_p1 = "In step 6 the machine finds the throw in an instant. But it finds three different ones, one for each goal. No calculation tells it which goal to choose. For a throw that is easy. In a school, a hospital or a city the goals conflict, and they affect other people."
+end_1 = "Who chose the goal, and who was not asked?"
+end_2 = "What does the calculation leave out?"
+end_3 = "Who can say “stop”?"
+end_p2 = "Step 6 is not the destination. You can pick a different step for each job, and you can go back. The three questions work well for a class discussion."
+own_h = "Make your own"
+own_p = "Our assistant builds simulations like this with you, in the LLM you already use. You keep the goal and the final check."
+own_b = "Open the assistant"
+model_h = "The model and its limits"
+model_p = "A point-like ball leaves from a height of 1.5 m, with g = 9.81 m/s² and air drag proportional to the square of the relative speed (k = 0.02 m⁻¹, roughly a basketball). The wind is horizontal and constant. There is no spin and no bounce. A throw counts as a hit if it lands within 0.5 m of the target. The assistant in step 3 and the search in step 6 are simple algorithms that run in your browser, not LLMs. The search tries angles from 5° to 75° and speeds up to 30 m/s. Without air, the model agrees with the analytic projectile formula."
+foot = "Under review by the authors. Code on"
+
+[en.js]
+hit = "Hit, at {x} m."
+short = "It landed at {x} m, {m} m short of the target."
+long = "It landed at {x} m, {m} m past the target."
+game = "Hits: {s}. Throws left: {l}."
+gameover = "Finished: {s} hits in {n} throws. Press “Start over” for a new round."
+hint = "The assistant suggests {a}° and {v} m/s. Do you trust it?"
+count = "It took {n} throws."
+env = "The target is at {d} m."
+tail = "Tailwind {w} m/s."
+head = "Headwind {w} m/s."
+calm = "No wind."
+who_goal = "Chooses the goal"
+who_act = "Chooses the throw"
+who_check = "Judges the result"
+copied = "Copied"
+idea_prompt = "I want a small HTML simulation of this idea: {idea}\nFirst ask me about anything that is missing. State what you simplify and give me two check values I can work out by hand."
+g_effort = "Least effort"
+g_time = "Fastest"
+g_show = "Most spectacular"
+th_goal = "Goal"
+th_a = "Angle"
+th_v = "Speed"
+th_t = "Time"
+th_s = "If your hand shakes"
+opt_done = "All three hit. The machine kept {n} throws that reach the target and took the top one for each goal. The last column shows how far the throw drifts with an error of 1° and 0.3 m/s."
+
+[[en.js.levels]]
+tab = "By hand"
+name = "All by hand"
+text = "Set an angle and a speed, throw, see where it lands. Nobody helps you."
+goal = ["", "You"]
+act = ["", "You"]
+check = ["", "You"]
+[[en.js.levels]]
+tab = "Game"
+name = "Game"
+text = "Six throws. After each hit the target and the wind change. You play, but the game keeps the rules and the score."
+goal = ["ai", "The game"]
+act = ["", "You"]
+check = ["ai", "The score"]
+[[en.js.levels]]
+tab = "Assisted"
+name = "With an assistant"
+text = "Throw once. The assistant learns from your own throws and suggests the next one. Follow it or not."
+goal = ["", "You"]
+act = ["ai", "Together"]
+check = ["", "You"]
+[[en.js.levels]]
+tab = "Ideathon"
+name = "Ideathon"
+text = "Here you ask instead of throwing. Each team writes one idea, the LLM builds a first simulation, and the class votes on which one deserves more work."
+goal = ["", "The team"]
+act = ["ai", "The LLM"]
+check = ["", "The class"]
+[[en.js.levels]]
+tab = "VR"
+name = "Inside the scene"
+text = "The same throw through your own eyes. Drag to look around. The two pictures are one for each eye, for a phone in a simple VR holder. Not tested on a VR headset."
+goal = ["", "You"]
+act = ["", "You"]
+check = ["ai", "What the picture shows you"]
+[[en.js.levels]]
+tab = "All AI"
+name = "Full optimisation"
+text = "You no longer throw. The machine tries every angle and finds the best throw. It asks you for only one thing."
+goal = ["", "You. This is all that is left"]
+act = ["ai", "The machine"]
+check = ["ai", "The machine"]

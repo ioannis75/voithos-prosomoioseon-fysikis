@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="@@LANG@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--@HEAD-->
+<style>
+@@STYLE@@
+canvas{display:block;width:100%;border:1px solid #dde4ea;border-radius:8px;background:#f8fafc;touch-action:pan-y}
+#vr canvas{touch-action:none;background:#dfeaf5;cursor:grab}
+.levels{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:24px 0 6px;padding:0;border:0}
+.levels button{font:inherit;font-size:15px;font-weight:650;line-height:1.2;padding:10px 4px;border:2px solid #b9c6d6;border-radius:8px;background:#fff;color:#1b2a41;cursor:pointer}
+.levels button[aria-pressed=true]{background:#2450a6;border-color:#2450a6;color:#fff}
+.levels button b{display:block;font-size:19px}
+.ends{display:flex;justify-content:space-between;margin:0 0 18px}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 18px}
+.who div{border:1px solid #dde4ea;border-radius:8px;padding:8px 12px;font-weight:650;line-height:1.35}
+.who small{display:block;font-weight:400;font-size:14px;color:#566173}
+.who .ai{background:#fff4e0;border-color:#e3bd77}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin:14px 0}
+.ctl label{display:block}.ctl output{float:right;font-weight:650}
+input[type=range]{width:100%;accent-color:#2450a6;height:28px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+#msg{min-height:3.2em;margin:12px 0 0}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{text-align:right;padding:7px 6px;border-bottom:1px solid #dde4ea}th:first-child,td:first-child{text-align:left}
+td:not(:first-child){white-space:nowrap}
+th{font-size:14px;color:#566173;font-weight:400}
+textarea{font:inherit;width:100%;min-height:84px;padding:10px;border:1px solid #8a99ac;border-radius:8px}
+[hidden]{display:none!important}
+@media(max-width:560px){.levels{grid-template-columns:repeat(3,1fr)}.ctl{grid-template-columns:1fr}.who div{padding:8px;font-size:15px}td,th{font-size:14px;padding:6px 3px}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="@@HOME@@">@@T:home@@</a> · <a href="@@OTHER@@" hreflang="@@OTHER_LANG@@" lang="@@OTHER_LANG@@">@@T:other@@</a></p>
+<h1>@@T:h1@@</h1>
+<p>@@T:lead@@</p>
+
+<div class="levels" id="levels" role="group" aria-label="@@T:levels_label@@"></div>
+<p class="ends muted"><span>@@T:end_human@@</span><span>@@T:end_ai@@</span></p>
+
+<h2 id="lt" style="margin-top:18px"></h2>
+<p id="ld"></p>
+<div class="who" id="who"></div>
+
+<div id="lab"><canvas id="cv" height="300" role="img" aria-label="@@T:canvas_label@@"></canvas></div>
+<div id="vr" hidden><canvas id="cvr" height="320" role="img" aria-label="@@T:vr_label@@"></canvas></div>
+<p class="muted" id="env" style="margin:8px 0 0"></p>
+
+<div class="ctl" id="ctl">
+<label>@@T:angle@@ <output id="ao"></output><input type="range" id="a" min="5" max="75" step="1"></label>
+<label>@@T:speed@@ <output id="vo"></output><input type="range" id="v" min="5" max="30" step="0.1"></label>
+</div>
+<div class="row" id="acts">
+<button class="btn" type="button" id="fire">@@T:fire@@</button>
+<button class="btn alt" type="button" id="take" hidden>@@T:take@@</button>
+<button class="btn alt" type="button" id="full" hidden>@@T:full@@</button>
+<button class="btn alt" type="button" id="reset">@@T:reset@@</button>
+</div>
+<div id="idea" hidden>
+<label for="it"><b>@@T:idea_label@@</b></label>
+<textarea id="it" placeholder="@@T:idea_ph@@"></textarea>
+<div class="row"><button class="btn" type="button" id="copy">@@T:idea_copy@@</button>
+<a class="btn alt" id="share" href="@@REPO@@/issues/new" target="_blank" rel="noopener">@@T:idea_share@@</a></div>
+<p class="muted">@@T:idea_note@@</p>
+</div>
+
+<div id="opt" hidden>
+<p><b>@@T:opt_q@@</b></p>
+<div class="row" id="goals"></div>
+<div id="ot"></div>
+</div>
+<p id="msg" role="status"></p>
+
+<h2>@@T:end_h@@</h2>
+<p>@@T:end_p1@@</p>
+<ol><li>@@T:end_1@@</li><li>@@T:end_2@@</li><li>@@T:end_3@@</li></ol>
+<p>@@T:end_p2@@</p>
+
+<h2>@@T:own_h@@</h2>
+<p>@@T:own_p@@</p>
+<p><a class="btn" href="@@HOME@@">@@T:own_b@@</a></p>
+
+<details style="margin-top:36px"><summary>@@T:model_h@@</summary><p>@@T:model_p@@</p></details>
+</main>
+<footer class="muted"><p>@@T:foot@@ <a href="@@REPO@@">GitHub</a>. CC BY 4.0.</p></footer>
+<script>window.T = @@STRINGS@@;</script>
+<script src="@@ASSETS@@physics.js"></script>
+<script src="@@ASSETS@@app.js"></script>
+</body>
+</html>

@@ -11,3 +11,5 @@ license = "CC-BY-4.0"
 group = "creators"
 order = 1
 use = "ennoia"
+short_en = "Refraction of light"
+level_en = "Lower secondary"

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--@HEAD-->
+<style>
+@@STYLE@@
+</style>
+</head>
+<body>
+<main>
+<p><a href="../" hreflang="el" lang="el">Στα ελληνικά</a></p>
+<h1>Physics Simulation Assistant</h1>
+<p>For physics teachers in schools and universities. Build virtual labs and simulations for your own lesson, with the LLM you already use. Free, with nothing to install and no programming.</p>
+<p class="llms">
+<a class="btn" data-llm="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+<a class="btn" data-llm="Claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+<a class="btn" data-llm="Gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+<button class="btn alt" type="button" data-llm="">Other</button>
+</p>
+<p id="st" class="muted" role="status"></p>
+<ol class="steps">
+<li><b>Press your LLM.</b> It opens by itself, and the assistant is already copied.</li>
+<li><b>Paste and press Enter.</b> Ctrl+V, ⌘V on a Mac, long press on a phone.</li>
+<li><b>Say what you want.</b> It asks a few questions, builds a first version, and you improve it together.</li>
+</ol>
+<p class="muted">The assistant was written in Greek for Greek teachers. This version tells the LLM to work in English and to ask about your own curriculum. It has not been tested by teachers yet.</p>
+
+<h2>What you can make</h2>
+<p>The examples are in Greek. They were made with the assistant in Claude and are under review.</p>
+<!--@EX_EN-->
+
+<h2>From hand to AI</h2>
+<p>One throw in six steps, from all human to all machine. It is an experiment and a class discussion about what we keep for ourselves.</p>
+<p><a class="btn alt" href="spectrum/">Try it</a></p>
+
+<h2>Who made it</h2>
+<p>Athanasios Velentzas, Ioannis Theodonis and Nikolaos Alexis, School of Applied Mathematical and Physical Sciences, National Technical University of Athens.</p>
+</main>
+<footer class="muted">
+<p>Version @@VERSION@@. @@CONTACTS@@.</p>
+<p>LLMs make mistakes. Check every simulation before you show it.</p>
+<p>Free to use with attribution (CC BY 4.0). <a href="@@REPO@@">Code on GitHub</a></p>
+</footer>
+<script src="voithos.js"></script>
+<script>
+(() => {
+  const st = document.getElementById("st");
+  const copySync = t => {
+    let ok = false;
+    const h = e => { e.clipboardData.setData("text/plain", t); e.preventDefault(); ok = true; };
+    document.addEventListener("copy", h);
+    try { document.execCommand("copy"); } catch {}
+    document.removeEventListener("copy", h);
+    return ok;
+  };
+  document.querySelectorAll("[data-llm]").forEach(b => b.addEventListener("click", e => {
+    const n = b.dataset.llm, t = window.VOITHOS;
+    const done = () => { st.textContent = "Copied. Paste it into " + (n || "a new chat with your LLM") + "."; };
+    if (copySync(t)) done();
+    else { e.preventDefault(); navigator.clipboard.writeText(t).then(() => { done(); if (n) window.open(b.href, "_blank", "noopener"); }, () => { st.textContent = "Your browser did not allow copying. Try another browser."; }); }
+  }));
+})();
+</script>
+</body>
+</html>

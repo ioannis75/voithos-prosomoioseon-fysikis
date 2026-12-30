@@ -401,9 +401,9 @@ def render_llm_list(meta: dict) -> str:
     return "\n".join(out)
 
 
-def one_click_text(meta: dict) -> str:
+def one_click_text(meta: dict, header_file: str = "header.md") -> str:
     """Το κείμενο που αντιγράφουν τα κουμπιά της σελίδας. Χωρίς ύλη: τη βρίσκει το LLM."""
-    header = read_text(ROOT / "platforms/one-click/header.md").format(version=meta["version"])
+    header = read_text(ROOT / "platforms/one-click" / header_file).format(version=meta["version"])
     text = full_system_prompt(meta, with_yli=False)
     # Οι ενότητες του sections.md αντικαθιστούν όσες έχουν τον ίδιο τίτλο.
     for new in re.split(r"(?m)^(?=## )", read_text(ROOT / "platforms/one-click/sections.md")):
@@ -458,13 +458,189 @@ def render_cards(items: list[dict]) -> str:
     return '<ul class="gal">' + "\n".join(cards) + "</ul>"
 
 
+def render_examples_en() -> str:
+    """Όσες φαίνονται στην ελληνική σελίδα και έχουν short_en, με αγγλική λεζάντα."""
+    cards = [
+        f'<li><a href="../{gallery_href(i)}" hreflang="el"><img src="../gallery/{i["slug"]}/thumb.jpg" alt="" width="640" height="400" loading="lazy">'
+        f'{html.escape(i["short_en"])}</a><span class="muted">{html.escape(i["level_en"])}</span></li>'
+        for i in listed_examples() if i.get("short_en")
+    ]
+    return '<ul class="gal">' + "\n".join(cards) + "</ul>"
+
+
+# ---------------------------------------------------------------- εύρεση από μηχανές αναζήτησης
+SITE_NAME = {"el": "Βοηθός Προσομοιώσεων Φυσικής", "en": "Physics Simulation Assistant"}
+HOME_TEXT = {
+    "el": ("Βοηθός Προσομοιώσεων Φυσικής: εικονικά εργαστήρια με AI για καθηγητές",
+           "Φτιάξτε δωρεάν εικονικά εργαστήρια και προσομοιώσεις Φυσικής για Γυμνάσιο, Λύκειο και πανεπιστήμιο, "
+           "με το ChatGPT, το Claude ή το Gemini. Χωρίς προγραμματισμό. Από το ΕΜΠ."),
+    "en": ("Physics Simulation Assistant: build virtual labs with AI, free for teachers",
+           "Free assistant for physics teachers. Build virtual labs and interactive simulations with ChatGPT, Claude "
+           "or Gemini, without programming. From the National Technical University of Athens."),
+}
+# Διεύθυνση κάθε δίγλωσσης σελίδας: όνομα → γλώσσα → διαδρομή
+PATHS = {"home": {"el": "", "en": "en/"}, "fasma": {"el": "fasma/", "en": "en/spectrum/"}}
+
+
+def listed_examples() -> list[dict]:
+    return [i for i in load_gallery() if i.get("listed", True) and i.get("use") in USES and not i.get("url")]
+
+
+def head_tags(meta: dict, lang: str, title: str, description: str, path: str, image: str,
+              alternates: dict[str, str] | None = None, learning: dict | None = None) -> str:
+    """Τίτλος, περιγραφή, canonical, γλώσσες, κάρτα κοινοποίησης και schema.org για μία σελίδα."""
+    base = meta["project"]["site_url"]
+    e = lambda s: html.escape(s, quote=True)
+    out = [
+        f"<title>{html.escape(title)}</title>",
+        f'<meta name="description" content="{e(description)}">',
+        f'<link rel="canonical" href="{base}{path}">',
+    ]
+    for code, p in (alternates or {}).items():
+        out.append(f'<link rel="alternate" hreflang="{code}" href="{base}{p}">')
+    if alternates:
+        out.append(f'<link rel="alternate" hreflang="x-default" href="{base}{alternates["en"]}">')
+    out += [
+        f'<meta property="og:title" content="{e(title)}">',
+        f'<meta property="og:description" content="{e(description)}">',
+        f'<meta property="og:url" content="{base}{path}">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="{e(SITE_NAME[lang])}">',
+        f'<meta property="og:locale" content="{"el_GR" if lang == "el" else "en_US"}">',
+        f'<meta property="og:image" content="{base}{image}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ]
+    data = {
+        "@context": "https://schema.org", "@type": "LearningResource",
+        "name": title, "description": description, "url": base + path, "image": base + image,
+        "inLanguage": lang, "isAccessibleForFree": True,
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "learningResourceType": "simulation", "about": "Physics",
+        "publisher": {"@type": "CollegeOrUniversity", "name": "National Technical University of Athens",
+                      "alternateName": "Εθνικό Μετσόβιο Πολυτεχνείο", "url": "https://www.ntua.gr/"},
+        **(learning or {}),
+    }
+    out.append('<script type="application/ld+json">'
+               + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+    return "\n".join(out)
+
+
+def people(meta: dict) -> list[dict]:
+    return [{"@type": "Person", "name": a} for a in meta["project"]["authors"]]
+
+
+def home_head(meta: dict, lang: str) -> str:
+    title, description = HOME_TEXT[lang]
+    return head_tags(meta, lang, title, description, PATHS["home"][lang], f"share-{lang}.png", PATHS["home"],
+                     {"@type": "WebApplication", "applicationCategory": "EducationalApplication",
+                      "operatingSystem": "Web", "author": people(meta),
+                      "audience": {"@type": "EducationalAudience", "educationalRole": "teacher"}})
+
+
+def gallery_head(meta: dict, item: dict) -> str:
+    """Ό,τι λείπει από μια προσομοίωση για να βρεθεί. Ο τίτλος του αρχείου δεν αλλάζει."""
+    description = f'{item["topic"]}. {item["level"]}. Δωρεάν διαδραστική προσομοίωση Φυσικής.'
+    tags = head_tags(meta, "el", item["title"], description, gallery_href(item).removesuffix("index.html"),
+                     f'gallery/{item["slug"]}/thumb.jpg', learning={"educationalLevel": item["level"]})
+    return tags.split("\n", 1)[1]
+
+
+def with_gallery_head(meta: dict, item: dict, page: str) -> str:
+    """Το αντίγραφο του _site/ παίρνει τα στοιχεία στο <head>. Το αρχείο του gallery/ μένει όπως είναι."""
+    if re.search(r'rel=["\']canonical', page) or "</head>" not in page:
+        return page
+    if re.search(r'name=["\']description', page):
+        return page
+    return page.replace("</head>", gallery_head(meta, item) + "\n</head>", 1)
+
+
+def home_style(prefix: str) -> str:
+    """Το CSS της αρχικής, για τις σελίδες που βρίσκονται σε υποφάκελο."""
+    css = re.search(r"(?s)<style>\n(.*?)\n</style>", read_text(ROOT / "site" / "index.html")).group(1)
+    return css.replace("url(fonts/", f"url({prefix}fonts/")
+
+
+def render_en(meta: dict) -> str:
+    return fill(read_text(ROOT / "site" / "en.html"), {
+        "<!--@HEAD-->": home_head(meta, "en"),
+        "@@STYLE@@": home_style("../"),
+        "<!--@EX_EN-->": render_examples_en(),
+        "@@VERSION@@": meta["version"],
+        "@@REPO@@": meta["project"]["repository"],
+        "@@CONTACTS@@": render_contacts(meta),
+    })
+
+
+def render_fasma(meta: dict, lang: str) -> str:
+    texts = tomllib.loads(read_text(ROOT / "site/fasma/strings.toml"))[lang]
+    t, other = texts["page"], "en" if lang == "el" else "el"
+    up = "../" * PATHS["fasma"][lang].count("/")
+    return fill(read_text(ROOT / "site/fasma/index.html"), {
+        "<!--@HEAD-->": head_tags(meta, lang, t["title"], t["description"], PATHS["fasma"][lang],
+                                  f"share-{lang}.png", PATHS["fasma"], {"author": people(meta)}),
+        "@@STYLE@@": home_style(up),
+        **{f"@@T:{k}@@": html.escape(v, quote=True) for k, v in t.items()},
+        "@@STRINGS@@": json.dumps({**texts["js"], "idea_ph": t["idea_ph"], "idea_copy": t["idea_copy"]},
+                                  ensure_ascii=False).replace("</", "<\\/"),
+        "@@HOME@@": up + PATHS["home"][lang],
+        "@@OTHER@@": up + PATHS["fasma"][other],
+        "@@OTHER_LANG@@": other,
+        "@@ASSETS@@": up + "fasma/",
+        "@@REPO@@": meta["project"]["repository"],
+        "@@LANG@@": lang,
+    })
+
+
+def render_sitemap(meta: dict) -> str:
+    base = meta["project"]["site_url"]
+    paths = [p for langs in PATHS.values() for p in langs.values()]
+    paths += [gallery_href(i).removesuffix("index.html") for i in listed_examples()]
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"<url><loc>{html.escape(base + p)}</loc></url>\n" for p in paths) + "</urlset>\n")
+
+
+def render_llms_txt(meta: dict) -> str:
+    """Σύντομη περιγραφή για LLM που ψάχνουν στον ιστό (llmstxt.org)."""
+    base = meta["project"]["site_url"]
+    lines = [f'# {SITE_NAME["en"]} ({SITE_NAME["el"]})', "", f'> {HOME_TEXT["en"][1]}', "", HOME_TEXT["el"][1], "",
+             "## Pages", "",
+             f"- [Greek home page]({base}): the assistant, one click per LLM",
+             f'- [English home page]({base}en/)',
+             f'- [From hand to AI]({base}en/spectrum/): one experiment in six degrees of human and machine control',
+             f'- [Full assistant text]({base}downloads/{prompt_file_name(meta)}): includes the Greek 2026-27 curriculum map',
+             f'- [Source code]({meta["project"]["repository"]}): content CC BY 4.0, code MIT', "",
+             "## Example simulations (in Greek)", ""]
+    lines += [f'- [{i["title"]}]({base}{gallery_href(i)}): {i["topic"]}, {i["level"]}' for i in listed_examples()]
+    return "\n".join(lines) + "\n"
+
+
 def prompt_file_name(meta: dict) -> str:
     return f'{meta["plugin"]["name"]}-{meta["version"]}.md'
+
+
+def fill(page: str, replacements: dict[str, str]) -> str:
+    for key, value in replacements.items():
+        page = page.replace(key, value)
+    return page
+
+
+def render_pages(meta: dict) -> dict[str, str]:
+    """Όλες οι σελίδες που παράγει το site/, εκτός από την αρχική."""
+    return {
+        "en/index.html": render_en(meta),
+        "fasma/index.html": render_fasma(meta, "el"),
+        "en/spectrum/index.html": render_fasma(meta, "en"),
+    }
+
+
+def voithos_js(text: str) -> str:
+    return "window.VOITHOS = " + json.dumps(text, ensure_ascii=False) + ";\n"
 
 
 def render_site(meta: dict) -> str:
     page = read_text(ROOT / "site" / "index.html")
     replacements = {
+        "<!--@HEAD-->": home_head(meta, "el"),
         "<!--@LLM_LIST-->": render_llm_list(meta),
         **{f"<!--@EX:{use}-->": render_examples(use) for use in USES},
         "<!--@TIPS-->": render_tips("KALYTERO.md"),
@@ -472,13 +648,10 @@ def render_site(meta: dict) -> str:
         "@@PROMPT_FILE@@": prompt_file_name(meta),
         "@@FORM@@": html.escape(meta["project"]["feedback_form_url"], quote=True),
         "@@VERSION@@": meta["version"],
-        "@@SITE_URL@@": meta["project"]["site_url"],
         "@@REPO@@": meta["project"]["repository"],
         "@@CONTACTS@@": render_contacts(meta),
     }
-    for key, value in replacements.items():
-        page = page.replace(key, value)
-    return page
+    return fill(page, replacements)
 
 
 def write_site(meta: dict) -> Path:
@@ -488,8 +661,20 @@ def write_site(meta: dict) -> Path:
         shutil.rmtree(site)
     (site / "downloads").mkdir(parents=True)
     (site / "index.html").write_text(render_site(meta), encoding="utf-8", newline="\n")
-    (site / "voithos.js").write_text(
-        "window.VOITHOS = " + json.dumps(one_click_text(meta), ensure_ascii=False) + ";\n", encoding="utf-8", newline="\n")
+    extra = {
+        **render_pages(meta),
+        "voithos.js": voithos_js(one_click_text(meta)),
+        "en/voithos.js": voithos_js(one_click_text(meta, "header.en.md")),
+        "fasma/physics.js": read_text(ROOT / "site/fasma/physics.js"),
+        "fasma/app.js": read_text(ROOT / "site/fasma/app.js"),
+        "sitemap.xml": render_sitemap(meta),
+        "llms.txt": render_llms_txt(meta),
+    }
+    for rel, text in extra.items():
+        (site / rel).parent.mkdir(parents=True, exist_ok=True)
+        (site / rel).write_text(text, encoding="utf-8", newline="\n")
+    for lang in ("el", "en"):
+        shutil.copy2(ROOT / "site" / f"share-{lang}.png", site / f"share-{lang}.png")
     shutil.copytree(ROOT / "site" / "fonts", site / "fonts")
     for channel, builder in PACKAGES.items():
         (site / "downloads" / package_name(meta, channel)).write_bytes(zip_bytes(builder(meta)))
@@ -504,6 +689,9 @@ def write_site(meta: dict) -> Path:
             for f in src.iterdir():
                 if f.suffix in {".html", ".js", ".css"}:
                     shutil.copy2(f, dest / f.name)
+            if item in listed_examples():
+                page = dest / "index.html"
+                page.write_text(with_gallery_head(meta, item, read_text(page)), encoding="utf-8", newline="\n")
         if item.get("worksheet"):
             shutil.copy2(src / item["worksheet"], dest / item["worksheet"])
     (site / ".nojekyll").write_text("", encoding="utf-8")

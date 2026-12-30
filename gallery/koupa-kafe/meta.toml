@@ -11,3 +11,5 @@ license = "CC-BY-4.0"
 group = "creators"
 order = 5
 use = "arthro"
+short_en = "The sound of a coffee mug"
+level_en = "From an arXiv article"

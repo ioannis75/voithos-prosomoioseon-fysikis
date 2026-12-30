@@ -11,3 +11,5 @@ license = "CC-BY-4.0"
 group = "creators"
 order = 4
 use = "ennoia"
+short_en = "The ambulance siren"
+level_en = "Doppler effect"

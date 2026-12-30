@@ -11,3 +11,5 @@ license = "CC-BY-4.0"
 group = "creators"
 order = 2
 use = "mathima"
+short_en = "Photoelectric effect"
+level_en = "Upper secondary, Planck constant from the stopping voltage"

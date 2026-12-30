@@ -11,3 +11,5 @@ license = "CC-BY-4.0"
 group = "creators"
 order = 3
 use = "ergastirio"
+short_en = "Laser through one and two slits"
+level_en = "University lab"

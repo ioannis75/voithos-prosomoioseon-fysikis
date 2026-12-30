@@ -226,14 +226,19 @@ def check_site(meta: dict) -> None:
                     err(f"{where}/{pg.name}: φορτώνει από {host}. Αν είναι αποδεκτό, προσθέστε το στο allow_external")
             for m in DATA_SEND_RE.finditer(text):
                 err(f"{where}/{pg.name}: πιθανή αποστολή δεδομένων («{m.group(0)}»)· ελέγξτε το πριν δημοσιευτεί")
-    page = build.render_site(meta)
+    pages = {"site/index.html": build.render_site(meta), **build.render_pages(meta)}
     # Το κείμενο του κουμπιού πρέπει να χωράει άνετα σε ένα μήνυμα.
     n = len(build.one_click_text(meta))
     print(f"  κουμπί ενός κλικ: {n} χαρακτήρες")
     if n > 30000:
         err(f"κουμπί ενός κλικ: {n} χαρακτήρες > 30000")
-    for leftover in re.findall(r"@@[A-Z_]+@@|<!--@[A-Z_]+-->", page):
-        err(f"site/index.html: έμεινε placeholder {leftover}")
+    for name, page in pages.items():
+        for leftover in re.findall(r"@@[A-Za-z_:0-9]+@@|<!--@[A-Za-z_:]+-->", page):
+            err(f"{name}: έμεινε placeholder {leftover}")
+    strings = build.tomllib.loads(build.read_text(ROOT / "site/fasma/strings.toml"))
+    for part in ("page", "js"):
+        for key in sorted(set(strings["el"][part]) ^ set(strings["en"][part])):
+            err(f"site/fasma/strings.toml: το «{key}» υπάρχει μόνο σε μία γλώσσα")
 
 
 def main() -> int:
