@@ -228,13 +228,10 @@ def check_site(meta: dict) -> None:
                 err(f"{where}/{pg.name}: πιθανή αποστολή δεδομένων («{m.group(0)}»)· ελέγξτε το πριν δημοσιευτεί")
     page = build.render_site(meta)
     # Το κείμενο του κουμπιού πρέπει να χωράει άνετα σε ένα μήνυμα.
-    import json
-    data = json.loads(build.one_click_data(meta).removeprefix("window.VOITHOS = ").rstrip(";\n"))
-    longest = max(len(y["head"]) + len(u) for y in data["yli"].values() for u in y["units"])
-    n = len(data["base"]) + longest + 400
-    print(f"  κουμπί ενός κλικ: έως {n} χαρακτήρες")
-    if n > 32000:
-        err(f"κουμπί ενός κλικ: {n} χαρακτήρες > 32000")
+    n = len(build.one_click_text(meta))
+    print(f"  κουμπί ενός κλικ: {n} χαρακτήρες")
+    if n > 30000:
+        err(f"κουμπί ενός κλικ: {n} χαρακτήρες > 30000")
     for leftover in re.findall(r"@@[A-Z_]+@@|<!--@[A-Z_]+-->", page):
         err(f"site/index.html: έμεινε placeholder {leftover}")
 

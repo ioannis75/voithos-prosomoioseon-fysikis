@@ -104,16 +104,13 @@ class FrontPage(unittest.TestCase):
         for link in links:
             self.assertTrue((site / link).exists(), link)
 
-    def test_one_click_has_every_unit(self):
+    def test_one_click_text(self):
         meta = build.load_metadata()
-        import yli_data
-        data = json.loads(build.one_click_data(meta).removeprefix("window.VOITHOS = ").rstrip(";\n"))
-        self.assertIn(build.skill_body(meta).rstrip("\n"), data["base"])
-        for t in yli_data.TAXEIS:
-            units = data["yli"][f"yli-{t['id']}.md"]["units"]
-            self.assertEqual(len(units), len(t["units"]))
-            for text, u in zip(units, t["units"]):
-                self.assertTrue(text.startswith(f"**{u['code']} {u['title']}**"))
+        text = build.one_click_text(meta)
+        self.assertIn(build.skill_body(meta).rstrip("\n"), text)
+        self.assertIn(build.reference(meta, "eidi-xrisis.md").rstrip(), text)
+        self.assertNotIn("# Ύλη 2026-27", text)
+        self.assertIn("iep.edu.gr", text)
 
     def test_main_llms_listed(self):
         page = build.render_site(build.load_metadata())
