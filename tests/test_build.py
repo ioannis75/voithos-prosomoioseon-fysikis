@@ -104,13 +104,27 @@ class FrontPage(unittest.TestCase):
         for link in links:
             self.assertTrue((site / link).exists(), link)
 
-    def test_one_click_text(self):
+    def test_protocol_of_1_1_2_is_intact(self):
+        """Κάθε ενότητα του πρωτοκόλλου 1.1.2 υπάρχει αυτούσια παντού, και τίποτα δεν την ακυρώνει."""
+        import re
         meta = build.load_metadata()
-        text = build.one_click_text(meta)
-        self.assertIn(build.skill_body(meta).rstrip("\n"), text)
-        self.assertIn(build.reference(meta, "eidi-xrisis.md").rstrip(), text)
+        original = (ROOT / "tests/fixtures/protokollo-1.1.2.md").read_text(encoding="utf-8")
+        sections = [c.strip() for c in re.split(r"(?m)^(?=## )", original) if c.startswith("## ")]
+        self.assertGreater(len(sections), 10)
+        texts = {"skill": build.skill_body(meta), "κουμπί": build.one_click_text(meta), "αρχείο": build.universal_prompt(meta)}
+        for name, text in texts.items():
+            for c in sections:
+                self.assertIn(c, text, name)
+            for banned in ("Μην κάνεις άλλες ερωτήσεις", "αρκούν για να ξεκινήσεις", "Σε ομιλία, άρθρο ή μελέτη παράλειψέ"):
+                self.assertNotIn(banned, text, name)
+
+    def test_one_click_text(self):
+        text = build.one_click_text(build.load_metadata())
+        self.assertNotIn("yli-", text)
+        self.assertNotIn("χάρτη", text)
         self.assertNotIn("# Ύλη 2026-27", text)
         self.assertIn("iep.edu.gr", text)
+        self.assertIn("μόνο όταν η προσομοίωση θα παρουσιαστεί στο πλαίσιο σχολικού μαθήματος", text)
 
     def test_main_llms_listed(self):
         page = build.render_site(build.load_metadata())

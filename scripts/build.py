@@ -404,7 +404,18 @@ def render_llm_list(meta: dict) -> str:
 def one_click_text(meta: dict) -> str:
     """Το κείμενο που αντιγράφουν τα κουμπιά της σελίδας. Χωρίς ύλη: τη βρίσκει το LLM."""
     header = read_text(ROOT / "platforms/one-click/header.md").format(version=meta["version"])
-    return header + full_system_prompt(meta, with_yli=False)
+    text = full_system_prompt(meta, with_yli=False)
+    # Οι ενότητες του sections.md αντικαθιστούν όσες έχουν τον ίδιο τίτλο.
+    for new in re.split(r"(?m)^(?=## )", read_text(ROOT / "platforms/one-click/sections.md")):
+        if not new.strip():
+            continue
+        title = re.escape(new.split("\n", 1)[0])
+        text, n = re.subn(rf"(?ms)^{title}\n.*?(?=^## |\Z)", lambda _: new.rstrip() + "\n\n", text)
+        if n != 1:
+            raise ValueError(f"one-click/sections.md: «{new.splitlines()[0]}» βρέθηκε {n} φορές")
+    # Αφορά μόνο τον έτοιμο χάρτη, που δεν υπάρχει σε αυτή τη μορφή.
+    text = re.sub(r"(?ms)^## Πώς διαβάζεται ο χάρτης της ύλης\n.*?(?=^## |\Z)", "", text)
+    return header + text.rstrip() + "\n"
 
 
 def render_tips(name: str) -> str:
