@@ -64,7 +64,8 @@ contacts = [
 # Ο σύντομος σύνδεσμος της Google Form (docs/FEEDBACK.md). Όσο είναι κενός,
 # η σελίδα δείχνει το email επικοινωνίας στη θέση της φόρμας.
 feedback_form_url = "https://docs.google.com/forms/d/e/1FAIpQLSepYUSMKtgl3Ky5v-a42NHngg0A1FPe36acomdUeUSP8riCRQ/viewform"
-# Σύντομος σύνδεσμος για email και μηνύματα: https://forms.gle/uAfNunNpgK8AST2EA
+# Ο ίδιος, σύντομος: για μηνύματα και για την υπενθύμιση που κάνει ο βοηθός στο τέλος.
+feedback_form_short = "https://forms.gle/uAfNunNpgK8AST2EA"
 # Επεξεργασία φόρμας: https://docs.google.com/forms/d/12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4/edit
 # Απαντήσεις (Sheet): https://docs.google.com/spreadsheets/d/12PJBnfKHHVKLZkKvAh45TxhiFK67jobLarIvFbz7phI/edit
 authors = ["Αθανάσιος Βελέντζας", "Ιωάννης Θεοδώνης", "Νικόλαος Αλέξης"]

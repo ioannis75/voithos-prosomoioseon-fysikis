@@ -17,7 +17,7 @@
 4. **Κάθε διόρθωση λάθους συμπεριφοράς φέρνει νέο σενάριο** στο `references/test-scenarios.md`.
 5. **Προσοχή στο μέγεθος.** Οι οδηγίες Custom GPT έχουν όριο 8.000 χαρακτήρων και είμαστε κοντά. Κάθε προσθήκη κοστίζει και σε tokens σε κάθε συνομιλία ([docs/COST.md](docs/COST.md)). Προτιμήστε να συμπυκνώσετε παρά να προσθέσετε.
 6. **Νέα πλατφόρμα:** ένα λεπτό περιτύλιγμα στο `platforms/`, μια συνάρτηση στο `PACKAGES` του `build.py` και μια εγγραφή στο `channels.toml` με `status = "untested"`. Το κανάλι γίνεται `tested` μόνο με αρχείο αποτελεσμάτων στο `evals/results/`.
-7. **Πριν από κάθε commit:** `python scripts/check.py && python -m unittest discover -s tests`.
+7. **Πριν από κάθε commit:** `python scripts/check.py && python -m unittest discover -s tests`. Αν αλλάξατε τη φόρμα, και `node tests/form.test.js`.
 
 ## Έκδοση
 

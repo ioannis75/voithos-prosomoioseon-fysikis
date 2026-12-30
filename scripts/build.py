@@ -401,21 +401,25 @@ def render_llm_list(meta: dict) -> str:
     return "\n".join(out)
 
 
+ONE_CLICK_LIMIT = 9_700
+"""Πάνω από 10.000 χαρακτήρες το ChatGPT κάνει την επικόλληση συνημμένο (docs/PLATFORMS.md).
+Το περιθώριο καλύπτει όσους browsers μετρούν διπλή την αλλαγή γραμμής."""
+
+
 def one_click_text(meta: dict) -> str:
-    """Το κείμενο που αντιγράφουν τα κουμπιά της σελίδας. Χωρίς ύλη: τη βρίσκει το LLM."""
-    header = read_text(ROOT / "platforms/one-click/header.md").format(version=meta["version"])
-    text = full_system_prompt(meta, with_yli=False)
-    # Οι ενότητες του sections.md αντικαθιστούν όσες έχουν τον ίδιο τίτλο.
-    for new in re.split(r"(?m)^(?=## )", read_text(ROOT / "platforms/one-click/sections.md")):
-        if not new.strip():
-            continue
-        title = re.escape(new.split("\n", 1)[0])
-        text, n = re.subn(rf"(?ms)^{title}\n.*?(?=^## |\Z)", lambda _: new.rstrip() + "\n\n", text)
-        if n != 1:
-            raise ValueError(f"one-click/sections.md: «{new.splitlines()[0]}» βρέθηκε {n} φορές")
-    # Αφορά μόνο τον έτοιμο χάρτη, που δεν υπάρχει σε αυτή τη μορφή.
-    text = re.sub(r"(?ms)^## Πώς διαβάζεται ο χάρτης της ύλης\n.*?(?=^## |\Z)", "", text)
-    return header + text.rstrip() + "\n"
+    """Το κείμενο που αντιγράφουν τα κουμπιά: το πρωτόκολλο αυτούσιο και λίγες συμπληρώσεις.
+
+    Οι αναλυτικές οδηγίες (eidi-xrisis.md, quality-checklist.md, ύλη) μένουν στο αρχείο
+    και στα πακέτα. Εδώ δεν χωράνε.
+    """
+    folder = ROOT / "platforms/one-click"
+    title, protocol = skill_body(meta).split("\n", 1)
+    # Η ενότητα αυτή παραπέμπει σε αρχεία που δεν υπάρχουν εδώ. Τη θέση της παίρνει το additions.md.
+    protocol, n = re.subn(r"(?ms)^## Είδος χρήσης και σχολική ύλη\n.*?(?=^## )", "", protocol)
+    if n != 1:
+        raise ValueError(f"SKILL.md: η ενότητα «Είδος χρήσης και σχολική ύλη» βρέθηκε {n} φορές")
+    additions = read_text(folder / "additions.md").replace("{form}", meta["project"]["feedback_form_short"])
+    return "\n\n".join([title, read_text(folder / "header.md").strip(), protocol.strip(), additions.strip()]) + "\n"
 
 
 def render_tips(name: str) -> str:
@@ -458,6 +462,51 @@ def render_cards(items: list[dict]) -> str:
     return '<ul class="gal">' + "\n".join(cards) + "</ul>"
 
 
+# ---------------------------------------------------------------- μηχανές αναζήτησης και κοινοποίηση
+SITE_TITLE = "Βοηθός Προσομοιώσεων Φυσικής: εικονικά εργαστήρια με ChatGPT, Claude ή Gemini"
+SITE_DESCRIPTION = ("Φτιάξτε δωρεάν προσομοιώσεις και εικονικά πειράματα Φυσικής για Γυμνάσιο, Λύκειο και "
+                    "πανεπιστήμιο, με το ChatGPT, το Claude ή το Gemini. Χωρίς προγραμματισμό. Από τη ΣΕΜΦΕ του ΕΜΠ.")
+
+
+def listed_examples() -> list[dict]:
+    return [i for i in load_gallery() if i.get("listed", True) and i.get("use") in USES and not i.get("url")]
+
+
+def page_url(meta: dict, item: dict | None = None) -> str:
+    return meta["project"]["site_url"] + (f'gallery/{item["slug"]}/' if item else "")
+
+
+def head_tags(meta: dict, title: str, description: str, url: str, image: str) -> str:
+    """Περιγραφή, κανονική διεύθυνση και κάρτα κοινοποίησης για μία σελίδα."""
+    e = lambda text: html.escape(text, quote=True)
+    return "\n".join([
+        f'<meta name="description" content="{e(description)}">',
+        f'<link rel="canonical" href="{url}">',
+        f'<meta property="og:title" content="{e(title)}">',
+        f'<meta property="og:description" content="{e(description)}">',
+        f'<meta property="og:url" content="{url}">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:locale" content="el_GR">',
+        f'<meta property="og:image" content="{meta["project"]["site_url"]}{image}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ])
+
+
+def with_example_head(meta: dict, item: dict, page: str) -> str:
+    """Τα στοιχεία μπαίνουν μόνο στο αντίγραφο του _site/. Το αρχείο του gallery/ δεν αλλάζει."""
+    if re.search(r"""(?:name=["']description|rel=["']canonical)""", page) or "</head>" not in page:
+        return page
+    tags = head_tags(meta, item["title"], f'{item["topic"]}. {item["level"]}. Διαδραστική προσομοίωση Φυσικής, δωρεάν.',
+                     page_url(meta, item), f'gallery/{item["slug"]}/thumb.jpg')
+    return page.replace("</head>", tags + "\n</head>", 1)
+
+
+def render_sitemap(meta: dict) -> str:
+    urls = [page_url(meta)] + [page_url(meta, i) for i in listed_examples()]
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+
+
 def prompt_file_name(meta: dict) -> str:
     return f'{meta["plugin"]["name"]}-{meta["version"]}.md'
 
@@ -465,6 +514,9 @@ def prompt_file_name(meta: dict) -> str:
 def render_site(meta: dict) -> str:
     page = read_text(ROOT / "site" / "index.html")
     replacements = {
+        "<!--@HEAD-->": f"<title>{html.escape(SITE_TITLE)}</title>\n"
+                        + head_tags(meta, SITE_TITLE, SITE_DESCRIPTION, page_url(meta), "share.png"),
+        "<!--@DEMO-->": read_text(ROOT / "site" / "paste-demo.html").strip(),
         "<!--@LLM_LIST-->": render_llm_list(meta),
         **{f"<!--@EX:{use}-->": render_examples(use) for use in USES},
         "<!--@TIPS-->": render_tips("KALYTERO.md"),
@@ -472,7 +524,6 @@ def render_site(meta: dict) -> str:
         "@@PROMPT_FILE@@": prompt_file_name(meta),
         "@@FORM@@": html.escape(meta["project"]["feedback_form_url"], quote=True),
         "@@VERSION@@": meta["version"],
-        "@@SITE_URL@@": meta["project"]["site_url"],
         "@@REPO@@": meta["project"]["repository"],
         "@@CONTACTS@@": render_contacts(meta),
     }
@@ -491,6 +542,8 @@ def write_site(meta: dict) -> Path:
     (site / "voithos.js").write_text(
         "window.VOITHOS = " + json.dumps(one_click_text(meta), ensure_ascii=False) + ";\n", encoding="utf-8", newline="\n")
     shutil.copytree(ROOT / "site" / "fonts", site / "fonts")
+    shutil.copy2(ROOT / "site" / "share.png", site / "share.png")
+    (site / "sitemap.xml").write_text(render_sitemap(meta), encoding="utf-8", newline="\n")
     for channel, builder in PACKAGES.items():
         (site / "downloads" / package_name(meta, channel)).write_bytes(zip_bytes(builder(meta)))
     (site / "downloads" / prompt_file_name(meta)).write_text(universal_prompt(meta), encoding="utf-8", newline="\n")
@@ -504,6 +557,9 @@ def write_site(meta: dict) -> Path:
             for f in src.iterdir():
                 if f.suffix in {".html", ".js", ".css"}:
                     shutil.copy2(f, dest / f.name)
+            if item in listed_examples():
+                page = dest / "index.html"
+                page.write_text(with_example_head(meta, item, read_text(page)), encoding="utf-8", newline="\n")
         if item.get("worksheet"):
             shutil.copy2(src / item["worksheet"], dest / item["worksheet"])
     (site / ".nojekyll").write_text("", encoding="utf-8")

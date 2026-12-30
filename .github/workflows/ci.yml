@@ -20,6 +20,8 @@ jobs:
         run: python scripts/check.py
       - name: Τεστ
         run: python -m unittest discover -s tests -v
+      - name: Η φόρμα της πιλοτικής
+        run: node tests/form.test.js
       - name: Παραγωγή πακέτων
         run: python scripts/build.py
       - name: Τα manifests της ρίζας είναι ενημερωμένα

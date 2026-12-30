@@ -1,32 +1,36 @@
 /**
- * Δημιουργεί τη φόρμα ανατροφοδότησης του Βοηθού Προσομοιώσεων Φυσικής
- * (docs/FEEDBACK.md) και ένα Google Sheet για τις απαντήσεις.
+ * Η φόρμα ανατροφοδότησης του Βοηθού Προσομοιώσεων Φυσικής (docs/FEEDBACK.md).
  *
- * Χρήση: script.google.com → Νέο έργο → επικόλληση → Εκτέλεση της
- * createFeedbackForm → έγκριση πρόσβασης. Οι σύνδεσμοι εμφανίζονται στο
- * «Αρχείο καταγραφής εκτέλεσης». Τον σύνδεσμο «ΦΟΡΜΑ» τον γράφετε στο
- * metadata.toml (feedback_form_url).
+ * Για να πάρει η υπάρχουσα φόρμα τις τελικές ερωτήσεις: script.google.com →
+ * το έργο της φόρμας → επικόλληση όλου του αρχείου → Εκτέλεση της
+ * updateFeedbackForm. Ο σύνδεσμος, το Sheet και οι ειδοποιήσεις μένουν ίδια.
+ *
+ * Για νέα φόρμα από την αρχή: createFeedbackForm. Οι σύνδεσμοι εμφανίζονται στο
+ * «Αρχείο καταγραφής εκτέλεσης» και μπαίνουν στο metadata.toml.
  */
-function createFeedbackForm() {
-  var form = FormApp.create('Βοηθός Προσομοιώσεων Φυσικής: η γνώμη σας');
+var FORM_ID = '12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4';
+var NOTIFY_TO = 'ioannis.theodonis@gmail.com';
+var NOTIFY_CC = 'avelentz@gmail.com,alexisepe@gmail.com';
+var SHEET_URL = 'https://docs.google.com/spreadsheets/d/12PJBnfKHHVKLZkKvAh45TxhiFK67jobLarIvFbz7phI/edit';
+
+/** Οι ερωτήσεις. Όλες κλειστές και υποχρεωτικές, εκτός από την τελευταία. */
+function buildItems(form) {
+  var SCALE = ['1', '2', '3', '4', '5', 'Δεν ισχύει'];
+
+  form.setTitle('Βοηθός Προσομοιώσεων Φυσικής: η γνώμη σας');
   form.setDescription(
     'Ευχαριστούμε που δοκιμάσατε τον βοηθό! Αξιολογούμε τον βοηθό, όχι εσάς. ' +
-    'Η φόρμα παίρνει περίπου 5 λεπτά, είναι ανώνυμη και δεν χρειάζεται λογαριασμό. ' +
+    'Η φόρμα παίρνει περίπου 3 λεπτά, είναι ανώνυμη και δεν χρειάζεται λογαριασμό. ' +
+    'Τα συνολικά αποτελέσματα θα παρουσιαστούν στο συνέδριο ΕΝΕΦΕΤ 2027. ' +
     'Παρακαλούμε μη γράψετε στοιχεία μαθητών.'
   );
-  form.setCollectEmail(false);
-  form.setLimitOneResponsePerUser(false);
-  form.setAllowResponseEdits(false);
-  form.setShowLinkToRespondAgain(true);
-  form.setProgressBar(true);
   form.setConfirmationMessage(
-    'Ευχαριστούμε! Αν θέλετε να μας στείλετε την προσομοίωση που φτιάξατε, ' +
-    'στείλτε το αρχείο HTML στο ioannis.theodonis@gmail.com.'
+    'Ευχαριστούμε! Αν θέλετε να δούμε την προσομοίωση που φτιάξατε, ' +
+    'στείλτε το αρχείο HTML στο ' + NOTIFY_TO + '.'
   );
-  try { form.setRequireLogin(false); } catch (e) { /* μόνο σε λογαριασμούς Workspace */ }
 
-  // Α. Λίγα για εσάς
-  form.addSectionHeaderItem().setTitle('Α. Λίγα για εσάς');
+  // Α. Για εσάς
+  form.addSectionHeaderItem().setTitle('Α. Για εσάς');
   form.addCheckboxItem()
     .setTitle('Σε ποια βαθμίδα διδάσκετε;')
     .setChoiceValues(['Γυμνάσιο', 'Λύκειο', 'Πανεπιστήμιο'])
@@ -34,86 +38,133 @@ function createFeedbackForm() {
     .setRequired(true);
   form.addMultipleChoiceItem()
     .setTitle('Πόσο συχνά χρησιμοποιείτε εργαλεία τεχνητής νοημοσύνης;')
-    .setChoiceValues(['Πρώτη φορά', 'Σπάνια', 'Μερικές φορές τον μήνα', 'Κάθε εβδομάδα', 'Καθημερινά']);
+    .setChoiceValues(['Πρώτη φορά', 'Σπάνια', 'Μερικές φορές τον μήνα', 'Κάθε εβδομάδα', 'Καθημερινά'])
+    .setRequired(true);
 
   // Β. Η δοκιμή
   form.addPageBreakItem().setTitle('Β. Η δοκιμή');
   form.addMultipleChoiceItem()
     .setTitle('Με ποιο εργαλείο τον δοκιμάσατε;')
-    .setChoiceValues(['ChatGPT', 'Claude', 'Gemini', 'Copilot', 'Τοπικό μοντέλο'])
+    .setChoiceValues(['ChatGPT', 'Claude', 'Gemini', 'Copilot'])
     .showOtherOption(true)
     .setRequired(true);
   form.addMultipleChoiceItem()
     .setTitle('Δωρεάν ή συνδρομητικό πλάνο;')
-    .setChoiceValues(['Δωρεάν', 'Συνδρομή', 'Δεν ξέρω']);
-  form.addTextItem()
-    .setTitle('Θέμα και τάξη της προσομοίωσης που φτιάξατε')
-    .setHelpText('π.χ. Νόμος του Ohm, Γ΄ Γυμνασίου');
+    .setChoiceValues(['Δωρεάν', 'Συνδρομή', 'Δεν ξέρω'])
+    .setRequired(true);
+  form.addMultipleChoiceItem()
+    .setTitle('Πόσες προσομοιώσεις φτιάξατε με τον βοηθό;')
+    .setHelpText('Αν φτιάξατε πολλές, οι επόμενες ερωτήσεις αφορούν εκείνη που σας άρεσε περισσότερο.')
+    .setChoiceValues(['Καμία που να λειτουργεί', '1', '2', '3 ή περισσότερες'])
+    .setRequired(true);
+  form.addMultipleChoiceItem()
+    .setTitle('Σε ποιο θέμα;')
+    .setChoiceValues([
+      'Μηχανική',
+      'Ηλεκτρισμός και μαγνητισμός',
+      'Ταλαντώσεις, κύματα και οπτική',
+      'Θερμότητα και αέρια',
+      'Σύγχρονη φυσική'
+    ])
+    .showOtherOption(true)
+    .setRequired(true);
   form.addGridItem()
-    .setTitle('Πόσο συμφωνείτε;')
+    .setTitle('Ο βοηθός')
     .setHelpText('1 = καθόλου, 5 = απόλυτα')
     .setRows([
-      'Ο βοηθός κατάλαβε τις εκπαιδευτικές μου ανάγκες.',
+      'Κατάλαβε τις εκπαιδευτικές μου ανάγκες.',
       'Οι ερωτήσεις και οι προτάσεις του ήταν χρήσιμες.',
-      'Το αποτέλεσμα ήταν επιστημονικά ορθό.',
-      'Ήταν παιδαγωγικά κατάλληλο για την τάξη μου.',
-      'Ανταποκρίθηκε στις αλλαγές που ζήτησα.'
+      'Έκανε σωστά τις αλλαγές που ζήτησα.'
     ])
-    .setColumns(['1', '2', '3', '4', '5'])
+    .setColumns(SCALE)
     .setRequired(true);
-  form.addParagraphTextItem()
-    .setTitle('Βρήκατε λάθος στη φυσική ή στη λειτουργία; Περιγράψτε το.');
-  form.addMultipleChoiceItem()
-    .setTitle('Φύλλο εργασίας')
-    .setChoiceValues(['Το πήρα και ήταν χρήσιμο', 'Το πήρα αλλά θέλει δουλειά', 'Δεν μου προτάθηκε', 'Δεν το ήθελα']);
-  var nonNegative = FormApp.createTextValidation()
-    .requireNumberGreaterThanOrEqualTo(0)
-    .setHelpText('Γράψτε έναν αριθμό')
-    .build();
-  form.addTextItem()
-    .setTitle('Περίπου πόσα λεπτά χρειάστηκαν μέχρι ένα αποτέλεσμα που θα χρησιμοποιούσατε;')
-    .setValidation(nonNegative);
-  form.addTextItem()
-    .setTitle('Περίπου πόσα μηνύματα στείλατε;')
-    .setValidation(nonNegative);
-
-  // Γ. Η εκπαιδευτική αξία
-  form.addPageBreakItem().setTitle('Γ. Η εκπαιδευτική αξία');
-  form.addMultipleChoiceItem()
-    .setTitle('Θα χρησιμοποιούσατε αυτή την προσομοίωση στην τάξη σας;')
-    .setChoiceValues(['Ναι, όπως είναι', 'Ναι, με μικρές αλλαγές', 'Όχι'])
+  form.addGridItem()
+    .setTitle('Η προσομοίωση')
+    .setHelpText('1 = καθόλου, 5 = απόλυτα')
+    .setRows([
+      'Η φυσική της είναι σωστή.',
+      'Λειτουργεί χωρίς προβλήματα.',
+      'Είναι κατάλληλη για την τάξη μου.',
+      'Είναι χρήσιμη για το μάθημά μου.'
+    ])
+    .setColumns(SCALE)
     .setRequired(true);
-  form.addMultipleChoiceItem()
-    .setTitle('Χωρίς τον βοηθό, τι θα κάνατε για το ίδιο μάθημα;')
+  form.addCheckboxItem()
+    .setTitle('Τι σας δυσκόλεψε;')
     .setChoiceValues([
-      'Έτοιμη προσομοίωση (π.χ. PhET)',
-      'Θα τη ζητούσα μόνος/η από ένα AI',
-      'Πραγματικό πείραμα',
-      'Τίποτα από αυτά'
+      'Τίποτα',
+      'Το ξεκίνημα: αντιγραφή και επικόλληση',
+      'Έκανε πολλές ερωτήσεις',
+      'Δεν έκανε αυτό που ζήτησα',
+      'Λάθος στη φυσική',
+      'Κάτι στην προσομοίωση δεν λειτουργούσε',
+      'Το άνοιγμα ή το μοίρασμα του αρχείου',
+      'Το όριο του δωρεάν πλάνου'
     ])
-    .showOtherOption(true);
-  form.addParagraphTextItem()
-    .setTitle('Σε τι σας βοήθησε περισσότερο και τι σας έλειψε;');
+    .showOtherOption(true)
+    .setRequired(true);
+  form.addMultipleChoiceItem()
+    .setTitle('Πήρατε και φύλλο εργασίας;')
+    .setChoiceValues(['Ναι, και ήταν χρήσιμο', 'Ναι, αλλά θέλει δουλειά', 'Όχι, δεν το ήθελα', 'Όχι, δεν μου προτάθηκε'])
+    .setRequired(true);
+  form.addMultipleChoiceItem()
+    .setTitle('Πόσος χρόνος χρειάστηκε για μια προσομοίωση που σας ικανοποιεί;')
+    .setChoiceValues([
+      'Έως 10 λεπτά',
+      '10 έως 30 λεπτά',
+      '30 λεπτά έως 1 ώρα',
+      'Πάνω από 1 ώρα',
+      'Δεν έφτασα σε τέτοια προσομοίωση'
+    ])
+    .setRequired(true);
+
+  // Γ. Συνολικά
+  form.addPageBreakItem().setTitle('Γ. Συνολικά');
+  form.addMultipleChoiceItem()
+    .setTitle('Σε σχέση με ένα AI χωρίς τον βοηθό, το αποτέλεσμα ήταν:')
+    .setChoiceValues(['Καλύτερο', 'Περίπου το ίδιο', 'Χειρότερο', 'Δεν έχω δοκιμάσει χωρίς τον βοηθό'])
+    .setRequired(true);
   form.addScaleItem()
     .setTitle('Θα τον προτείνατε σε συνάδελφο;')
     .setBounds(0, 10)
-    .setLabels('Καθόλου', 'Σίγουρα');
+    .setLabels('Καθόλου', 'Σίγουρα')
+    .setRequired(true);
+  form.addParagraphTextItem()
+    .setTitle('Τι άλλο θα θέλατε να αναφέρετε;')
+    .setHelpText('Προαιρετικό. Για παράδειγμα, μια παρατήρηση για βελτίωση.');
+}
 
-  // Δ. Πινακοθήκη και επικοινωνία (προαιρετικά)
-  form.addPageBreakItem()
-    .setTitle('Δ. Πινακοθήκη και επικοινωνία (προαιρετικά)')
-    .setHelpText('Οι προσομοιώσεις της πινακοθήκης μοιράζονται με άδεια CC BY 4.0 και ελέγχονται πριν δημοσιευτούν.');
-  form.addTextItem()
-    .setTitle('Σύνδεσμος για την προσομοίωσή σας')
-    .setHelpText('π.χ. αρχείο στο Google Drive με «Οποιοσδήποτε έχει τον σύνδεσμο». Μπορείτε επίσης να στείλετε το HTML με email.');
-  form.addMultipleChoiceItem()
-    .setTitle('Να μπει η προσομοίωσή σας στην πινακοθήκη της σελίδας;')
-    .setChoiceValues(['Ναι, με το όνομά μου', 'Ναι, ανώνυμα', 'Όχι']);
-  form.addTextItem()
-    .setTitle('Αν ναι, με το όνομά σας: πώς να εμφανίζεται;');
-  form.addTextItem()
-    .setTitle('Email, αν θέλετε να επικοινωνήσουμε μαζί σας')
-    .setHelpText('Π.χ. για να συμμετάσχετε στη σύγκριση «με και χωρίς βοηθό».');
+/**
+ * Βάζει τις τελικές ερωτήσεις στην υπάρχουσα φόρμα.
+ * Σταματά αν υπάρχουν πραγματικές απαντήσεις: όσο μαζεύουμε στοιχεία,
+ * οι ερωτήσεις δεν αλλάζουν. Επιτρέπει μόνο τις δοκιμαστικές, ως το TESTS_UNTIL.
+ */
+var TESTS_UNTIL = new Date('2026-12-30T23:59:59+02:00');
+
+function updateFeedbackForm() {
+  var form = FormApp.openById(FORM_ID);
+  var real = form.getResponses().filter(function (r) { return r.getTimestamp() > TESTS_UNTIL; });
+  if (real.length) {
+    throw new Error('Η φόρμα έχει ' + real.length + ' απαντήσεις μετά τις 30/12/2026. Δεν άλλαξε τίποτα.');
+  }
+  form.deleteAllResponses();
+  var items = form.getItems();
+  while (items.length) form.deleteItem(items.pop());
+  buildItems(form);
+  Logger.log('OK: ' + form.getPublishedUrl());
+  Logger.log('Στο Sheet μένει η παλιά δοκιμαστική γραμμή. Σβήστε τη με το χέρι: ' + SHEET_URL);
+}
+
+/** Νέα φόρμα από την αρχή, με δικό της Sheet. */
+function createFeedbackForm() {
+  var form = FormApp.create('Βοηθός Προσομοιώσεων Φυσικής: η γνώμη σας');
+  form.setCollectEmail(false);
+  form.setLimitOneResponsePerUser(false);
+  form.setAllowResponseEdits(false);
+  form.setShowLinkToRespondAgain(true);
+  form.setProgressBar(true);
+  try { form.setRequireLogin(false); } catch (e) { /* μόνο σε λογαριασμούς Workspace */ }
+  buildItems(form);
 
   var sheet = SpreadsheetApp.create('Βοηθός Προσομοιώσεων Φυσικής: απαντήσεις');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, sheet.getId());
@@ -128,20 +179,6 @@ function createFeedbackForm() {
   Logger.log('ΕΠΕΞΕΡΓΑΣΙΑ: ' + form.getEditUrl());
   Logger.log('ΑΠΑΝΤΗΣΕΙΣ: ' + sheet.getUrl());
 }
-
-/** Διορθώνει το μήνυμα επιβεβαίωσης της ήδη δημιουργημένης φόρμας. */
-function updateConfirmationMessage() {
-  FormApp.openById('12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4').setConfirmationMessage(
-    'Ευχαριστούμε! Αν θέλετε να μας στείλετε την προσομοίωση που φτιάξατε, ' +
-    'στείλτε το αρχείο HTML στο ioannis.theodonis@gmail.com.'
-  );
-  Logger.log('OK: ' + FormApp.openById('12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4').getConfirmationMessage());
-}
-
-var FORM_ID = '12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4';
-var NOTIFY_TO = 'ioannis.theodonis@gmail.com';
-var NOTIFY_CC = 'avelentz@gmail.com,alexisepe@gmail.com';
-var SHEET_URL = 'https://docs.google.com/spreadsheets/d/12PJBnfKHHVKLZkKvAh45TxhiFK67jobLarIvFbz7phI/edit';
 
 /** Εγκαθιστά (μία φορά) την αυτόματη ειδοποίηση για κάθε νέα απάντηση. */
 function installNotifications() {
@@ -163,9 +200,12 @@ function installNotifications() {
 /** Τρέχει αυτόματα σε κάθε απάντηση· στέλνει τις απαντήσεις με email. */
 function notifyOnResponse(e) {
   var lines = e.response.getItemResponses().map(function (r) {
-    var a = r.getResponse();
-    if (Array.isArray(a)) a = a.map(function (x) { return Array.isArray(x) ? x.join(', ') : x; }).join(' | ');
-    return '• ' + r.getItem().getTitle() + '\n  ' + (a === '' || a === null ? '—' : a);
+    var a = r.getResponse(), item = r.getItem();
+    if (item.getType() === FormApp.ItemType.GRID) {
+      var rows = item.asGridItem().getRows();
+      a = a.map(function (x, i) { return (x || '—') + '  ' + rows[i]; }).join('\n  ');
+    } else if (Array.isArray(a)) a = a.join(', ');
+    return '• ' + item.getTitle() + '\n  ' + (a === '' || a === null ? '—' : a);
   });
   MailApp.sendEmail({
     to: NOTIFY_TO,

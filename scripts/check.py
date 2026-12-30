@@ -227,11 +227,12 @@ def check_site(meta: dict) -> None:
             for m in DATA_SEND_RE.finditer(text):
                 err(f"{where}/{pg.name}: πιθανή αποστολή δεδομένων («{m.group(0)}»)· ελέγξτε το πριν δημοσιευτεί")
     page = build.render_site(meta)
-    # Το κείμενο του κουμπιού πρέπει να χωράει άνετα σε ένα μήνυμα.
+    # Το κείμενο του κουμπιού πρέπει να μένει κείμενο όταν επικολλάται.
     n = len(build.one_click_text(meta))
     print(f"  κουμπί ενός κλικ: {n} χαρακτήρες")
-    if n > 30000:
-        err(f"κουμπί ενός κλικ: {n} χαρακτήρες > 30000")
+    if n > build.ONE_CLICK_LIMIT:
+        err(f"κουμπί ενός κλικ: {n} χαρακτήρες > {build.ONE_CLICK_LIMIT}. "
+            "Πάνω από 10.000 το ChatGPT το κάνει συνημμένο. Κόψτε από το platforms/one-click/additions.md")
     for leftover in re.findall(r"@@[A-Z_]+@@|<!--@[A-Z_]+-->", page):
         err(f"site/index.html: έμεινε placeholder {leftover}")
 

@@ -124,13 +124,36 @@ class FrontPage(unittest.TestCase):
         self.assertNotIn("χάρτη", text)
         self.assertNotIn("# Ύλη 2026-27", text)
         self.assertIn("iep.edu.gr", text)
-        self.assertIn("μόνο όταν η προσομοίωση θα παρουσιαστεί στο πλαίσιο σχολικού μαθήματος", text)
+        # Ύλη ψάχνει μόνο όταν η προσομοίωση είναι για σχολικό μάθημα.
+        self.assertIn("Μόνο για σχολικό μάθημα", text)
+        self.assertIn("Σε κάθε άλλη χρήση μην αναφέρεις ύλη", text)
+        # Πάνω από 10.000 χαρακτήρες το ChatGPT κάνει την επικόλληση συνημμένο, ακόμη κι αν μετρηθεί διπλή η αλλαγή γραμμής.
+        self.assertLess(len(text) + text.count("\n"), 10_000)
+        self.assertEqual(text.count(build.load_metadata()["project"]["feedback_form_short"]), 1)
+        self.assertNotIn("{", text)
 
     def test_main_llms_listed(self):
         page = build.render_site(build.load_metadata())
         for name in ("ChatGPT", "Claude", "Gemini"):
             self.assertIn(f"<summary>{name}</summary>", page)
             self.assertIn(f'data-llm="{name}"', page)
+
+
+class CanBeShared(unittest.TestCase):
+    def test_every_sitemap_page_describes_itself(self):
+        """Κάθε σελίδα του sitemap υπάρχει και έχει περιγραφή, διεύθυνση και εικόνα κοινοποίησης."""
+        import re
+        meta = build.load_metadata()
+        site, base = build.write_site(meta), meta["project"]["site_url"]
+        local = lambda url: site / url.removeprefix(base)
+        urls = re.findall(r"<loc>(.+?)</loc>", (site / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertEqual(len(urls), 1 + len(build.listed_examples()))
+        for url in urls:
+            with self.subTest(url=url):
+                page = (local(url) / "index.html").read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r'rel="canonical" href="(.+?)"', page), [url])
+                self.assertEqual(page.count('name="description"'), 1)
+                self.assertTrue(local(re.search(r'og:image" content="(.+?)"', page).group(1)).is_file())
 
 
 if __name__ == "__main__":
