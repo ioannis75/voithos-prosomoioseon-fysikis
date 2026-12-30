@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Φωτοηλεκτρικό φαινόμενο: τάση αποκοπής</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#1c2733; --soft:#526070; --line:#d5dce3; --page:#f4f6f8; --card:#fff;
+  --accent:#0b5c8a; --good:#1c6b3c; --warn:#8a4b00;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif}
+.wrap{max-width:1160px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;line-height:1.25;margin:4px 0 4px}
+h2{font-size:1.1rem;margin:0 0 6px}
+p{margin:0 0 10px}
+.sub,.small{color:var(--soft);font-size:.92rem}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:14px}
+@media(min-width:940px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.col{display:contents}
+#sim4{order:4} #sim2{order:2} #sim3{order:3} /* στο κινητό οι παραδοχές πάνε τελευταίες */
+@media(min-width:940px){.col{display:grid;gap:16px;min-width:0;align-content:start}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+canvas,svg{display:block;width:100%}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.meter{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.meter span{display:block;font-size:.88rem;color:var(--soft)}
+.meter b{font-size:1.5rem;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ctl{margin-bottom:12px}
+.ctl .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.row{display:flex;gap:8px;align-items:center}
+input[type=range]{flex:1;width:100%;min-width:0;height:32px;margin:0;accent-color:var(--accent)}
+button,select,input[type=text]{font:inherit;color:inherit;border:1px solid #8694a3;border-radius:8px;background:#fff;min-height:44px;padding:6px 14px}
+button{cursor:pointer}
+button:hover{background:#eef3f7}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.main:hover{background:#084a70}
+button.step{min-width:44px;padding:0;font-size:1.2rem}
+button.del{min-height:36px;min-width:36px;padding:0;background:none;border-color:transparent}
+:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.msg{min-height:1.5em;margin:10px 0 0;font-weight:500}
+.msg.good{color:var(--good)} .msg.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:1px 3px;text-align:right;font-size:.95rem}
+th{font-weight:600;font-size:.86rem;color:var(--soft);vertical-align:bottom;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td:last-child,th:last-child{width:40px}
+fieldset{border:0;padding:0;margin:0 0 8px}
+legend{padding:0;line-height:36px;float:left;margin-right:12px}
+fieldset label{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-right:14px}
+input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.answer{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:10px 0}
+.answer input{width:62px;padding:6px 8px;text-align:right}
+.answer .exp{width:48px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--accent);min-height:32px}
+details ol,details ul{margin:6px 0 0;padding-left:22px}
+details li{margin-bottom:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.handle{cursor:ns-resize;touch-action:none}
+@media(max-width:420px){.wrap{padding:10px} section{padding:12px} th{font-size:.78rem} td:last-child,th:last-child{width:36px}}
+@media(max-width:350px){.wrap{padding:6px} section{padding:8px} th{font-size:.72rem}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Φωτοηλεκτρικό φαινόμενο: τι κρύβει η τάση αποκοπής;</h1>
+  <p class="sub">Εικονικό πείραμα, Γ΄ Λυκείου. Οι τιμές υπολογίζονται από μοντέλο. Δεν είναι πραγματικές μετρήσεις εργαστηρίου.</p>
+</header>
+
+<main class="cols">
+<div class="col">
+<section aria-labelledby="s1">
+  <h2 id="s1">1. Μετρήστε την τάση αποκοπής</h2>
+  <p>Φως πέφτει στην κάθοδο. Αυξήστε την ανασταλτική τάση από το 0 και βρείτε τη <strong>μικρότερη</strong> τιμή που μηδενίζει το ρεύμα. Καταγράψτε αυτή την τιμή.</p>
+  <canvas id="tube" role="img" aria-label="Φωτοκύτταρο"></canvas>
+  <div class="meters">
+    <div class="meter"><span>Βολτόμετρο</span><b id="vOut">0,00 V</b></div>
+    <div class="meter"><span>Αμπερόμετρο</span><b id="iOut">0,00 nA</b></div>
+  </div>
+
+  <div class="ctl">
+    <div class="top"><label for="volt">Ανασταλτική τάση V</label></div>
+    <div class="row">
+      <button class="step" id="vMinus" aria-label="Μείωση τάσης κατά 0,01 V">−</button>
+      <input type="range" id="volt" min="0" max="2.5" step="0.01" value="0">
+      <button class="step" id="vPlus" aria-label="Αύξηση τάσης κατά 0,01 V">+</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <div class="top"><label for="lam">Μήκος κύματος λ</label><output id="lamOut" for="lam"></output></div>
+    <div class="row">
+      <button class="step" id="lMinus" aria-label="Μείωση μήκους κύματος κατά 5 nm">−</button>
+      <input type="range" id="lam" min="300" max="700" step="5" value="450">
+      <button class="step" id="lPlus" aria-label="Αύξηση μήκους κύματος κατά 5 nm">+</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <div class="top"><label for="inten">Ένταση φωτός</label><output id="intOut" for="inten"></output></div>
+    <input type="range" id="inten" min="20" max="100" step="20" value="60">
+  </div>
+  <div class="ctl row">
+    <label for="metal">Μέταλλο καθόδου</label>
+    <select id="metal"><option value="A">Α</option><option value="B">Β</option><option value="C">Γ</option></select>
+  </div>
+  <div class="btns">
+    <button class="main" id="rec">Καταγραφή μέτρησης</button>
+    <button id="pause">Παύση κίνησης</button>
+  </div>
+  <p class="msg" id="recMsg" role="status"></p>
+  <span class="sr" id="live" aria-live="polite"></span>
+</section>
+
+<section id="sim4" aria-labelledby="s4">
+  <h2 id="s4">Τι απλοποιεί το πείραμα</h2>
+  <ul class="small" style="margin:0;padding-left:20px">
+    <li>Τα ηλεκτρόνια κινούνται σε ευθεία, από την κάθοδο προς την άνοδο. Οι κινητικές ενέργειές τους είναι μοιρασμένες ομοιόμορφα από το 0 ως τη μέγιστη.</li>
+    <li>Το φως έχει ένα μόνο μήκος κύματος. Δεν υπάρχει σκοτεινό ρεύμα ούτε διαφορά δυναμικού επαφής ανάμεσα στην κάθοδο και την άνοδο.</li>
+    <li>Δεν προσθέτουμε τυχαίο σφάλμα. Η αβεβαιότητα προέρχεται από το βήμα των οργάνων: 0,01 V και 0,01 nA.</li>
+    <li>Τα μέταλλα Α, Β, Γ είναι υποθετικά, με τυπικές τιμές. Μέγεθος, πλήθος και ταχύτητα των ηλεκτρονίων στην εικόνα δεν είναι σε κλίμακα.</li>
+  </ul>
+</section>
+</div>
+
+<div class="col">
+<section id="sim2" aria-labelledby="s2">
+  <h2 id="s2">2. Βρείτε τη σχέση</h2>
+  <p>Πάρτε τουλάχιστον 5 μετρήσεις με διαφορετικό μήκος κύματος και το ίδιο μέταλλο. Μετά κρατήστε το λ σταθερό και αλλάξτε την ένταση: τι παθαίνει η τάση αποκοπής;</p>
+  <p class="small" id="empty">Ο πίνακας είναι άδειος. Οι μετρήσεις σας θα εμφανιστούν εδώ και στο διάγραμμα.</p>
+  <table id="tab" hidden>
+    <caption class="sr">Οι μετρήσεις σας</caption>
+    <thead><tr><th scope="col">Μέταλλο</th><th scope="col">λ<br>(nm)</th><th scope="col">f<br>(10¹⁴ Hz)</th><th scope="col">Ένταση<br>(%)</th><th scope="col">V₀<br>(V)</th><th><span class="sr">Διαγραφή</span></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="btns" style="margin:10px 0"><button id="clear" hidden>Διαγραφή όλων</button></div>
+  <fieldset>
+    <legend>Οριζόντιος άξονας:</legend>
+    <label><input type="radio" name="ax" value="lam" checked> λ</label>
+    <label><input type="radio" name="ax" value="f"> f</label>
+  </fieldset>
+  <svg id="plot" role="img" aria-label="Διάγραμμα τάσης αποκοπής"></svg>
+  <p class="small" id="axHint">Ποιος οριζόντιος άξονας βάζει τα σημεία σε ευθεία;</p>
+  <div id="lineCtl" hidden>
+    <p>Φέρτε την ευθεία όσο πιο κοντά γίνεται στα σημεία ενός μετάλλου. Σύρετε τα άκρα της ή χρησιμοποιήστε τα χειριστήρια.</p>
+    <div class="ctl">
+      <div class="top"><label for="hA">Άκρο Κ, στα 5,00·10¹⁴ Hz</label><output id="hAOut" for="hA"></output></div>
+      <input type="range" id="hA" min="-1" max="2.5" step="0.01" value="0.5">
+    </div>
+    <div class="ctl">
+      <div class="top"><label for="hB">Άκρο Λ, στα 10,00·10¹⁴ Hz</label><output id="hBOut" for="hB"></output></div>
+      <input type="range" id="hB" min="-1" max="2.5" step="0.01" value="0.5">
+    </div>
+  </div>
+</section>
+
+<section id="sim3" aria-labelledby="s3">
+  <h2 id="s3">3. Υπολογίστε τη σταθερά του Planck</h2>
+  <p>Βρείτε την κλίση της ευθείας σας από τα άκρα Κ και Λ. Από αυτήν υπολογίστε το h. Φορτίο ηλεκτρονίου: e = 1,60·10⁻¹⁹ C.</p>
+  <form class="answer" id="ans" autocomplete="off">
+    <label for="mant">h =</label>
+    <input type="text" id="mant" inputmode="decimal" aria-label="Αριθμητικό μέρος του h">
+    <span aria-hidden="true">· 10 εις την −</span>
+    <input type="text" id="expo" class="exp" inputmode="numeric" aria-label="Εκθέτης του 10, χωρίς το μείον">
+    <span>J·s</span>
+    <button class="main" type="submit">Έλεγχος</button>
+  </form>
+  <p class="msg" id="ansMsg" role="status"></p>
+  <p id="next" hidden>Επαναλάβετε με άλλο μέταλλο. Τι αλλάζει στην ευθεία και τι μένει ίδιο; Τι σημαίνει το σημείο όπου η ευθεία κόβει τον άξονα f;</p>
+  <details>
+    <summary>Χρειάζεστε βοήθεια;</summary>
+    <ol>
+      <li>Στην τάση αποκοπής σταματούν μόλις και τα πιο γρήγορα ηλεκτρόνια. Πώς συνδέεται η V₀ με τη μέγιστη κινητική τους ενέργεια;</li>
+      <li>Κάθε ηλεκτρόνιο παίρνει την ενέργεια ενός φωτονίου και ξοδεύει ένα μέρος της για να βγει από το μέταλλο. Γράψτε το ως εξίσωση και λύστε ως προς V₀.</li>
+      <li>Συγκρίνετε με την y = αx + β. Ποιο φυσικό μέγεθος κρύβεται στην κλίση α;</li>
+    </ol>
+  </details>
+</section>
+</div>
+</main>
+</div>
+
+<script>
+"use strict";
+/* ===== ΦΥΣΙΚΟ ΜΟΝΤΕΛΟ: καθαρές συναρτήσεις, χωρίς πρόσβαση στη σελίδα ===== */
+const MODEL = (() => {
+  const h = 6.62607015e-34, c = 299792458, e = 1.602176634e-19; // SI
+  const METALS = { A: 2.30, B: 2.00, C: 2.80 };                  // έργο εξαγωγής, eV
+  const P_MAX = 1e-3;   // W στην κάθοδο, για ένταση 100 %
+  const YIELD = 1e-4;   // ηλεκτρόνια ανά φωτόνιο, πάνω από το κατώφλι
+
+  /* lambda_nm: μήκος κύματος, phi_eV: έργο εξαγωγής,
+     intensity: 0..1, V: ανασταλτική τάση σε V (>= 0) */
+  function photocell({ lambda_nm, phi_eV, intensity, V }) {
+    if (![lambda_nm, phi_eV, intensity, V].every(Number.isFinite) || lambda_nm <= 0 || phi_eV <= 0 || intensity < 0)
+      throw new RangeError("Μη αποδεκτή είσοδος");
+    const f = c / (lambda_nm * 1e-9);
+    const photon_eV = h * f / e;
+    const surplus = photon_eV - phi_eV;
+    const emits = surplus > 0 && intensity > 0;
+    const Kmax_eV = emits ? surplus : 0;
+    const V0 = Kmax_eV;                                    // e·V0 = Kmax
+    const Isat_nA = emits ? YIELD * intensity * P_MAX / (h * f) * e * 1e9 : 0;
+    const fraction = !emits ? 0 : V <= 0 ? 1 : Math.max(0, 1 - V / V0);
+    return { f, photon_eV, emits, Kmax_eV, V0, Isat_nA, fraction, I_nA: Isat_nA * fraction };
+  }
+  /* Κίνηση ηλεκτρονίου σε ομογενές ανασταλτικό πεδίο, σε ανηγμένες μονάδες:
+     x από 0 (κάθοδος) ως 1 (άνοδος), u² = K σε eV. Ακριβές για σταθερό V. */
+  function moveElectron(x, u, V, dt) {
+    const a = -V / 2;
+    return { x: x + u * dt + a * dt * dt / 2, u: u + a * dt };
+  }
+  return Object.freeze({ h, c, e, METALS: Object.freeze(METALS), photocell, moveElectron });
+})();
+window.MODEL = MODEL;
+
+/* ===== ΣΕΛΙΔΑ ===== */
+const $ = id => document.getElementById(id);
+const gr = (x, d) => { const s = Math.abs(x).toFixed(d).replace(".", ","); return (x < 0 && Number(x.toFixed(d)) !== 0 ? "−" : "") + s; };
+const METAL_NAME = { A: "Α", B: "Β", C: "Γ" };
+const METAL_COLOR = { A: "#0b5c8a", B: "#a3470a", C: "#5b3a9b" };
+const st = { V: 0, lam: 450, inten: 60, metal: "A", seen: false, rows: [], axis: "lam", yA: .5, yB: .5, paused: false };
+const F_K = 5, F_L = 10; // 10^14 Hz
+let now;
+
+function setMsg(el, text, kind) { el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); }
+function hue(l) {
+  if (l < 380) return "Υπεριώδες"; if (l < 440) return "Ιώδες"; if (l < 490) return "Μπλε"; if (l < 565) return "Πράσινο";
+  if (l < 590) return "Κίτρινο"; if (l < 625) return "Πορτοκαλί"; return "Κόκκινο";
+}
+function rgb(l) {
+  let r = 0, g = 0, b = 0;
+  if (l < 380) { r = .5; b = .75; }
+  else if (l < 440) { r = .3 + (440 - l) / 60 * .25; b = 1; }
+  else if (l < 490) { g = (l - 440) / 50; b = 1; }
+  else if (l < 510) { g = 1; b = (510 - l) / 20; }
+  else if (l < 580) { r = (l - 510) / 70; g = 1; }
+  else if (l < 645) { r = 1; g = (645 - l) / 65; }
+  else r = 1;
+  return [r, g, b].map(v => Math.round(v * 235)).join(",");
+}
+const shownI = () => Math.round(now.I_nA * 100) / 100;
+
+let liveT;
+function update(changedLight) {
+  now = MODEL.photocell({ lambda_nm: st.lam, phi_eV: MODEL.METALS[st.metal], intensity: st.inten / 100, V: st.V });
+  if (changedLight) st.seen = false;
+  if (shownI() > 0) st.seen = true;
+  $("vOut").textContent = gr(st.V, 2) + " V";
+  $("iOut").textContent = gr(shownI(), 2) + " nA";
+  $("volt").value = st.V; $("lam").value = st.lam; $("inten").value = st.inten;
+  $("volt").setAttribute("aria-valuetext", gr(st.V, 2) + " βολτ");
+  $("lam").setAttribute("aria-valuetext", st.lam + " νανόμετρα, " + hue(st.lam));
+  $("inten").setAttribute("aria-valuetext", st.inten + " τοις εκατό");
+  $("lamOut").textContent = st.lam + " nm, " + hue(st.lam).toLowerCase();
+  $("intOut").textContent = st.inten + " %";
+  $("tube").setAttribute("aria-label", "Φωτοκύτταρο. " + (!now.emits ? "Δεν βγαίνουν ηλεκτρόνια από την κάθοδο." :
+    shownI() > 0 ? "Ηλεκτρόνια φτάνουν στην άνοδο." : "Τα ηλεκτρόνια γυρίζουν πίσω πριν φτάσουν στην άνοδο."));
+  clearTimeout(liveT);
+  liveT = setTimeout(() => { $("live").textContent = "Ρεύμα " + gr(shownI(), 2) + " νανοαμπέρ"; }, 500);
+  if (changedLight) electrons.length = 0;
+  if (st.paused) { prewarm(); draw(); }
+}
+
+/* ----- Εικόνα φωτοκυττάρου ----- */
+const cv = $("tube"), cx = cv.getContext("2d");
+const electrons = []; let W = 0, H = 0, due = 0, q = .37;
+function sizeTube() {
+  W = cv.clientWidth; H = Math.max(210, Math.min(270, W * .52));
+  const d = window.devicePixelRatio || 1;
+  cv.style.height = H + "px"; cv.width = Math.round(W * d); cv.height = Math.round(H * d); cx.setTransform(d, 0, 0, d, 0, 0);
+}
+function advance(dt) {
+  due += now.Isat_nA * .55 * dt;
+  while (due >= 1) {
+    due--; q = (q + .6180339887) % 1;
+    const K = (.02 + .98 * q) * now.Kmax_eV;          // ομοιόμορφες ενέργειες ως Kmax
+    electrons.push({ x: 0, u: Math.sqrt(K), y: (electrons.length * .37 + q * 3) % 1, t: 0 });
+  }
+  for (let i = electrons.length - 1; i >= 0; i--) {
+    const p = electrons[i], m = MODEL.moveElectron(p.x, p.u, st.V, dt * .75);
+    p.x = m.x; p.u = m.u; p.t += dt;
+    if (p.x < 0 || p.x >= 1 || p.t > 14) electrons.splice(i, 1);
+  }
+}
+function prewarm() { electrons.length = 0; due = 0; for (let i = 0; i < 240; i++) advance(1 / 60); }
+function draw() {
+  const L = 34, R = W - 34, top = 34, bot = H - 78, xK = L + 26, xA = R - 26, mid = (L + R) / 2, wy = H - 30;
+  cx.clearRect(0, 0, W, H);
+  cx.font = "14px system-ui,sans-serif"; cx.lineJoin = "round"; cx.textBaseline = "alphabetic";
+  // κύκλωμα
+  cx.strokeStyle = "#526070"; cx.lineWidth = 2;
+  cx.beginPath(); cx.moveTo(xK, (top + bot) / 2); cx.lineTo(14, (top + bot) / 2); cx.lineTo(14, wy); cx.lineTo(W - 14, wy); cx.lineTo(W - 14, (top + bot) / 2); cx.lineTo(xA, (top + bot) / 2); cx.stroke();
+  // λυχνία
+  cx.fillStyle = "#fbfcfd"; cx.strokeStyle = "#9aa7b4";
+  cx.beginPath(); cx.roundRect(L, top, R - L, bot - top, 24); cx.fill(); cx.stroke();
+  // δέσμη
+  const col = rgb(st.lam), y1 = top + 16, y2 = bot - 16;
+  cx.fillStyle = `rgba(${col},${.1 + st.inten / 100 * .4})`;
+  cx.beginPath(); cx.moveTo(mid - 20, 0); cx.lineTo(mid + 24, 0); cx.lineTo(xK + 4, y2); cx.lineTo(xK + 4, y1); cx.closePath(); cx.fill();
+  // ηλεκτρόδια
+  cx.fillStyle = "#6b7885"; cx.fillRect(xK - 4, y1, 8, y2 - y1); cx.fillRect(xA - 4, y1, 8, y2 - y1);
+  cx.strokeStyle = "#526070"; cx.lineWidth = 2;
+  cx.beginPath(); cx.moveTo(14, (top + bot) / 2); cx.lineTo(xK - 4, (top + bot) / 2); cx.moveTo(W - 14, (top + bot) / 2); cx.lineTo(xA + 4, (top + bot) / 2); cx.stroke();
+  // ηλεκτρόνια
+  cx.fillStyle = "#14324a";
+  for (const p of electrons) { cx.beginPath(); cx.arc(xK + 8 + p.x * (xA - xK - 16), y1 + 6 + p.y * (y2 - y1 - 12), 3.2, 0, 7); cx.fill(); }
+  // όργανα στο κύκλωμα
+  const sx = W * .36, ax = W * .66;
+  cx.fillStyle = "#fff"; cx.fillRect(sx - 5, wy - 14, 10, 28);
+  cx.strokeStyle = "#1c2733"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(sx - 5, wy - 14); cx.lineTo(sx - 5, wy + 14); cx.stroke();
+  cx.lineWidth = 5; cx.beginPath(); cx.moveTo(sx + 5, wy - 7); cx.lineTo(sx + 5, wy + 7); cx.stroke();
+  cx.lineWidth = 2; cx.beginPath(); cx.arc(ax, wy, 14, 0, 7); cx.fillStyle = "#fff"; cx.fill(); cx.stroke();
+  cx.fillStyle = "#1c2733"; cx.textAlign = "center"; cx.fillText("A", ax, wy + 5);
+  cx.fillText("+", sx - 18, wy - 7); cx.fillText("−", sx + 18, wy - 7);
+  // ετικέτες
+  cx.textAlign = "left"; cx.fillText("Κάθοδος", L, bot + 18);
+  cx.textAlign = "right"; cx.fillText("Άνοδος", R, bot + 18);
+  cx.textAlign = "left"; cx.fillText("Φως " + st.lam + " nm", mid + 32, 18);
+}
+let last = 0;
+function loop(t) {
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+  if (!st.paused) { advance(dt); draw(); }
+  requestAnimationFrame(loop);
+}
+
+/* ----- Πίνακας ----- */
+function record() {
+  const m = $("recMsg");
+  if (shownI() > 0) return setMsg(m, "Το αμπερόμετρο δείχνει ακόμη " + gr(shownI(), 2) + " nA. Αυξήστε την τάση.", "warn");
+  if (!st.seen) return setMsg(m, st.V > 0 ? "Με αυτές τις ρυθμίσεις δεν έχετε δει ακόμη ρεύμα. Ξεκινήστε πάλι από τα 0 V."
+    : "Δεν υπάρχει ρεύμα ούτε στα 0 V, άρα δεν μετριέται τάση αποκοπής. Αλλάξτε το φως. Τι χρειάζεται για να βγουν ηλεκτρόνια;", "warn");
+  st.rows.push({ metal: st.metal, lam: st.lam, f: now.f / 1e14, inten: st.inten, V0: st.V });
+  setMsg(m, "Καταγράφηκε: λ = " + st.lam + " nm, V₀ = " + gr(st.V, 2) + " V.", "good");
+  renderRows();
+}
+let armed = 0;
+function renderRows() {
+  const b = $("rows"); b.textContent = "";
+  st.rows.forEach((r, i) => {
+    const tr = b.insertRow();
+    [METAL_NAME[r.metal], r.lam, gr(r.f, 2), r.inten, gr(r.V0, 2)].forEach(v => tr.insertCell().textContent = v);
+    const x = document.createElement("button"); x.className = "del"; x.textContent = "✕";
+    x.setAttribute("aria-label", "Διαγραφή μέτρησης " + (i + 1) + ", λ = " + r.lam + " nm");
+    x.onclick = () => { st.rows.splice(i, 1); renderRows(); const n = b.querySelectorAll("button"); (n[Math.min(i, n.length - 1)] || $("rec")).focus(); };
+    tr.insertCell().append(x);
+  });
+  const any = st.rows.length > 0;
+  $("tab").hidden = !any; $("empty").hidden = any; $("clear").hidden = !any;
+  armed = 0; $("clear").textContent = "Διαγραφή όλων";
+  plot();
+}
+
+/* ----- Διάγραμμα ----- */
+const NS = "http://www.w3.org/2000/svg", svg = $("plot");
+function add(tag, at, text) { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (text != null) n.textContent = text; svg.append(n); return n; }
+let geo;
+function mark(metal, x, y) {
+  const at = { fill: METAL_COLOR[metal], stroke: "#fff", "stroke-width": 1.5, "data-pt": metal };
+  if (metal === "A") add("circle", { cx: x, cy: y, r: 6, ...at });
+  else if (metal === "B") add("rect", { x: x - 5.5, y: y - 5.5, width: 11, height: 11, ...at });
+  else add("path", { d: `M${x} ${y - 7}L${x + 7} ${y + 6}H${x - 7}Z`, ...at });
+}
+function plot() {
+  const w = svg.clientWidth || 320, hh = Math.max(270, Math.min(330, w * .72));
+  svg.setAttribute("viewBox", `0 0 ${w} ${hh}`); svg.style.height = hh + "px";
+  // δεν ξαναφτιάχνουμε τις λαβές όσο σύρονται
+  svg.textContent = "";
+  const isF = st.axis === "f", [x0, x1, dx] = isF ? [4, 10.5, 1] : [280, 720, 100], y0 = -1, y1 = 2.5;
+  const l = 48, r = w - 12, t = 30, b = hh - 44;
+  const X = v => l + (v - x0) / (x1 - x0) * (r - l), Y = v => b - (v - y0) / (y1 - y0) * (b - t);
+  geo = { X, Y, inv: py => y0 + (b - py) / (b - t) * (y1 - y0) };
+  const txt = { "font-size": 14, fill: "#526070" };
+  for (let v = y0; v <= y1 + 1e-9; v += .5) {
+    add("line", { x1: l, x2: r, y1: Y(v), y2: Y(v), stroke: Math.abs(v) < 1e-9 ? "#526070" : "#e3e8ed", "stroke-width": Math.abs(v) < 1e-9 ? 1.5 : 1 });
+    add("text", { x: l - 6, y: Y(v) + 5, "text-anchor": "end", ...txt }, gr(v, 1));
+  }
+  for (let v = isF ? 4 : 300; v <= x1; v += dx) {
+    add("line", { x1: X(v), x2: X(v), y1: t, y2: b, stroke: "#e3e8ed" });
+    add("text", { x: X(v), y: b + 18, "text-anchor": "middle", ...txt }, String(v));
+  }
+  add("text", { x: 6, y: 16, "font-size": 14, fill: "#1c2733" }, "V₀ (V)");
+  add("text", { x: r, y: hh - 6, "text-anchor": "end", "font-size": 14, fill: "#1c2733" }, isF ? "συχνότητα f (10¹⁴ Hz)" : "μήκος κύματος λ (nm)");
+  // υπόμνημα
+  const used = ["A", "B", "C"].filter(k => st.rows.some(q => q.metal === k));
+  used.forEach((k, i) => { const x = r - (used.length - i) * 34 + 6; mark(k, x, 12); svg.lastChild.removeAttribute("data-pt"); add("text", { x: x + 11, y: 17, "font-size": 14, fill: "#1c2733" }, METAL_NAME[k]); });
+  if (used.length) add("text", { x: r - used.length * 34 - 6, y: 17, "text-anchor": "end", ...txt }, "Μέταλλο");
+  const showLine = isF && st.rows.length >= 2;
+  $("lineCtl").hidden = !showLine;
+  if (showLine) {
+    const Yv = f => st.yA + (st.yB - st.yA) * (f - F_K) / (F_L - F_K);
+    // αποκοπή της ευθείας στο πλαίσιο
+    let fa = x0, fb = x1; const s = (st.yB - st.yA) / (F_L - F_K);
+    if (s) { const p = F_K + (y0 - st.yA) / s, z = F_K + (y1 - st.yA) / s; fa = Math.max(fa, Math.min(p, z)); fb = Math.min(fb, Math.max(p, z)); }
+    add("line", { x1: X(fa), y1: Y(Yv(fa)), x2: X(fb), y2: Y(Yv(fb)), stroke: "#1c2733", "stroke-width": 2, id: "fit" });
+  }
+  st.rows.forEach(q => mark(q.metal, X(isF ? q.f : q.lam), Y(q.V0)));
+  if (showLine) [["K", F_K, st.yA, "Κ"], ["L", F_L, st.yB, "Λ"]].forEach(([k, f, y, n]) => {
+    add("circle", { cx: X(f), cy: Y(y), r: 8, fill: "#fff", stroke: "#1c2733", "stroke-width": 2 });
+    add("text", { x: X(f) + 11, y: Y(y) + 20, "text-anchor": "start", "font-size": 14, "font-weight": 600, fill: "#1c2733" }, n);
+    add("circle", { cx: X(f), cy: Y(y), r: 22, fill: "transparent", class: "handle", "data-h": k });
+  });
+  $("axHint").hidden = showLine;
+  $("axHint").textContent = isF ? "Χρειάζονται τουλάχιστον δύο μετρήσεις για να εμφανιστεί η ευθεία." : "Ποιος οριζόντιος άξονας βάζει τα σημεία σε ευθεία;";
+  svg.setAttribute("aria-label", `Διάγραμμα τάσης αποκοπής ως προς ${isF ? "συχνότητα" : "μήκος κύματος"}, ${st.rows.length} σημεία`);
+  $("hA").value = st.yA; $("hB").value = st.yB;
+  $("hAOut").textContent = gr(st.yA, 2) + " V"; $("hBOut").textContent = gr(st.yB, 2) + " V";
+  $("hA").setAttribute("aria-valuetext", gr(st.yA, 2) + " βολτ"); $("hB").setAttribute("aria-valuetext", gr(st.yB, 2) + " βολτ");
+}
+let drag = null;
+svg.addEventListener("pointerdown", ev => { const k = ev.target.getAttribute("data-h"); if (!k) return; drag = k; ev.preventDefault(); });
+// Οι λαβές ξανασχεδιάζονται σε κάθε κίνηση, γι' αυτό ακούμε στο παράθυρο.
+window.addEventListener("pointermove", ev => {
+  if (!drag) return;
+  const y = Math.max(-1, Math.min(2.5, Math.round(geo.inv(ev.clientY - svg.getBoundingClientRect().top) * 100) / 100));
+  if (drag === "K") st.yA = y; else st.yB = y; plot();
+});
+["pointerup", "pointercancel"].forEach(n => window.addEventListener(n, () => { drag = null; }));
+svg.addEventListener("touchstart", ev => { if (ev.target.getAttribute("data-h")) ev.preventDefault(); }, { passive: false });
+
+/* ----- Έλεγχος απάντησης: δεν δείχνει την τιμή πριν τη βρει ο μαθητής ----- */
+const near = (a, b, tol) => Math.abs(a / b - 1) <= tol;
+const tenOff = r => { if (!(r > 0)) return false; const g = Math.log10(r); return Math.round(g) !== 0 && Math.abs(g - Math.round(g)) < .022; };
+function judge(val, rows, yA, yB) {
+  const lamsOf = k => new Set(rows.filter(r => r.metal === k).map(r => r.lam)).size;
+  if (!["A", "B", "C"].some(k => lamsOf(k) >= 4)) return ["warn", "Χρειάζονται πρώτα μετρήσεις σε τουλάχιστον 4 διαφορετικά μήκη κύματος, με το ίδιο μέταλλο."];
+  const slope = (yB - yA) / ((F_L - F_K) * 1e14), hLine = slope * MODEL.e;
+  if (slope <= 0) return ["warn", "Φέρτε πρώτα την ευθεία πάνω στα σημεία. Επιλέξτε τον άξονα που τα βάζει σε ευθεία."];
+  if (near(val, hLine, .03)) {
+    if (near(val, MODEL.h, .05)) return ["good", "Η τιμή προκύπτει από την ευθεία σας. Δεκτή τιμή: 6,63·10⁻³⁴ J·s. Απόκλιση: " + gr(Math.abs(val / MODEL.h - 1) * 100, 1) + " %."];
+    return ["warn", "Ο υπολογισμός συμφωνεί με την ευθεία σας, αλλά η ευθεία ή κάποια μέτρηση χρειάζεται διόρθωση. Περνά κοντά από όλα τα σημεία του μετάλλου;"];
+  }
+  if (tenOff(val / hLine)) return ["warn", "Τα ψηφία ταιριάζουν με την ευθεία σας, η δύναμη του 10 όχι. Ο άξονας f είναι σε 10¹⁴ Hz."];
+  if (near(val, slope, .03) || tenOff(val / slope)) return ["warn", "Αυτή είναι η κλίση, σε V/Hz. Το h μετριέται σε J·s. Ποιο μέγεθος μετατρέπει τα V σε J;"];
+  return ["warn", "Η τιμή δεν προκύπτει από την ευθεία σας. Ξαναδείτε την κλίση: μεταβολή της V₀ προς μεταβολή της f."];
+}
+$("ans").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const a = $("mant").value.trim().replace(",", "."), b = $("expo").value.trim().replace(/^[-−–]/, "");
+  if (!/^\d+(\.\d+)?$/.test(a) || Number(a) === 0 || !/^\d{1,2}$/.test(b)) return setMsg($("ansMsg"), "Γράψτε έναν θετικό αριθμό και έναν ακέραιο εκθέτη.", "warn");
+  const [k, t] = judge(Number(a) * 10 ** -Number(b), st.rows, st.yA, st.yB);
+  setMsg($("ansMsg"), t, k); if (k === "good") $("next").hidden = false;
+});
+
+/* ----- Χειριστήρια ----- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const setV = v => { st.V = Math.round(clamp(v, 0, 2.5) * 100) / 100; update(false); };
+const setL = v => { st.lam = clamp(v, 300, 700); update(true); };
+$("volt").oninput = e => setV(+e.target.value);
+$("vMinus").onclick = () => setV(st.V - .01); $("vPlus").onclick = () => setV(st.V + .01);
+$("lam").oninput = e => setL(+e.target.value);
+$("lMinus").onclick = () => setL(st.lam - 5); $("lPlus").onclick = () => setL(st.lam + 5);
+$("inten").oninput = e => { st.inten = +e.target.value; update(true); };
+$("metal").onchange = e => { st.metal = e.target.value; update(true); };
+$("rec").onclick = record;
+$("clear").onclick = () => { if (!armed) { armed = 1; $("clear").textContent = "Πατήστε ξανά για διαγραφή"; return; } st.rows = []; setMsg($("recMsg"), ""); renderRows(); $("rec").focus(); };
+$("clear").onblur = () => { armed = 0; $("clear").textContent = "Διαγραφή όλων"; };
+document.querySelectorAll("[name=ax]").forEach(r => r.onchange = () => { st.axis = r.value; plot(); });
+$("hA").oninput = e => { st.yA = +e.target.value; plot(); };
+$("hB").oninput = e => { st.yB = +e.target.value; plot(); };
+function setPause(p) { st.paused = p; $("pause").textContent = p ? "Συνέχεια κίνησης" : "Παύση κίνησης"; if (p) draw(); }
+$("pause").onclick = () => setPause(!st.paused);
+let rw = 0;
+window.addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; sizeTube(); draw(); plot(); });
+
+rw = innerWidth; sizeTube(); update(true); prewarm(); renderRows();
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) setPause(true);
+draw(); requestAnimationFrame(loop);
+</script>
+<p style="text-align:center;margin:24px 0;font:16px/1.5 system-ui,sans-serif"><a href="../../index.html">Πίσω στον βοηθό</a></p>
+</body>
+</html>

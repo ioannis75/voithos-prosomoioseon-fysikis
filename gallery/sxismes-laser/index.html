@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Περίθλαση laser από μονή και διπλή σχισμή</title>
+<style>
+:root{--ink:#1b2430;--soft:#52606d;--line:#cfd6dd;--bg:#fff;--panel:#f4f6f8;--acc:#1a5fa0;--ok:#1b6e3c;--bad:#a32a1c;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.55rem;line-height:1.25;margin:0 0 4px}
+h2{font-size:1.15rem;margin:32px 0 8px}
+p{margin:0 0 10px;max-width:70ch}
+.soft{color:var(--soft)}
+small,.small{font-size:.875rem}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid #8a97a5;border-radius:6px;background:#fff;cursor:pointer}
+button:hover{background:var(--panel)}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button.main:hover{background:#144c82}
+:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:4px 20px;border-bottom:1px solid var(--line);margin:16px 0 20px}
+[role=tab]{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 2px;color:var(--soft)}
+[role=tab][aria-selected=true]{border-bottom-color:var(--acc);color:var(--ink);font-weight:600}
+[hidden]{display:none!important}
+.sim{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.sim>*{min-width:0}
+.ctl{background:var(--panel);border-radius:8px;padding:14px}
+.seg{border:0;padding:0;margin:0 0 12px;display:flex;gap:16px}
+.seg legend{font-weight:600;padding:0}
+.seg label,.q label{display:flex;align-items:center;gap:8px;min-height:36px}
+input[type=radio],input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--acc)}
+.par{margin-bottom:10px}
+.par .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.par input[type=text]{width:84px;text-align:right}
+input[type=text],select{border:1px solid #8a97a5;border-radius:5px;background:#fff;padding:5px 8px;min-height:38px}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+canvas{display:block;width:100%}
+#plot{touch-action:pan-y;cursor:ew-resize}
+.key{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:.875rem;color:var(--soft);margin:4px 0 8px}
+.key i{display:inline-block;width:24px;border-top:3px solid var(--acc);vertical-align:middle;margin-right:6px}
+.key i.env{border-top:2px dashed #8a4b00}.key i.ref{border-top:4px solid #b4bcc5}
+.curs{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
+.read{font-size:1.1rem;font-weight:600;margin:6px 0}
+.msg{min-height:1.5em;margin:4px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.q{border:0;border-top:1px solid var(--line);padding:12px 0 6px;margin:0;min-width:0}
+.q legend{float:left;width:100%;font-weight:600;padding:0 0 4px}
+.q legend+*{clear:both}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 14px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:.875rem;color:var(--soft)}
+.n{text-align:right}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 20px;max-width:980px}
+.meta label{display:block;font-size:.95rem}
+.meta .pm{display:flex;align-items:center;gap:6px;margin-top:2px}
+.meta input{width:86px}
+#rows input{width:78px}
+#rows td{vertical-align:middle}
+#mode{max-width:100%;min-width:0}
+.res{font-size:1.35rem;font-weight:600;margin:4px 0}
+.meas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.eq{font-family:Cambria,"Times New Roman",serif;font-size:1.12rem;background:var(--panel);padding:10px 14px;border-radius:6px;overflow-x:auto}
+ul{padding-left:20px;margin:0 0 10px;max-width:72ch}
+li{margin-bottom:4px}
+@media(max-width:800px){.sim,.meas{grid-template-columns:minmax(0,1fr);gap:16px}.sim{gap:8px}.vis{display:contents}.ctl{order:2}#setup,#setup+p,#plot,.key,#warn{order:1}.curs,.read,.vis>.row{order:3}.curs{margin-top:10px}h1{font-size:1.3rem}.meta{grid-template-columns:minmax(0,1fr)}.wrap{padding:14px 12px 40px}#rows input{width:62px;padding:5px 6px}th,td{padding-right:7px}#rows button{padding:4px 9px!important}[role=tablist]{gap:0 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Περίθλαση laser από μονή και διπλή σχισμή</h1>
+<p class="soft">Προετοιμασία πριν από την άσκηση και επεξεργασία των μετρήσεών σας μετά.</p>
+
+<div role="tablist" aria-label="Ενότητες">
+<button role="tab" id="t0" aria-controls="s0" aria-selected="true">Πριν: προετοιμασία</button>
+<button role="tab" id="t1" aria-controls="s1" aria-selected="false" tabindex="-1">Μετά: οι μετρήσεις μου</button>
+<button role="tab" id="t2" aria-controls="s2" aria-selected="false" tabindex="-1">Το μοντέλο</button>
+</div>
+
+<section role="tabpanel" id="s0" aria-labelledby="t0">
+<p>Ρυθμίστε λ, a, d και L όπως στον εργαστηριακό οδηγό. Οι τιμές εκκίνησης είναι υποθέσεις, όχι η διάταξη του εργαστηρίου σας.</p>
+<div class="sim">
+  <div class="ctl">
+    <fieldset class="seg"><legend>Διάφραγμα</legend>
+      <label><input type="radio" name="type" value="single" checked>Μονή</label>
+      <label><input type="radio" name="type" value="double">Διπλή</label></fieldset>
+    <div id="pars"></div>
+    <p class="msg small bad" id="parMsg" role="status"></p>
+    <div class="row"><button id="keep">Κράτα για σύγκριση</button><button id="reset">Επαναφορά</button></div>
+  </div>
+  <div class="vis">
+    <svg id="setup" width="100%" height="118" role="img" aria-label="Κάτοψη της διάταξης: laser, διάφραγμα με σχισμή, οθόνη σε απόσταση L. Το x είναι η απόσταση από το κέντρο της εικόνας πάνω στην οθόνη."></svg>
+    <p class="small soft">Κάτοψη, όχι υπό κλίμακα: η πραγματική γωνία ως το πρώτο ελάχιστο είναι μικρότερη από 3°.</p>
+    <canvas id="plot" height="360" role="img" aria-label="Εικόνα στην οθόνη και διάγραμμα σχετικής έντασης ως προς τη θέση x"></canvas>
+    <div class="key"><span><i></i>ένταση I/I₀</span><span id="kEnv"><i class="env"></i>περιβάλλουσα της μιας σχισμής</span><span id="kRef" hidden><i class="ref"></i><span id="refTxt"></span></span></div>
+    <p class="small bad" id="warn" role="status" hidden></p>
+    <div class="curs">
+      <label class="small">Δείκτης Α<input type="range" id="cA" step="0.5"></label>
+      <label class="small">Δείκτης Β<input type="range" id="cB" step="0.5"></label>
+    </div>
+    <p class="read" id="read" aria-live="polite"></p>
+    <div class="row">
+      <label class="small">Εύρος οθόνης <select id="zoom"><option value="10">±10 mm</option><option value="25">±25 mm</option><option value="50" selected>±50 mm</option><option value="100">±100 mm</option></select></label>
+      <label class="small row" style="margin:0"><input type="checkbox" id="boost" checked>Τόνισε τα αμυδρά μέγιστα στην εικόνα</label>
+    </div>
+  </div>
+</div>
+
+<h2>Προβλέψτε και μετά δοκιμάστε</h2>
+<p>Διαλέξτε απάντηση, δοκιμάστε την στην προσομοίωση και μετά δείτε την εξήγηση.</p>
+<div id="qs"></div>
+
+<h2>Υπολογίστε πριν μετρήσετε</h2>
+<p id="calcQ"></p>
+<div class="row"><label>Η απάντησή μου <input type="text" id="calcIn" inputmode="decimal" size="7" autocomplete="off"> mm</label><button id="calcBtn">Έλεγχος</button></div>
+<p class="msg" id="calcMsg" role="status"></p>
+
+<details><summary>Αναμενόμενες θέσεις για αυτές τις ρυθμίσεις</summary><div class="tw" id="exp"></div></details>
+<details><summary>Πηγές συστηματικού σφάλματος και το μέγεθός τους</summary><div id="sys"></div></details>
+<p class="small soft" style="margin-top:14px">Στο εργαστήριο: ποτέ το μάτι στην ευθεία της δέσμης ή των ανακλάσεών της. Ακολουθείτε τις οδηγίες του υπευθύνου.</p>
+</section>
+
+<section role="tabpanel" id="s1" aria-labelledby="t1" hidden>
+<p>Για κάθε τάξη m γράψτε την απόσταση Δx από το −m έως το +m πάνω στην οθόνη. Έτσι δεν χρειάζεται να βρείτε το κέντρο.</p>
+<div class="row"><label for="mode">Τι μετρήσατε</label><select id="mode"><option value="a">Σκοτεινά ελάχιστα → πλάτος a</option><option value="d">Φωτεινοί κροσσοί → απόσταση d</option></select></div>
+<p class="small soft" id="modeNote"></p>
+<div class="meta" id="meta"></div>
+<div class="meas">
+<div>
+<h2>Μετρήσεις</h2>
+<div class="tw"><table><thead><tr><th>Τάξη m</th><th>Δx (mm)</th><th>Μοντέλο (mm)</th><th>Διαφορά (mm)</th><th aria-label="Διαγραφή"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><button id="add">Νέα γραμμή</button><button id="demo">Παράδειγμα</button><button id="clear">Καθαρισμός</button><button id="csv">Αποθήκευση CSV</button></div>
+<p class="small bad" id="demoTag" hidden>Προσομοιωμένο παράδειγμα, όχι πραγματικές μετρήσεις. Για τις δικές σας τιμές πατήστε πρώτα «Καθαρισμός».</p>
+<p class="small soft">Οι τιμές μένουν μόνο σε αυτή την καρτέλα του browser και χάνονται όταν την κλείσετε. Αποθηκεύστε τες σε CSV.</p>
+</div>
+<div>
+<h2>Αποτέλεσμα</h2>
+<div id="out" aria-live="polite"></div>
+<canvas id="fit" height="270" role="img" aria-label="Διάγραμμα θέσης x ως προς την τάξη m, με τις μετρήσεις και την προσαρμογή"></canvas>
+<div class="key" id="fitKey"><span>● μετρήσεις, Δx/2</span><span><i></i>προσαρμογή του μοντέλου</span></div>
+</div>
+</div>
+</section>
+
+<section role="tabpanel" id="s2" aria-labelledby="t2" hidden>
+<h2 style="margin-top:0">Εξισώσεις</h2>
+<p class="eq">Μονή: I/I₀ = (sin β / β)²<br>Διπλή: I/I₀ = cos²γ · (sin β / β)²<br>β = π a sinθ / λ, &nbsp; γ = π d sinθ / λ, &nbsp; <span style="white-space:nowrap">sinθ = x / √(x² + L²)</span></p>
+<p>Ελάχιστα περίθλασης: a sinθ = mλ, m = ±1, ±2… Φωτεινοί κροσσοί: d sinθ = mλ, m = 0, ±1… Το I₀ είναι η ένταση στο κέντρο της ίδιας εικόνας. Με δύο σχισμές το κέντρο είναι τέσσερις φορές πιο φωτεινό από ό,τι με τη μία.</p>
+<p>Οι τύποι είναι αναλυτικοί, χωρίς βήμα ή σύγκλιση. Αριθμητικά γίνεται μόνο ο έλεγχος Fresnel παρακάτω (Simpson, 96 διαστήματα ανά σχισμή). Το ίδιο μοντέλο δίνει την εικόνα, το διάγραμμα, τις αναμενόμενες θέσεις και την προσαρμογή.</p>
+<h2>Παραδοχές</h2>
+<ul><li>Μονοχρωματικό επίπεδο κύμα, κάθετο στο διάφραγμα, που φωτίζει ομοιόμορφα και τις δύο σχισμές.</li><li>Μακρινό πεδίο (Fraunhofer) και σχισμές πολύ ψηλότερες από το πλάτος τους.</li><li>d είναι η απόσταση από κέντρο σε κέντρο των σχισμών, με ίσα πλάτη a.</li><li>Επίπεδη οθόνη, κάθετη στη δέσμη.</li></ul>
+<h2>Πόσο ισχύει η προσέγγιση εδώ</h2>
+<p id="valid"></p>
+<h2>Σημεία ελέγχου</h2>
+<p>Οι αναμενόμενες τιμές βγήκαν χωριστά, από αναλυτικούς τύπους. Οι υπολογισμένες βγαίνουν τώρα από το μοντέλο της σελίδας, για λ = 632,8 nm, a = 0,08 mm, d = 0,24 mm, L = 2 m.</p>
+<div class="tw" id="chk"></div>
+<h2>Προσαρμογή και αβεβαιότητα</h2>
+<p>Από κάθε Δx υπολογίζεται sinθ με x = Δx/2. Σταθμισμένη ευθεία από την αρχή, sinθ = κ·m, δίνει a ή d = λ/κ. Αν τα σημεία διασπείρονται περισσότερο από την αβεβαιότητα ανάγνωσης, η αβεβαιότητα της κλίσης μεγαλώνει κατά √(χ²/ν). Οι αβεβαιότητες των λ και L προστίθενται τετραγωνικά, αφού είναι κοινές για όλα τα σημεία.</p>
+<h2>Τι δεν δείχνει</h2>
+<ul><li>Κοκκίαση (speckle), ανακλάσεις, φως περιβάλλοντος, κορεσμό κάμερας ή ανιχνευτή.</li><li>Δέσμη στενότερη από τις σχισμές ή στραμμένη ως προς το διάφραγμα, άνισες σχισμές.</li><li>Τυχαία σφάλματα: οι ενδείξεις των δεικτών είναι προσομοιωμένες και ακριβείς, όχι εργαστηριακά δεδομένα.</li><li>Το χρώμα είναι προσεγγιστικό. Με τονισμένα αμυδρά μέγιστα η φωτεινότητα της εικόνας δεν είναι ανάλογη της έντασης. Το διάγραμμα είναι πάντα.</li></ul>
+</section>
+</div>
+
+<script>
+"use strict";
+/* ===== Φυσικό μοντέλο: καθαρές συναρτήσεις, μονάδες SI ===== */
+const MODEL=(()=>{
+  const sinc2=u=>{if(Math.abs(u)<1e-6)return 1-u*u/3;const s=Math.sin(u)/u;return s*s};
+  const sinTheta=(x,L)=>x/Math.hypot(x,L);
+  // p = {type:'single'|'double', lambda, a, d, L}
+  const envelope=(x,p)=>sinc2(Math.PI*p.a*sinTheta(x,p.L)/p.lambda);
+  const intensity=(x,p)=>{
+    const e=envelope(x,p);
+    if(p.type!=='double')return e;
+    const c=Math.cos(Math.PI*p.d*sinTheta(x,p.L)/p.lambda);
+    return e*c*c;
+  };
+  // θέση τάξης m για μήκος w (πλάτος a ή απόσταση d): w sinθ = mλ
+  const position=(m,w,lambda,L)=>{const s=m*lambda/w;return Math.abs(s)<1?L*s/Math.sqrt(1-s*s):NaN};
+  // κοντινό πεδίο (Fresnel): αριθμητική ολοκλήρωση Simpson, ίδια κανονικοποίηση
+  const fresnel=(x,p,N=96)=>{
+    const c=p.type==='double'?[-p.d/2,p.d/2]:[0],k=Math.PI/(p.lambda*p.L);let re=0,im=0;
+    for(const c0 of c)for(let i=0;i<=N;i++){
+      const q=c0-p.a/2+p.a*i/N,w=(i===0||i===N?1:i%2?4:2)/(3*N),f=k*(q*q-2*q*x);
+      re+=w*Math.cos(f);im+=w*Math.sin(f);
+    }
+    return (re*re+im*im)/(c.length*c.length);
+  };
+  const farFieldError=p=>{const R=3*p.lambda*p.L/p.a;let e=0;
+    for(let i=0;i<=600;i++){const x=R*i/600;const u=x/p.L,xs=p.L*u/Math.sqrt(1-u*u);
+      e=Math.max(e,Math.abs(fresnel(x,p)-intensity(xs,p)))}
+    return e};
+  // rows=[{m, dx}], o={lambda, sLambda, L, sL, sDx}: όλα σε m
+  const fit=(rows,o)=>{
+    const P=rows.map(r=>{const x=r.dx/2,h=Math.hypot(x,o.L);return{m:r.m,y:x/h,s:(o.sDx/2)*o.L*o.L/h**3}});
+    let S=0,Sm=0,Smm=0,Sy=0,Smy=0;
+    for(const q of P){const w=1/q.s**2;S+=w;Sm+=w*q.m;Smm+=w*q.m*q.m;Sy+=w*q.y;Smy+=w*q.m*q.y}
+    const k=Smy/Smm,nu=P.length-1,chi2=P.reduce((t,q)=>t+((q.y-k*q.m)/q.s)**2,0);
+    const scale=nu>0?Math.sqrt(Math.max(1,chi2/nu)):1,sk=scale/Math.sqrt(Smm);
+    const w=o.lambda/k,sw=w*Math.hypot(sk/k,o.sL/o.L,o.sLambda/o.lambda);
+    const D=S*Smm-Sm*Sm;let off=null;
+    if(new Set(P.map(q=>q.m)).size>=3){
+      const k1=(S*Smy-Sm*Sy)/D,b=(Smm*Sy-Sm*Smy)/D;
+      const c1=P.reduce((t,q)=>t+((q.y-b-k1*q.m)/q.s)**2,0),f=Math.sqrt(Math.max(1,c1/(P.length-2)));
+      off={b,sb:f*Math.sqrt(Smm/D),orders:b/k1};
+    }
+    return{w,sw,k,sk,chi2,nu,scale,off,rel:{slope:sk/k,L:o.sL/o.L,lambda:o.sLambda/o.lambda}};
+  };
+  return{sinTheta,envelope,intensity,position,fresnel,farFieldError,fit};
+})();
+window.MODEL=MODEL;
+
+/* ===== Βοηθητικά ===== */
+const nb=t=>t.replace(/ (=|±|%|mm|nm|m(?=[ ;.,]))/g,'\u00a0$1').replace(/= /g,'=\u00a0');
+const $=id=>document.getElementById(id);
+const f=(v,n)=>Number.isFinite(v)?v.toFixed(n).replace(/^-(0[.0]*)$/,'$1').replace('-','−').replace('.',','):'–';
+const num=s=>{s=String(s).trim().replace('−','-').replace(',','.');return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const errText=(v,e)=>{ // αβεβαιότητα με 1 σημαντικό ψηφίο (2 αν αρχίζει από 1)
+  if(!(e>0))return f(v,4);
+  let p=Math.floor(Math.log10(e));if(+(e/10**p).toFixed(0)===10)p++;const n=Math.min(6,Math.max(0,-p+(e/10**p<1.95?1:0)));return f(v,n)+' ± '+f(e,n)};
+function ctx(c){const r=devicePixelRatio||1,w=c.clientWidth,h=+c.getAttribute('data-h')||(c.setAttribute('data-h',c.getAttribute('height')),+c.getAttribute('data-h'));
+  c.style.height=h+'px';c.width=Math.round(w*r);c.height=Math.round(h*r);const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.font='13px system-ui,sans-serif';return[g,w,h,r]}
+function twoStep(b,need,run){let t;const txt=b.textContent;b.onclick=()=>{if(!need()||t){clearTimeout(t);t=0;b.textContent=txt;run()}else{b.textContent='Θα σβηστούν οι τιμές. Ξανά;';t=setTimeout(()=>{t=0;b.textContent=txt},4000)}}}
+
+/* ===== Καρτέλες ===== */
+const tabs=[0,1,2].map(i=>$('t'+i));
+function show(i,foc){tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1;$('s'+j).hidden=i!==j});if(foc)tabs[i].focus();render()}
+tabs.forEach((t,i)=>{t.onclick=()=>show(i);t.onkeydown=e=>{const k={ArrowRight:(i+1)%3,ArrowLeft:(i+2)%3,Home:0,End:2}[e.key];if(k!==undefined){e.preventDefault();show(k,true)}}});
+
+/* ===== Παράμετροι ===== */
+const DEF={type:'single',lambda:632.8,a:.08,d:.24,L:2};
+const PAR=[['lambda','Μήκος κύματος λ','nm',400,700,.1,1],['a','Πλάτος σχισμής a','mm',.02,.3,.01,3],['d','Απόσταση κέντρων d','mm',.05,1,.01,3],['L','Απόσταση οθόνης L','m',.5,5,.01,3]];
+const st={...DEF},cur={A:-10,B:10};let ref=null;
+$('pars').innerHTML=PAR.map(([k,l,u,a,b,s])=>`<div class="par" id="p_${k}"><div class="top"><label for="n_${k}">${l} <span class="soft">(${u})</span></label><input type="text" inputmode="decimal" autocomplete="off" id="n_${k}"></div><input type="range" id="r_${k}" min="${a}" max="${b}" step="${k==='lambda'?1:s}" aria-label="${l}, ${u}"></div>`).join('');
+const short=(v,n)=>f(v,n).replace(/(,\d*?)0+$/,'$1').replace(/,$/,'');
+function setPar(k,v,typed){const [, l,u,lo,hi,,n]=PAR.find(p=>p[0]===k);let m='';
+  if(!Number.isFinite(v)){m=`${l}: γράψτε έναν αριθμό.`;v=st[k]}
+  else if(v<lo||v>hi){m=`${l}: από ${short(lo,n)} έως ${short(hi,n)} ${u}.`;v=Math.min(hi,Math.max(lo,v))}
+  st[k]=v;
+  if(st.type==='double'&&st.d<st.a+.01-1e-9){st.d=+(st.a+.01).toFixed(4);m='Οι δύο σχισμές δεν επικαλύπτονται: το d μένει μεγαλύτερο από το a.'}
+  $('parMsg').textContent=m;clearFeedback();render()}
+PAR.forEach(([k])=>{$('r_'+k).oninput=e=>setPar(k,+e.target.value);$('n_'+k).onchange=e=>setPar(k,num(e.target.value),true)});
+document.querySelectorAll('[name=type]').forEach(r=>r.onchange=()=>{st.type=r.value;setPar('a',st.a)});
+$('reset').onclick=()=>{Object.assign(st,DEF);Object.assign(cur,{A:-10,B:10});ref=null;$('zoom').value='50';$('boost').checked=true;$('parMsg').textContent='';clearFeedback();render()};
+$('keep').onclick=()=>{ref=ref?null:{...st};render()};
+$('zoom').onchange=$('boost').onchange=()=>render();
+const si=s=>({type:s.type,lambda:s.lambda*1e-9,a:s.a*1e-3,d:s.d*1e-3,L:s.L});
+const I=(xmm,s=st)=>MODEL.intensity(xmm*1e-3,si(s));
+const posmm=(m,w,s=st)=>1e3*MODEL.position(m,w*1e-3,s.lambda*1e-9,s.L);
+
+/* ===== Εικόνα και διάγραμμα ===== */
+function rgb(l){let r=0,g=0,b=0;if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;
+  const k=l<420?.4+.6*(l-380)/40:l>660?.4+.6*(740-l)/80:1;return[r,g,b].map(c=>255*Math.pow(c*Math.min(1,k),.8))}
+const ML=46,MR=12;let geo={};
+function drawPlot(){
+  const [g,W,H,r]=ctx($('plot')),R=+$('zoom').value,pw=W-ML-MR,X=x=>ML+(x+R)/(2*R)*pw;geo={R,pw};
+  const sT=6,sH=84,gT=136,gB=H-44,p=si(st),Y=v=>gB-v*(gB-gT);
+  // λωρίδα της οθόνης: μέση ένταση ανά εικονοστοιχείο
+  const n=Math.round(pw*r),nh=Math.round(sH*r),im=g.createImageData(n,nh),c=rgb(st.lambda),boost=$('boost').checked,SS=8,ph=[];
+  for(let j=0;j<nh;j++)ph.push(Math.exp(-((((j+.5)/nh-.5)/.2)**2)));
+  for(let i=0;i<n;i++){let s=0;for(let q=0;q<SS;q++)s+=MODEL.intensity((-R+2*R*(i+(q+.5)/SS)/n)*1e-3,p);s/=SS;
+    for(let j=0;j<nh;j++){const v=Math.pow(s*ph[j],boost?.42:1/1.0),w=boost?Math.max(0,(v-.9)*1.6):0,o=4*(j*n+i);for(let z=0;z<3;z++)im.data[o+z]=12+v*(c[z]*.95)+w*255;im.data[o+3]=255}}
+  g.putImageData(im,Math.round(ML*r),Math.round(sT*r));
+  // χάρακας
+  g.strokeStyle='#52606d';g.fillStyle='#1b2430';g.lineWidth=1;g.textAlign='center';g.textBaseline='top';
+  const ppm=pw/(2*R),minor=[.5,1,2,5,10].find(s=>s*ppm>=3.5),lab=[1,2,5,10,20,50].find(s=>s*ppm>=34);
+  g.beginPath();for(let k=-Math.round(R/minor);k<=Math.round(R/minor);k++){const x=k*minor,big=Math.abs(x/lab-Math.round(x/lab))<1e-9;g.moveTo(X(x),sT+sH);g.lineTo(X(x),sT+sH+(big?9:5))}g.stroke();
+  for(let k=-Math.floor(R/lab);k<=Math.floor(R/lab);k++){g.fillText(f(k*lab,0),X(k*lab),sT+sH+11);g.fillText(f(k*lab,0),X(k*lab),gB+6)}
+  // άξονες
+  g.textAlign='right';g.textBaseline='middle';
+  for(const v of[0,.25,.5,.75,1]){g.strokeStyle=v?'#e3e7eb':'#52606d';g.beginPath();g.moveTo(ML,Y(v));g.lineTo(W-MR,Y(v));g.stroke();g.fillText(f(v,2),ML-6,Y(v))}
+  g.textAlign='left';g.fillText('I/I₀',4,gT-21);g.textAlign='center';g.fillText('θέση x στην οθόνη (mm)',ML+pw/2,H-10);
+  const curve=(fn,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.lineJoin='round';g.beginPath();const N=Math.ceil(pw*6);for(let i=0;i<=N;i++){const x=-R+2*R*i/N;g[i?'lineTo':'moveTo'](X(x),Y(fn(x)))}g.stroke();g.setLineDash([])};
+  if(ref)curve(x=>I(x,ref),'#b4bcc5',4);
+  if(st.type==='double')curve(x=>MODEL.envelope(x*1e-3,p),'#8a4b00',1.5,[5,4]);
+  curve(x=>I(x),'#1a5fa0',2);
+  // δείκτες
+  for(const k of['A','B']){const x=X(cur[k]);g.strokeStyle='#e08a00';g.lineWidth=2;g.beginPath();g.moveTo(x,sT);g.lineTo(x,sT+sH);g.moveTo(x,gT-4);g.lineTo(x,gB);g.stroke();
+    const t=k==='A'?'Α':'Β',bx=Math.min(W-10,Math.max(ML+8,x+(k==='A'?-10:10)));g.fillStyle='#fff';g.fillRect(bx-8,gT-22,16,17);g.fillStyle='#8a4b00';g.font='600 13px system-ui,sans-serif';g.textBaseline='middle';g.fillText(t,bx,gT-13);g.font='13px system-ui,sans-serif'}
+  const fr=st.type==='double'?posmm(1,st.d)*ppm:99;
+  $('warn').hidden=fr>=5;$('warn').textContent='Οι κροσσοί είναι πιο πυκνοί από όσο μπορεί να τους δείξει η οθόνη. Διαλέξτε μικρότερο εύρος.';
+}
+function drawSetup(){const s=$('setup'),W=s.clientWidth||600,y=50,xs=Math.round(W*.36),xe=W-34,dbl=st.type==='double';
+  const gaps=dbl?[-7,7]:[0],h=dbl?3:4;let pl='',y0=12;for(const q of gaps){pl+=`<line x1="${xs}" x2="${xs}" y1="${y0}" y2="${y+q-h}"/>`;y0=y+q+h}pl+=`<line x1="${xs}" x2="${xs}" y1="${y0}" y2="88"/>`;
+  s.innerHTML=`<g font-size="13" fill="#1b2430"><rect x="4" y="${y-13}" width="62" height="26" rx="3" fill="#dfe5ea" stroke="#52606d"/><text x="35" y="${y+4}" text-anchor="middle">laser</text>
+  <line x1="66" x2="${xs}" y1="${y}" y2="${y}" stroke="#b3261e" stroke-width="${dbl?16:9}" opacity=".35"/>
+  <path d="M${xs} ${y}L${xe} ${y-30}M${xs} ${y}L${xe} ${y+30}M${xs} ${y}L${xe} ${y}" stroke="#b3261e" stroke-dasharray="4 4" fill="none" opacity=".7"/>
+  <g stroke="#1b2430" stroke-width="4">${pl}</g><line x1="${xe}" x2="${xe}" y1="10" y2="90" stroke="#1b2430" stroke-width="3"/>
+  <text x="${xs-8}" y="13" text-anchor="end">διάφραγμα</text><text x="${xe-8}" y="13" text-anchor="end">οθόνη</text>
+  <path d="M${xe+9} ${y}V${y-30}m-4 6l4 -6l4 6" stroke="#1b2430" fill="none"/><text x="${xe+16}" y="${y-9}">x</text>
+  <path d="M${xs+2} 100H${xe-2}M${xs+8} 96l-6 4l6 4M${xe-8} 96l6 4l-6 4" stroke="#52606d" fill="none"/><text x="${(xs+xe)/2}" y="116" text-anchor="middle">L = ${short(st.L,3)} m</text></g>`}
+for(const k of['A','B'])$('c'+k).oninput=e=>{cur[k]=+e.target.value;renderCur();drawPlot()};
+function renderCur(){const R=+$('zoom').value;for(const k of['A','B']){cur[k]=Math.max(-R,Math.min(R,cur[k]));const c=$('c'+k);c.min=-R;c.max=R;c.value=cur[k];c.setAttribute('aria-valuetext',f(cur[k],1)+' mm')}
+  $('read').textContent=`Απόσταση ΑΒ = ${f(Math.abs(cur.B-cur.A),1)} mm`;
+  $('read').insertAdjacentHTML('beforeend',`<br><span class="small soft" style="font-weight:400">Α: x = ${f(cur.A,1)} mm, I/I₀ = ${f(I(cur.A),3)}<br>Β: x = ${f(cur.B,1)} mm, I/I₀ = ${f(I(cur.B),3)}</span>`)}
+{let act=null;const c=$('plot'),mv=e=>{const b=c.getBoundingClientRect(),x=-geo.R+2*geo.R*(e.clientX-b.left-ML)/geo.pw;if(!act)act=Math.abs(x-cur.A)<=Math.abs(x-cur.B)?'A':'B';cur[act]=Math.round(x*2)/2;renderCur();drawPlot()};
+ c.onpointerdown=e=>{act=null;mv(e);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(act)mv(e)};c.onpointerup=c.onpointercancel=()=>{act=null}}
+
+/* ===== Προβλέψεις ===== */
+const QS=[['Κάνω τη μονή σχισμή δύο φορές πιο στενή. Το κεντρικό μέγιστο:',['μένει ίδιο','γίνεται δύο φορές πιο στενό','γίνεται δύο φορές πιο πλατύ'],2,'Το πρώτο ελάχιστο είναι εκεί όπου a sinθ = λ. Μισό a σημαίνει διπλάσιο sinθ. Δοκιμή: μονή σχισμή, a από 0,08 σε 0,04 mm, με κρατημένη την προηγούμενη καμπύλη.'],
+['Στη διπλή σχισμή μεγαλώνω το d και κρατώ σταθερό το a. Τι αλλάζει;',['μόνο οι κροσσοί: πυκνώνουν','μόνο η περιβάλλουσα: στενεύει','και τα δύο'],0,'Το d ορίζει τη συμβολή ανάμεσα στις σχισμές, το a την περίθλαση στην καθεμία. Δοκιμή: διπλή σχισμή, d από 0,24 σε 0,48 mm.'],
+['Στη διπλή σχισμή με d = 3a, ποιοι φωτεινοί κροσσοί λείπουν;',['κανένας','οι m = ±3, ±6…','όλοι οι περιττοί'],1,'Για m = 3 ισχύει d sinθ = 3λ, άρα και a sinθ = λ: ο κροσσός πέφτει πάνω σε ελάχιστο της περίθλασης. Δοκιμή: διπλή σχισμή, a = 0,08 και d = 0,24 mm.']];
+$('qs').innerHTML=QS.map((q,i)=>`<fieldset class="q"><legend>${i+1}. ${q[0]}</legend>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')}<button data-q="${i}">Δες την εξήγηση</button><p class="msg" id="qa${i}" role="status"></p></fieldset>`).join('');
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,c=document.querySelector(`[name=q${i}]:checked`),o=$('qa'+i);if(!c){o.textContent='Διαλέξτε πρώτα την πρόβλεψή σας.';return}
+  const ok=+c.value===QS[i][2];o.innerHTML=`<strong class="${ok?'ok':'bad'}">${ok?'Σωστή πρόβλεψη.':`Όχι. Σωστό είναι: ${QS[i][1][QS[i][2]]}.`}</strong> ${nb(QS[i][3])}`});
+
+/* ===== Υπολογισμός πριν τη μέτρηση ===== */
+function clearFeedback(){$('calcMsg').textContent=''}
+$('calcBtn').onclick=()=>{const v=num($('calcIn').value),o=$('calcMsg'),D=st.type==='double',x=posmm(1,D?st.d:st.a),t=D?x:2*x,near=q=>Math.abs(v/q-1)<.03;
+  o.className='msg '+(near(t)?'ok':'bad');
+  o.textContent=!(v>0)?'Γράψτε έναν θετικό αριθμό σε mm.':near(t)?`Σωστά. Το μοντέλο δίνει ${f(t,2)} mm.`:
+   !D&&near(x)?'Αυτή είναι η απόσταση από το κέντρο ως το ένα ελάχιστο. Ζητείται η απόσταση ανάμεσα στα δύο.':
+   D&&near(2*x)?'Αυτή είναι η απόσταση από το m = −1 ως το m = +1. Ζητούνται δύο γειτονικοί κροσσοί.':
+   D&&near(posmm(1,st.a))?'Χρησιμοποιήσατε το πλάτος a. Οι κροσσοί καθορίζονται από την απόσταση d.':
+   'Δεν συμφωνεί με το μοντέλο. Ελέγξτε τις μονάδες (nm, mm, m) και τη σχέση w sinθ = mλ.'};
+function drawPrep(){const D=st.type==='double';
+  $('calcQ').textContent=nb((D?'Πόσο απέχουν δύο γειτονικοί φωτεινοί κροσσοί κοντά στο κέντρο':'Πόσο απέχουν τα δύο πρώτα ελάχιστα, m = −1 και m = +1')+`, για λ = ${short(st.lambda,1)} nm, ${D?`d = ${short(st.d,3)}`:`a = ${short(st.a,3)}`} mm και L = ${short(st.L,3)} m;`);
+  const T=(cap,w,I0)=>`<table style="margin-bottom:14px"><caption style="text-align:left;font-weight:600">${cap}</caption><tr><th class="n">m</th><th class="n">x (mm)</th><th class="n">από −m έως +m (mm)</th>${I0?'<th class="n">I/I₀</th>':''}</tr>${[1,2,3,4,5].map(m=>{const x=posmm(m,w);return`<tr><td class="n">${m}</td><td class="n">${f(x,2)}</td><td class="n">${f(2*x,2)}</td>${I0?`<td class="n">${f(I(x),3)}${I(x)<.0005?' (λείπει)':''}</td>`:''}</tr>`}).join('')}</table>`;
+  $('exp').innerHTML=(D?T('Φωτεινοί κροσσοί συμβολής',st.d,true):'')+T(D?'Ελάχιστα της περιβάλλουσας':'Ελάχιστα περίθλασης',st.a);
+  const w=D?st.d:st.a,q=D?'d':'a',x=posmm(1,w)/1e3,L=st.L,sn=MODEL.sinTheta,dev=(dx,LL)=>100*Math.abs(sn(x,L)/sn(dx/2,LL)-1),ph=10*Math.PI/180,tn=x/L,tilt=L*tn/(Math.cos(ph)-tn*Math.sin(ph))+L*tn/(Math.cos(ph)+tn*Math.sin(ph));
+  const pc=v=>f(v,v<1?2:1)+' %';
+  $('sys').innerHTML=`<p>Πόσο αλλάζει το ${q} που θα βρείτε από τα m = ±1, για τις τωρινές ρυθμίσεις:</p><table><tr><th>Σφάλμα</th><th class="n">Μεταβολή του ${q}</th></tr>
+  <tr><td>Το L μετρήθηκε 1 cm μεγαλύτερο</td><td class="n">${pc(dev(2*x,L+.01))}</td></tr>
+  <tr><td>Η απόσταση στην οθόνη διαβάστηκε 1 mm μεγαλύτερη</td><td class="n">${pc(dev(2*x+.001,L))}</td></tr>
+  <tr><td>Το λ διαφέρει κατά 5 nm από την ονομαστική τιμή</td><td class="n">${pc(500/st.lambda)}</td></tr>
+  <tr><td>Η οθόνη είναι στραμμένη κατά 10°</td><td class="n">${pc(dev(tilt,L))}</td></tr></table>
+  <p style="margin-top:10px">Μετρήστε από το −m έως το +m και σε μεγάλες τάξεις: το ίδιο σφάλμα ανάγνωσης μοιράζεται σε μεγαλύτερη απόσταση. Μετρήστε το L από το διάφραγμα, όχι από την άκρη της βάσης του.</p>`}
+
+/* ===== Οι μετρήσεις μου ===== */
+const MF=[['lam','Μήκος κύματος λ','nm'],['L','Απόσταση οθόνης L','m'],['sx','Αβεβαιότητα κάθε Δx','mm'],['nom','Ονομαστική τιμή (προαιρετικά)','mm']];
+const blank=()=>({mode:'a',demo:false,edited:false,lam:'',slam:'',L:'',sL:'',sx:'0,5',nom:'',snom:'',rows:[1,2,3].map(m=>({m:String(m),dx:''}))});
+let M=blank();try{const s=JSON.parse(sessionStorage.getItem('diffraction-meas'));if(s&&Array.isArray(s.rows))M={...blank(),...s}}catch(e){}
+const save=()=>{try{sessionStorage.setItem('diffraction-meas',JSON.stringify(M))}catch(e){}};
+$('meta').innerHTML=MF.map(([k,l,u])=>`<div><label for="m_${k}">${l} <span class="soft">(${u})</span></label><div class="pm"><input type="text" inputmode="decimal" autocomplete="off" id="m_${k}">${k==='sx'?'':`<span aria-hidden="true">±</span><input type="text" inputmode="decimal" autocomplete="off" id="m_s${k}" aria-label="Αβεβαιότητα: ${l}, ${u}">`}</div></div>`).join('');
+const KEYS=['lam','slam','L','sL','sx','nom','snom'];
+KEYS.forEach(k=>$('m_'+k).oninput=e=>{M[k]=e.target.value;touch()});
+const touch=()=>{M.edited=true;save();calc()};
+$('mode').onchange=e=>{M.mode=e.target.value;save();fill()};
+function buildRows(){const t=$('rows');t.innerHTML='';M.rows.forEach((r,i)=>{const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input type="text" inputmode="decimal" autocomplete="off" aria-label="Τάξη m, γραμμή ${i+1}"></td><td><input type="text" inputmode="decimal" autocomplete="off" aria-label="Δx σε mm, γραμμή ${i+1}"></td><td class="n"></td><td class="n"></td><td><button aria-label="Διαγραφή γραμμής ${i+1}" style="padding:4px 12px">✕</button></td>`;
+  const[a,b]=tr.querySelectorAll('input');a.value=r.m;b.value=r.dx;a.oninput=()=>{r.m=a.value;touch()};b.oninput=()=>{r.dx=b.value;touch()};
+  tr.querySelector('button').onclick=()=>{M.rows.splice(i,1);if(!M.rows.length)M.rows.push({m:'1',dx:''});buildRows();touch();$('add').focus()};t.append(tr)})}
+function fill(){$('mode').value=M.mode;KEYS.forEach(k=>$('m_'+k).value=M[k]);buildRows();calc()}
+$('add').onclick=()=>{const l=num(M.rows.at(-1).m);M.rows.push({m:Number.isFinite(l)?short(l+1,1):'',dx:''});save();buildRows();calc();$('rows').lastChild.querySelectorAll('input')[1].focus()};
+const hasData=()=>(!M.demo||M.edited)&&(M.rows.some(r=>r.dx.trim())||KEYS.some(k=>k!=='sx'&&M[k].trim()));
+twoStep($('clear'),hasData,()=>{M={...blank(),mode:M.mode};save();fill()});
+twoStep($('demo'),hasData,()=>{const w=M.mode==='a'?.08:.24;M={mode:M.mode,demo:true,lam:'632,8',slam:'0,5',L:'2,000',sL:'0,005',sx:'0,5',nom:f(w,3),snom:'0,005',
+  rows:(M.mode==='a'?[1,2,3,4]:[1,2,4,5]).map(m=>({m:String(m),dx:f(Math.round(2*2*posmm(m,w,{lambda:632.8,L:2}))/2,1)}))};save();fill()});
+let last=null;
+function calc(){
+  const W=M.mode,v={};let bad=[];last=null;
+  $('modeNote').textContent=W==='a'?'Ισχύει για μονή σχισμή και για την περιβάλλουσα της διπλής. Το κεντρικό μέγιστο δεν μετρά ως τάξη: το πρώτο σκοτεινό σημείο έχει m = 1.':'Ο κεντρικός κροσσός έχει m = 0. Για σκοτεινούς κροσσούς γράψτε m = 0,5, 1,5… Μην παραλείπετε στην αρίθμηση όσους λείπουν λόγω περίθλασης.';
+  $('demoTag').hidden=!M.demo;
+  KEYS.forEach(k=>{const s=M[k].trim(),opt=['slam','sL','nom','snom'].includes(k);v[k]=s?num(s):(opt?(k==='nom'?NaN:0):NaN);const b=!!s&&!(k[0]==='s'&&k!=='sx'?v[k]>=0:v[k]>0);$('m_'+k).setAttribute('aria-invalid',b);if(b)bad.push(k)});
+  const trs=[...$('rows').children],good=[];
+  M.rows.forEach((r,i)=>{const m=num(r.m),x=num(r.dx),[a,b]=trs[i].querySelectorAll('input'),mOK=m>0&&(W==='a'?Number.isInteger(m):Number.isInteger(2*m)),xOK=x>0;
+    a.setAttribute('aria-invalid',!!r.m.trim()&&!mOK);b.setAttribute('aria-invalid',!!r.dx.trim()&&!xOK);if((r.m.trim()&&!mOK)||(r.dx.trim()&&!xOK))bad.push('row');
+    trs[i].children[2].textContent=trs[i].children[3].textContent='';if(mOK&&xOK)good.push({m,dx:x,i})});
+  const out=$('out'),need=!(v.lam>0)||!(v.L>0)||!(v.sx>0),c=$('fit'),no=bad.length||need||!good.length;
+  c.hidden=$('fitKey').hidden=!!no;
+  if(no){out.innerHTML=`<p class="${bad.length?'bad':'soft'}">${bad.length?`Κάποια τιμή δεν είναι δεκτή (κόκκινο πλαίσιο). Χρειάζονται θετικοί αριθμοί, και τάξη m ${W==='a'?'ακέραια':'ακέραια ή μισή'}.`:'Συμπληρώστε λ, L, την αβεβαιότητα του Δx και τουλάχιστον μία μέτρηση.'}</p>`;return}
+  const F=MODEL.fit(good.map(r=>({m:r.m,dx:r.dx/1e3})),{lambda:v.lam*1e-9,sLambda:v.slam*1e-9,L:v.L,sL:v.sL,sDx:v.sx/1e3}),w=F.w*1e3,sw=F.sw*1e3,md=m=>2e3*MODEL.position(m,F.w,v.lam*1e-9,v.L);
+  good.forEach(r=>{const t=trs[r.i].children,p=md(r.m);t[2].textContent=f(p,2);t[3].textContent=f(r.dx-p,2).replace(/^(?=[1-9]|0,(?!00))/,'+')});
+  let h=`<p class="res">${W} = (${errText(w,sw)}) mm</p>`;
+  const pc=x=>f(100*x,2)+' %';
+  h+=`<p class="small">Συνεισφορά στη σχετική αβεβαιότητα: κλίση ${pc(F.rel.slope)}, L ${pc(F.rel.L)}, λ ${pc(F.rel.lambda)}.${F.nu>0?` χ²/ν = ${f(F.chi2/F.nu,2)} με ν = ${F.nu}.`:' Με μία μέτρηση δεν ελέγχεται η διασπορά.'}</p>`;
+  const tips=[];
+  if(v.nom>0){const df=w-v.nom,s=Math.hypot(sw,v.snom),z=Math.abs(df)/s;h+=`<p>Διαφορά από την ονομαστική τιμή: ${f(df,4)} mm (${f(100*df/v.nom,1)} %), δηλαδή ${f(z,1)} φορές τη συνδυασμένη αβεβαιότητα.</p>`;
+    if(z>3){const q=w/v.nom;tips.push(Math.abs(q/2-1)<.15?'Το αποτέλεσμα είναι περίπου διπλάσιο από την ονομαστική τιμή. Μήπως γράψατε την απόσταση από το κέντρο αντί από το −m έως το +m;':Math.abs(q*2-1)<.15?'Το αποτέλεσμα είναι περίπου το μισό της ονομαστικής τιμής. Μήπως μετρήσατε κάθε δεύτερο φωτεινό ή σκοτεινό σημείο ως επόμενη τάξη;':'Η διαφορά ξεπερνά τις 3 αβεβαιότητες. Ελέγξτε L, λ, την κλίση της οθόνης και ποια σχισμή χρησιμοποιήσατε.')}}
+  if(F.off&&Math.abs(F.off.b)>3*F.off.sb&&Math.abs(F.off.orders)>.1)tips.push(`Η ευθεία δεν περνά από την αρχή: φαίνεται μετατόπιση ${f(Math.abs(F.off.orders),1)} τάξης. Ελέγξτε αν η αρίθμηση των m ξεκινά σωστά.`);
+  else if(F.scale>1.7)tips.push('Τα σημεία διασπείρονται περισσότερο από όσο δικαιολογεί η αβεβαιότητα που δηλώσατε. Δείτε τη στήλη «Διαφορά».');
+  out.innerHTML=h.replace(/ %/g,'\u00a0%').replace(/ = /g,'\u00a0=\u00a0')+tips.map(t=>`<p class="bad">${t}</p>`).join('');last={w,sw,F,v,md};
+  // διάγραμμα x(m)
+  const[g,Wd,H]=ctx(c),l=48,b=H-44,t=26,rr=Wd-14,mx=Math.ceil(Math.max(...good.map(r=>r.m)))+.5,ymax=Math.max(...good.map(r=>r.dx/2),md(mx)/2)*1.08,X=m=>l+m/mx*(rr-l),Y=y=>b-y/ymax*(b-t);
+  const step=[.1,.2,.5,1,2,5,10,20,50,100,200,500].find(s=>ymax/s<=6)||1000;g.fillStyle='#1b2430';g.textBaseline='middle';g.textAlign='right';
+  for(let y=0;y<=ymax+1e-9;y+=step){g.strokeStyle=y?'#e3e7eb':'#52606d';g.beginPath();g.moveTo(l,Y(y));g.lineTo(rr,Y(y));g.stroke();g.fillText(f(y,step<1?1:0),l-6,Y(y))}
+  g.textAlign='left';g.fillText('x (mm)',4,10);g.textAlign='center';const ms=Math.max(1,Math.ceil(mx/10));for(let m=0;m<=mx;m+=ms)g.fillText(m,X(m),b+13);g.fillText('τάξη m',(l+rr)/2,H-10);
+  g.strokeStyle='#1a5fa0';g.lineWidth=2;g.beginPath();for(let i=0;i<=60;i++){const m=mx*i/60;g[i?'lineTo':'moveTo'](X(m),Y(md(m)/2))}g.stroke();
+  g.strokeStyle=g.fillStyle='#1b2430';g.lineWidth=1.5;for(const r of good){const y=Y(r.dx/2),e=v.sx/2/ymax*(b-t);g.beginPath();g.moveTo(X(r.m),y-e);g.lineTo(X(r.m),y+e);g.stroke();g.beginPath();g.arc(X(r.m),y,4,0,7);g.fill()}
+}
+$('csv').onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"',L=[['Περίθλαση laser: '+(M.demo?'ΠΡΟΣΟΜΟΙΩΜΕΝΟ ΠΑΡΑΔΕΙΓΜΑ, όχι μετρήσεις':'μετρήσεις φοιτητή')],['Μέγεθος',M.mode==='a'?'πλάτος a':'απόσταση d'],['λ (nm)',M.lam,'±',M.slam],['L (m)',M.L,'±',M.sL],['αβεβαιότητα Δx (mm)',M.sx],['ονομαστική τιμή (mm)',M.nom,'±',M.snom],[],['m','Δx (mm)','μοντέλο (mm)','διαφορά (mm)'],
+  ...M.rows.map((r,i)=>[r.m,r.dx,...[2,3].map(k=>$('rows').children[i].children[k].textContent)]),[],['αποτέλεσμα (mm)',last?f(last.w,5):'','±',last?f(last.sw,5):'']];
+  const u=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='metriseis-perithlasis.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+
+/* ===== Σημεία ελέγχου ===== */
+function drawModel(){
+  const e=MODEL.farFieldError(si(st)),D=st.type==='double',pe=100*e;
+  $('valid').textContent=`Για τις ρυθμίσεις της προετοιμασίας, ο αριθμός Fresnel a²/(λL) είναι ${f(st.a**2/(st.lambda*1e-3*st.L),4)}. Η μέγιστη απόκλιση από αριθμητικό υπολογισμό Fresnel, ως το τρίτο ελάχιστο${D?' της περιβάλλουσας':''}, είναι ${pe<.1?'μικρότερη από 0,1':f(pe,1)} % της έντασης στο κέντρο. `+(pe>5?'Εδώ η προσέγγιση δεν αρκεί για σύγκριση εντάσεων: μεγαλώστε το L ή μικρύνετε a και d.':'');
+  const s={type:'single',lambda:632.8e-9,a:8e-5,d:2.4e-4,L:2},d={...s,type:'double'},atSin=(q,p)=>MODEL.intensity(p.L*q/Math.sqrt(1-q*q),p),r=s.lambda/s.a;
+  const C=[['Πρώτο ελάχιστο μονής σχισμής, x (mm)',15.8205,1e3*MODEL.position(1,s.a,s.lambda,s.L),4],['Ένταση εκεί',0,MODEL.intensity(.01582049494,s),4],['Πρώτο δευτερεύον μέγιστο, a sinθ = 1,4303 λ',.0472,atSin(1.4303*r,s),4],['Μισή ένταση, a sinθ = 0,44295 λ',.5,atSin(.44295*r,s),4],['Πρώτος κροσσός διπλής, x (mm)',5.2734,1e3*MODEL.position(1,d.d,d.lambda,d.L),4],['Ένταση εκεί, 27/(4π²)',.6839,MODEL.intensity(.00527335167,d),4],['Κροσσός m = 3 με d = 3a',0,atSin(3*d.lambda/d.d,d),4],['Προσαρμογή: λ = 650 nm, L = 1 m, m = 1, Δx = 13 mm, a (mm)',.1,1e3*MODEL.fit([{m:1,dx:.013}],{lambda:650e-9,sLambda:0,L:1,sL:0,sDx:5e-4}).w,4]];
+  $('chk').innerHTML=`<table><tr><th>Σημείο</th><th class="n">Αναμενόμενη</th><th class="n">Υπολογισμένη</th></tr>${C.map(([t,x,y,n])=>`<tr><td>${t}</td><td class="n">${f(x,n)}</td><td class="n">${f(y,n)} ${Math.abs(x-y)<1.01e-4?'<span class="ok" role="img" aria-label="συμφωνεί">✓</span>':'<span class="bad">διαφέρει</span>'}</td></tr>`).join('')}</table>`}
+
+/* ===== Σύνθεση ===== */
+function render(){
+  document.querySelectorAll('[name=type]').forEach(r=>r.checked=r.value===st.type);
+  PAR.forEach(([k,l,u,,,,n])=>{$('n_'+k).value=short(st[k],n);$('r_'+k).value=st[k];$('r_'+k).setAttribute('aria-valuetext',short(st[k],n)+' '+u)});
+  $('p_d').hidden=$('kEnv').hidden=st.type!=='double';
+  $('keep').textContent=ref?'Σβήσε τη σύγκριση':'Κράτα για σύγκριση';$('kRef').hidden=!ref;
+  if(ref)$('refTxt').textContent=`πριν: ${ref.type==='double'?'διπλή':'μονή'}, λ ${short(ref.lambda,1)} nm, a ${short(ref.a,3)}${ref.type==='double'?`, d ${short(ref.d,3)}`:''} mm, L ${short(ref.L,3)} m`;
+  if(!$('s0').hidden){drawSetup();renderCur();drawPlot();drawPrep()}
+  if(!$('s1').hidden)calc();
+  if(!$('s2').hidden)drawModel();
+}
+fill();render();
+let wLast=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wLast){wLast=innerWidth;render()}});
+</script>
+<p style="text-align:center;margin:24px 0;font:16px/1.5 system-ui,sans-serif"><a href="../../index.html">Πίσω στον βοηθό</a></p>
+</body>
+</html>

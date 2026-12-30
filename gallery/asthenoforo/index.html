@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Γιατί αλλάζει ο ήχος του ασθενοφόρου;</title>
+<style>
+:root{--ink:#10202b;--soft:#44545f;--line:#b9c4cb;--wave:#1b5e9b;--heard:#b3261e;--bg:#fff;--fill:#eef2f4}
+*{box-sizing:border-box}
+html{color-scheme:light;background:var(--bg)}
+body{margin:0;color:var(--ink);background:var(--bg);font-family:system-ui,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;line-height:1.35}
+#app{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:clamp(12px,1.6vw,30px);gap:clamp(8px,1vw,16px)}
+h1{margin:0;font-size:clamp(1.35rem,2.7vw,3.2rem);line-height:1.15;font-weight:700;text-wrap:balance}
+button{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:8px;min-height:44px;padding:.35em .9em;cursor:pointer}
+button:hover:not(:disabled){background:var(--fill)}
+:focus-visible{outline:4px solid #f2a900;outline-offset:2px}
+.options{display:flex;gap:clamp(6px,1vw,16px);font-size:clamp(.95rem,1.8vw,2.1rem)}
+.options button{flex:1 1 0;padding:.35em .3em;min-width:0}
+.options button:disabled{cursor:default;color:var(--soft);border-color:var(--line)}
+.options button[aria-pressed=true]{border-style:dashed;border-color:var(--ink);color:var(--ink)}
+.options button.right{background:var(--ink);color:#fff;border-color:var(--ink);border-style:solid;font-weight:700}
+.options small{display:block;font-size:.72em;font-weight:400;min-height:1.35em}
+#msg{margin:0;font-size:clamp(1rem,1.6vw,1.9rem);min-height:2.7em}
+#stage{position:relative;flex:1 1 auto;min-height:340px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:ew-resize;touch-action:pan-y;border-radius:6px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(8px,1vw,18px);font-size:clamp(1rem,1.4vw,1.6rem)}
+#play{background:var(--ink);color:#fff;min-width:7em;font-weight:700}
+#play:hover{background:#27404f}
+.speed{display:flex;align-items:center;gap:.6em;flex:1 1 16em}
+.speed input{flex:1;min-width:80px;height:44px;accent-color:var(--ink);margin:0}
+.speed output{min-width:5.2em;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.note{margin:0;font-size:clamp(.88rem,1.05vw,1.25rem);color:var(--soft)}
+a{color:var(--wave)}.note a{white-space:nowrap}
+#model{max-width:46rem;margin:0 auto;padding:2rem clamp(12px,1.6vw,30px) 3rem;font-size:1.05rem;line-height:1.55}
+#model h2{font-size:1.35rem;margin:0 0 .5rem}#model h3{font-size:1.05rem;margin:1.3rem 0 .3rem}
+#model ul{margin:.3rem 0;padding-left:1.2rem}#model li{margin:.35rem 0}
+.eq{font-size:1.15rem;margin:.6rem 0}
+@media(max-width:640px){.options button{padding:.3em .1em}.options button:last-child{flex-grow:1.35}#msg{min-height:6.75em}.speed{flex-basis:100%;order:-1}.speed output{min-width:4.6em}#stage{min-height:370px}.bar button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<main id="app">
+  <h1 id="q">Πότε ακούμε τον πιο ψηλό τόνο; Όταν το ασθενοφόρο…</h1>
+  <div class="options" role="group" aria-labelledby="q">
+    <button type="button" data-o="0" aria-pressed="false">πλησιάζει<small></small></button>
+    <button type="button" data-o="1" aria-pressed="false">είναι μπροστά μας<small></small></button>
+    <button type="button" data-o="2" aria-pressed="false">απομακρύνεται<small></small></button>
+  </div>
+  <p id="msg" role="status"></p>
+  <div id="stage">
+    <canvas id="cv" tabindex="0" role="slider" aria-label="Θέση ασθενοφόρου. Αριστερό και δεξί βέλος για μετακίνηση, διάστημα για έναρξη ή παύση."></canvas>
+  </div>
+  <div class="bar">
+    <button type="button" id="play">Έναρξη</button>
+    <div class="speed"><label for="v">Ταχύτητα</label>
+      <input id="v" type="range" min="0" max="130" step="10" value="90"><output id="vout" for="v">90 km/h</output></div>
+    <button type="button" id="snd" aria-pressed="false">Ήχος: όχι</button>
+    <button type="button" id="reset">Από την αρχή</button>
+    <button type="button" id="fs">Πλήρης οθόνη</button>
+  </div>
+  <p class="note">Στην εικόνα ο ήχος απλώνεται 5 φορές πιο αργά από το κανονικό, για να ξεχωρίζουν οι κύκλοι. Τα Hz υπολογίζονται με την πραγματική του ταχύτητα. <a href="#model">Μοντέλο και όρια</a></p>
+</main>
+
+<section id="model">
+  <h2>Μοντέλο και όρια</h2>
+  <p>Το ασθενοφόρο περνά σε ευθεία, 15 m μπροστά μας, με σταθερή ταχύτητα. Η σειρήνα βγάζει συνεχώς τον ίδιο τόνο, 500 Hz (δική μας υπόθεση). Οι τιμές είναι υπολογισμένες, δεν είναι μετρήσεις.</p>
+  <p>Για να σταθείτε σε μια στιγμή, σύρετε το ασθενοφόρο πάνω στην εικόνα ή πατήστε τα βέλη ← → όταν η εικόνα είναι επιλεγμένη. Το διάστημα κάνει έναρξη και παύση.</p>
+  <p class="eq">f = f₀ / (1 − (υ/c)·συνθ)</p>
+  <p>f₀: ο τόνος της σειρήνας, υ: η ταχύτητα του ασθενοφόρου, c = 343 m/s: η ταχύτητα του ήχου, θ: η γωνία ανάμεσα στην κίνηση και στην κατεύθυνση προς εμάς, τη στιγμή που ξεκίνησε ο ήχος που ακούμε τώρα.</p>
+  <h3>Τι απλοποιεί η εικόνα</h3>
+  <ul>
+    <li>Μια πραγματική σειρήνα ανεβοκατεβαίνει και μόνη της. Εδώ έχει έναν τόνο, για να ακούγεται μόνο ό,τι προκαλεί η κίνηση.</li>
+    <li>Ένας κύκλος κάθε 0,12 s, δηλαδή ένα στα 60 κύματα του ήχου. Αν τα σχεδιάζαμε όλα, δεν θα ξεχώριζαν.</li>
+    <li>Το ασθενοφόρο και ο άνθρωπος σχεδιάζονται μεγαλύτερα από την κλίμακα του δρόμου.</li>
+    <li>Ο ήχος από τα ηχεία δυναμώνει λιγότερο από ό,τι στην πραγματικότητα όταν περνά το ασθενοφόρο.</li>
+  </ul>
+  <h3>Πού σταματά να ισχύει</h3>
+  <ul>
+    <li>Όταν το όχημα επιταχύνει, φρενάρει ή στρίβει.</li>
+    <li>Όταν φυσά ή όταν ο ήχος ανακλάται σε κτίρια.</li>
+    <li>Όταν η πηγή φτάνει την ταχύτητα του ήχου: οι κύκλοι δεν προπορεύονται πια και σχηματίζεται κρουστικό κύμα.</li>
+    <li>Στο φως: εκεί χρειάζεται η σχετικότητα και άλλος τύπος.</li>
+  </ul>
+  <p><a href="#app">Πίσω στην προσομοίωση</a></p>
+</section>
+
+<script>
+"use strict";
+/* ---------- Φυσικό μοντέλο: καθαρές συναρτήσεις, μονάδες SI ----------
+   Πηγή στο (x,0) με ταχύτητα v προς +x, ακροατής στο (0,-d).
+   Ο ήχος που ακούγεται τώρα έφυγε πριν από χρόνο τ:  (cτ)² = (x−vτ)² + d²            */
+window.MODEL = Object.freeze({
+  C: 343, F0: 500, D: 15,
+  heard(x, v, p = {}) {
+    const {c = 343, f0 = 500, d = 15} = p;
+    if (![x, v, c, f0, d].every(Number.isFinite) || v < 0 || c <= 0 || v >= c || d <= 0)
+      throw new RangeError("Απαιτούνται πεπερασμένες τιμές, 0 ≤ v < c και d > 0");
+    const k = c * c - v * v;
+    const delay = (Math.sqrt(x * x * v * v + k * (x * x + d * d)) - x * v) / k;
+    const xe = x - v * delay, r = c * delay, cos = -xe / r;   // θέση εκπομπής, απόσταση, συνθ
+    return {f: f0 / (1 - v / c * cos), delay, xe, r, cos};
+  },
+  /* Μέτωπο που έφυγε πριν από χρόνο age: κέντρο και ακτίνα */
+  front(x, v, age, c = 343) { return {x: x - v * age, r: c * age}; }
+});
+
+(() => {
+const M = window.MODEL, SLOW = 5, TM = 0.12, $ = s => document.querySelector(s);
+const cv = $("#cv"), g = cv.getContext("2d"), opts = [...document.querySelectorAll(".options button")];
+const INK="#10202b", SOFT="#44545f", LINE="#b9c4cb", WAVE="#1b5e9b", HEARD="#b3261e";
+let W=0, H=0, half=100, X=75, x=-75, clock=0, v=25, playing=false, started=false, shown=false, guess=-1, last=0;
+const nf = n => String(Math.round(n)).replace("-", "−");
+
+/* ---------- Ήχος: μόνο με κουμπί, χαμηλή ένταση ---------- */
+let ac=null, osc=null, amp=null, sound=false;
+const PEAK=0.06;
+function audioOn(){
+  if(!ac){
+    const A = window.AudioContext || window.webkitAudioContext; if(!A) return false;
+    ac=new A(); osc=ac.createOscillator(); amp=ac.createGain(); amp.gain.value=0;
+    osc.setPeriodicWave(ac.createPeriodicWave(new Float32Array(4), new Float32Array([0,1,.25,.12])));
+    osc.connect(amp).connect(ac.destination); osc.frequency.value=M.F0; osc.start();
+  }
+  ac.resume(); return true;
+}
+function audioUpdate(h){
+  if(!ac) return;
+  const t=ac.currentTime, on=sound&&playing;
+  osc.frequency.setTargetAtTime(h.f, t, .01);
+  amp.gain.setTargetAtTime(on ? PEAK*Math.min(1,Math.sqrt(M.D/h.r)) : 0, t, .03);
+}
+
+/* ---------- Σχεδίαση ---------- */
+function resize(){
+  const b=cv.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2), old=X;
+  W=b.width; H=b.height; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); g.setTransform(dpr,0,0,dpr,0,0);
+  half = W<640 ? 75 : 100; X = .75*half; x = Math.max(-X,Math.min(X,x*X/old));
+  draw();
+}
+const sx = m => W/2 + m*W/(2*half);
+function text(s,px,py,size,col,align="left",bold=false,halo=false){
+  g.font=(bold?"700 ":"")+size+"px system-ui,'Segoe UI',Roboto,'Noto Sans',Arial,sans-serif"; g.textAlign=align; g.textBaseline="middle";
+  if(halo){g.lineJoin="round";g.lineWidth=size*.45;g.strokeStyle="#fff";g.strokeText(s,px,py);}
+  g.fillStyle=col; g.fillText(s,px,py);
+}
+function line(x1,y1,x2,y2,col,w,dash=[]){g.beginPath();g.setLineDash(dash);g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=col;g.lineWidth=w;g.stroke();g.setLineDash([]);}
+function ambulance(px,py,w){
+  const h=w*.46, l=px-w/2, t=py-h*.62;
+  g.lineJoin="round"; g.lineWidth=Math.max(1.5,w*.03); g.strokeStyle=INK;
+  g.fillStyle="#1f6fe0"; g.fillRect(px-w*.06,t-h*.17,w*.16,h*.17); g.strokeRect(px-w*.06,t-h*.17,w*.16,h*.17);
+  g.fillStyle="#fff"; g.beginPath(); g.moveTo(l,t); g.lineTo(l+w*.68,t); g.lineTo(l+w*.84,t+h*.42); g.lineTo(l+w,t+h*.52); g.lineTo(l+w,t+h); g.lineTo(l,t+h); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle=HEARD; g.fillRect(l+w*.02,t+h*.56,w*.94,h*.16);
+  g.fillStyle="#cfe0ea"; g.beginPath(); g.moveTo(l+w*.56,t+h*.12); g.lineTo(l+w*.66,t+h*.12); g.lineTo(l+w*.77,t+h*.44); g.lineTo(l+w*.56,t+h*.44); g.closePath(); g.fill(); g.stroke();
+  for(const q of [.22,.78]){g.beginPath();g.arc(l+w*q,t+h,h*.17,0,7);g.fillStyle=INK;g.fill();}
+}
+function draw(){
+  if(!W) return;
+  const s=W/(2*half), fs=Math.max(14,Math.min(W/52,H/22)), h=M.heard(x,v);
+  const gTop=Math.round(H*(W<640?.56:.54)), y0=gTop+fs*1.7, y1=H-fs*2.7, sceneH=gTop-fs*.4;
+  g.clearRect(0,0,W,H);
+  /* σκηνή */
+  const aw=Math.max(46,W*.062), lisY=Math.min(sceneH-aw*.62, sceneH*.45+M.D*s), roadY=lisY-M.D*s, rh=aw*.62;
+  g.save(); g.beginPath(); g.rect(0,0,W,sceneH); g.clip();
+  g.fillStyle="#e7ecef"; g.fillRect(0,roadY-rh/2,W,rh);
+  const c=M.C/SLOW, phase=((clock%TM)+TM)%TM, reach=2*half*1.15;
+  for(let n=0;n<80;n++){
+    const F=M.front(x,v,phase+n*TM,c); if(F.r>reach) break;
+    g.beginPath(); g.arc(sx(F.x),roadY,F.r*s,0,2*Math.PI);
+    g.globalAlpha=Math.max(.3,1-F.r/reach); g.strokeStyle=WAVE; g.lineWidth=Math.max(1.6,W/600); g.stroke();
+  }
+  g.globalAlpha=1;
+  /* ακροατής: το κεφάλι στη θέση του μοντέλου */
+  const hr=aw*.13; g.fillStyle=INK;
+  g.beginPath(); g.arc(W/2,lisY,hr*1.5,0,7); g.fillStyle="#fff"; g.fill();
+  g.fillStyle=INK; g.beginPath(); g.arc(W/2,lisY,hr,0,7); g.fill();
+  g.beginPath(); g.moveTo(W/2-hr*1.25,lisY+hr*3.9); g.lineTo(W/2-hr*.95,lisY+hr*1.35); g.lineTo(W/2+hr*.95,lisY+hr*1.35); g.lineTo(W/2+hr*1.25,lisY+hr*3.9); g.closePath(); g.fill();
+  text("εμείς",W/2+hr*2.2,lisY+hr*2.2,fs*1.1,INK,"left",true,true);
+  ambulance(sx(x),roadY,aw);
+  if(started&&v>0){
+    const f2=fs*1.1, gap=aw*.62; g.font="700 "+f2+"px system-ui,sans-serif";
+    const a=sx(x)+gap, b=sx(x)-gap;
+    if(a+g.measureText("πυκνά").width<W-4) text("πυκνά",a,roadY,f2,WAVE,"left",true,true);
+    if(b-g.measureText("αραιά").width>4) text("αραιά",b,roadY,f2,WAVE,"right",true,true);
+  }
+  g.restore();
+  /* διάγραμμα, στοιχισμένο με τη σκηνή */
+  const FY=[440,565], sy=f=>y1-(f-FY[0])/(FY[1]-FY[0])*(y1-y0), L=Math.max(sx(-half*.86),fs*2.2), R=sx(half*.98);
+  text("Τόνος που ακούμε (Hz)",4,gTop+fs*.6,fs,INK,"left",true);
+  for(const f of [450,500,550]){ line(L,sy(f),R,sy(f), f===500?INK:LINE, f===500?2:1, f===500?[8,6]:[]); text(String(f),L-6,sy(f),fs*.9,f===500?INK:SOFT,"right"); }
+  line(L,y1,R,y1,INK,1.5); line(W/2,y0,W/2,y1,LINE,1.5);
+  for(const m of [-50,0,50]){ line(sx(m),y1,sx(m),y1+5,INK,1.5); text(m===0?"0":nf(m),sx(m),y1+fs*.85,fs*.9,SOFT,"center"); }
+  text("Θέση ασθενοφόρου (m), 0 = μπροστά μας",W/2,H-fs*.7,fs*.9,SOFT,"center");
+  text("σειρήνα: 500 Hz",R,sy(500)-fs*.75,fs*.9,INK,"right",false,true);
+  const curve=(to,w,al)=>{g.beginPath();for(let i=0;i<=160;i++){const m=-X+(to+X)*i/160,q=sy(M.heard(m,v).f);i?g.lineTo(sx(m),q):g.moveTo(sx(m),q);}g.globalAlpha=al;g.lineWidth=w;g.strokeStyle=HEARD;g.lineJoin="round";g.stroke();g.globalAlpha=1;};
+  if(shown) curve(X,2.5,.45);
+  if(started){
+    if(v>0) curve(x,Math.max(4,W/300),1);
+    g.beginPath(); g.arc(sx(x),sy(h.f),Math.max(6,W/170),0,7); g.fillStyle=HEARD; g.fill(); g.lineWidth=2; g.strokeStyle="#fff"; g.stroke();
+    text(nf(h.f)+" Hz",R,gTop+fs*.65,fs*1.75,HEARD,"right",true,true);
+  }
+}
+
+/* ---------- Κατάσταση και χειρισμοί ---------- */
+function sync(){
+  $("#play").textContent = playing ? "Παύση" : x>=X ? "Ξανά" : started&&x>-X ? "Συνέχεια" : "Έναρξη";
+  opts.forEach((b,i)=>{
+    b.disabled=shown; b.setAttribute("aria-pressed",String(guess===i)); b.classList.toggle("right",shown&&i===0);
+    b.querySelector("small").textContent = (shown&&i===0?"✓ σωστό":"") + (guess===i ? (shown&&i===0?", ":"")+"η πρόβλεψή σας" : "");
+  });
+  const m = v===0 ? "Σταματημένο ασθενοφόρο: οι κύκλοι απέχουν το ίδιο παντού και ακούμε τον τόνο της σειρήνας, όπως ο οδηγός."
+    : shown ? "Η σειρήνα δεν άλλαξε. Όσο πλησιάζει, κάθε κύκλος ξεκινά πιο κοντά μας και φτάνουν πιο πυκνά στο αυτί μας. Μετά φτάνουν πιο αραιά. Μπροστά μας ο ήχος είναι πιο δυνατός, όχι πιο ψηλός."
+    : started ? "Δείτε τους κύκλους του ήχου μπροστά και πίσω από το ασθενοφόρο, και τον τόνο που φτάνει σε εμάς."
+    : "Διαλέξτε μια πρόβλεψη και το ασθενοφόρο ξεκινά. Κινείται με σταθερή ταχύτητα και η σειρήνα του έχει πάντα τον ίδιο τόνο.";
+  if($("#msg").textContent!==m) $("#msg").textContent=m;
+  aria();
+}
+function aria(){
+  cv.setAttribute("aria-valuemin",-Math.round(X)); cv.setAttribute("aria-valuemax",Math.round(X)); cv.setAttribute("aria-valuenow",Math.round(x));
+  cv.setAttribute("aria-valuetext", nf(x)+" μέτρα"+(started?", ακούμε "+nf(M.heard(x,v).f)+" Hz":""));
+}
+function setPlaying(p){
+  if(p){ if(x>=X) x=-X; started=true; last=0; if(!playing){playing=true;requestAnimationFrame(tick);} }
+  else playing=false;
+  sync(); draw(); audioUpdate(M.heard(x,v));
+}
+function moveTo(nx){
+  nx=Math.max(-X,Math.min(X,nx)); if(v>0) clock+=(nx-x)/v; x=nx; started=true; playing=false;
+  sync(); draw(); audioUpdate(M.heard(x,v));
+}
+function tick(now){
+  if(!playing) return;
+  const dt=last?Math.min(.05,(now-last)/1000):0; last=now; clock+=dt; x+=v*dt;
+  if(x>=X){x=X;playing=false;shown=true;sync();}
+  draw(); audioUpdate(M.heard(x,v));
+  if(playing) requestAnimationFrame(tick);
+}
+opts.forEach((b,i)=>b.addEventListener("click",()=>{guess=i;x=-X;setPlaying(true);$("#play").focus({preventScroll:true});}));
+$("#play").addEventListener("click",()=>setPlaying(!playing));
+$("#reset").addEventListener("click",()=>{playing=false;x=-X;clock=0;v=25;$("#v").value=90;$("#vout").textContent="90 km/h";started=shown=false;guess=-1;sync();draw();audioUpdate(M.heard(x,v));});
+$("#v").addEventListener("input",e=>{v=+e.target.value/3.6;$("#vout").textContent=e.target.value+" km/h";sync();draw();audioUpdate(M.heard(x,v));});
+$("#snd").addEventListener("click",e=>{
+  sound=!sound&&audioOn(); e.target.setAttribute("aria-pressed",String(sound)); e.target.textContent="Ήχος: "+(sound?"ναι":"όχι"); audioUpdate(M.heard(x,v));
+});
+if(!document.fullscreenEnabled) $("#fs").hidden=true;
+$("#fs").addEventListener("click",()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});});
+document.addEventListener("fullscreenchange",()=>{$("#fs").textContent=document.fullscreenElement?"Έξοδος":"Πλήρης οθόνη";});
+const at=e=>(e.clientX-cv.getBoundingClientRect().left-W/2)*2*half/W;
+let drag=false,grab=0;
+cv.addEventListener("pointerdown",e=>{drag=true;const m=at(e);grab=Math.abs(m-x)<half*.12?m-x:0;cv.setPointerCapture(e.pointerId);moveTo(m-grab);});
+cv.addEventListener("pointermove",e=>{if(drag)moveTo(at(e)-grab);});
+for(const n of ["pointerup","pointercancel"]) cv.addEventListener(n,()=>{drag=false;});
+cv.addEventListener("keydown",e=>{
+  const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];
+  if(d) moveTo(x+d*(e.shiftKey?5:1)); else if(e.key==="Home") moveTo(-X); else if(e.key==="End") moveTo(X); else return;
+  e.preventDefault();
+});
+document.addEventListener("keydown",e=>{ if(e.key===" "&&!e.repeat&&(e.target===cv||e.target===document.body)){e.preventDefault();setPlaying(!playing);} });
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)setPlaying(false);});
+new ResizeObserver(resize).observe($("#stage"));
+sync(); resize();
+})();
+</script>
+<p style="text-align:center;margin:24px 0;font:16px/1.5 system-ui,sans-serif"><a href="../../index.html">Πίσω στον βοηθό</a></p>
+</body>
+</html>

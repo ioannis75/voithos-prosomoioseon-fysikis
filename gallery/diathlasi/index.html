@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Προς τα πού θα στρίψει η ακτίνα; Διάθλαση του φωτός</title>
+<style>
+:root{--ink:#1d2733;--soft:#52606d;--line:#cbd3db;--blue:#1b5a9c;--ray:#c62828;--guess:#6a3fb5}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 4px}
+.hook{margin:0 0 16px;color:var(--soft)}
+h2{font-size:1.1rem;margin:0 0 8px}
+.main{display:grid;gap:20px}
+.main>*{min-width:0}
+.fig{max-width:520px;width:100%;justify-self:center}
+svg#scene{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+svg text{font-family:inherit;fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;padding:0;list-style:none;font-size:.9rem;color:var(--soft)}
+.legend li{display:flex;align-items:center;gap:6px}
+fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.guesses{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--blue)}
+.opt:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt:has(input:focus-visible){outline:3px solid #f0a500;outline-offset:2px}
+fieldset:disabled .opt{cursor:default;color:var(--soft)}
+.anglerow{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--blue)}
+.note{margin:0;font-size:.9rem;color:var(--soft)}
+button{font:inherit;min-height:46px;padding:8px 16px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+button.go{width:100%;background:var(--blue);color:#fff;font-weight:600}
+button[aria-disabled=true]{background:#e6eaee;border-color:#e6eaee;color:var(--soft)}
+button:focus-visible,input[type=range]:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+#msg{min-height:1.5em;margin:6px 0 0;font-size:.95rem}
+.result{margin-top:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+.pair dt{font-size:.9rem;color:var(--soft)}
+.pair dd{margin:0;font-weight:600}
+.result p{margin:8px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+section.after>div+div{margin-top:28px}
+section.after{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+ul.ask{margin:0 0 10px;padding-left:1.2em}
+textarea{display:block;width:100%;min-height:96px;margin:6px 0;padding:10px;font:inherit;color:inherit;border:1px solid #7b8794;border-radius:8px}
+details{margin:18px 0}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+[hidden]{display:none!important}
+@media (max-width:420px){.routes .opt{font-size:.93rem;gap:6px;white-space:nowrap}th,td{font-size:.86rem;padding-right:6px}.opt{padding:6px 8px}}
+@media (min-width:820px){
+ .wrap{padding:24px}
+ .main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+ section.after>div+div{margin-top:0}
+ .two{display:grid;grid-template-columns:1.15fr 1fr;gap:32px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Προς τα πού θα στρίψει η ακτίνα;</h1>
+<p class="hook">Ένα καλαμάκι μέσα στο νερό φαίνεται σπασμένο. Για να βρεις γιατί, δες τι κάνει μια ακτίνα φωτός όταν περνά από ένα υλικό σε άλλο.</p>
+</header>
+
+<main>
+<div class="main">
+ <div class="fig" id="fig">
+  <svg id="scene" viewBox="0 0 360 352" role="img" aria-label=""></svg>
+  <ul class="legend" aria-label="Υπόμνημα">
+   <li><svg width="30" height="10" aria-hidden="true"><line x1="0" y1="5" x2="30" y2="5" stroke="#c62828" stroke-width="4"/></svg>ακτίνα φωτός</li>
+   <li><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="30" y2="5" stroke="#1d2733" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round"/></svg>αν συνέχιζε ευθεία</li>
+   <li id="lgGuess"></li>
+  </ul>
+  <div class="result" id="result" role="status"></div>
+  <div id="where" hidden>
+   <p style="margin:8px 0" id="whereQ"></p>
+   <div class="btns"><button type="button" id="wSurface">Απότομα, στην επιφάνεια</button><button type="button" id="wInside"></button></div>
+  </div>
+  <p id="whereFb" role="status" style="margin:8px 0"></p>
+ </div>
+
+ <form id="form" onsubmit="return false">
+  <fieldset id="fsRoute"><legend>1. Από πού προς τα πού πάει το φως;</legend><div class="routes" id="routes"></div></fieldset>
+  <fieldset id="fsAngle"><legend class="anglerow" style="display:block"><label for="angle">Γωνία της ακτίνας με την κάθετη: <output id="angleOut" for="angle"></output></label></legend>
+   <input type="range" id="angle" min="0" max="75" step="5" value="45">
+   <p class="note" id="limit" hidden></p></fieldset>
+  <fieldset id="fsGuess"><legend>2. Πρόβλεψε: τι θα κάνει μετά την επιφάνεια;</legend><div class="guesses" id="guesses"></div></fieldset>
+  <button type="button" class="go" id="go" aria-describedby="msg">Δες τι γίνεται</button>
+  <p id="msg" role="status"></p>
+ </form>
+</div>
+
+<section class="after two" id="after" hidden>
+ <div>
+  <h2>Οι δοκιμές μου</h2>
+  <table><thead><tr><th scope="col">Διαδρομή</th><th scope="col">Γωνία</th><th scope="col">Πρόβλεψη</th><th scope="col">Τι έγινε</th></tr></thead><tbody id="log"></tbody></table>
+  <p class="note" id="progress" style="margin:8px 0 12px"></p>
+  <button type="button" id="reset">Από την αρχή</button>
+ </div>
+ <div>
+  <h2>3. Εξήγησε</h2>
+  <ul class="ask">
+   <li>Πότε πλησιάζει η ακτίνα την κάθετη και πότε απομακρύνεται;</li>
+   <li>Υπάρχει γωνία που δεν τη στρίβει καθόλου;</li>
+   <li>Γιατί φαίνεται σπασμένο το καλαμάκι;</li>
+  </ul>
+  <label for="rule">Γράψε τον κανόνα με δικά σου λόγια</label>
+  <textarea id="rule"></textarea>
+  <p class="note">Μένει μόνο σε αυτή τη σελίδα και χάνεται όταν την κλείσεις.</p>
+ </div>
+</section>
+
+<details>
+ <summary>Τι δεν δείχνει η προσομοίωση</summary>
+ <p>Η εικόνα βγαίνει από υπολογισμό, δεν είναι μέτρηση. Στην πραγματικότητα ένα μέρος του φωτός ανακλάται στην επιφάνεια· εδώ δεν το σχεδιάζουμε. Το φως έχει ένα μόνο χρώμα και η κίνησή του φαίνεται σε πάρα πολύ αργή κίνηση.</p>
+</details>
+</main>
+</div>
+
+<script>
+"use strict";
+/* ---------- Φυσικό μοντέλο: καθαρές συναρτήσεις, χωρίς σελίδα ----------
+   n1·sin(θ1) = n2·sin(θ2), γωνίες σε μοίρες από την κάθετη στην επιφάνεια. */
+const MODEL = Object.freeze({
+  n: Object.freeze({ aeras: 1.00, nero: 1.33, gyali: 1.50 }),
+  // turn: "pros" (πλησιάζει την κάθετη), "apo" (απομακρύνεται), "eutheia", "oliki" (δεν περνά), null (άκυρη είσοδος)
+  refract(n1, n2, deg) {
+    if (![n1, n2, deg].every(Number.isFinite) || n1 < 1 || n2 < 1 || deg < 0 || deg > 90)
+      return { theta2: null, turn: null };
+    const s = n1 * Math.sin(deg * Math.PI / 180) / n2;
+    if (s > 1 + 1e-12) return { theta2: null, turn: "oliki" };
+    const theta2 = Math.asin(Math.min(1, s)) * 180 / Math.PI, d = theta2 - deg;
+    return { theta2, turn: Math.abs(d) < 1e-9 ? "eutheia" : d < 0 ? "pros" : "apo" };
+  },
+  trace(from, to, deg) { return MODEL.refract(MODEL.n[from], MODEL.n[to], deg); },
+  // Ποσοστό του χρόνου διαδρομής στο πρώτο υλικό, για μήκη L1, L2 (ταχύτητα c/n)
+  timeShare(from, to, L1, L2) { const a = MODEL.n[from] * L1, b = MODEL.n[to] * L2; return a / (a + b); }
+});
+window.MODEL = MODEL;
+
+/* ---------- Κείμενα και κατάσταση ---------- */
+const NAME = { aeras: "αέρας", nero: "νερό", gyali: "γυαλί" };
+const IN = { aeras: "στον αέρα", nero: "στο νερό", gyali: "στο γυαλί" };
+const ROUTES = [
+  { from: "aeras", to: "nero", max: 75, t: "αέρας → νερό", say: "από αέρα σε νερό" },
+  { from: "aeras", to: "gyali", max: 75, t: "αέρας → γυαλί", say: "από αέρα σε γυαλί" },
+  { from: "nero", to: "aeras", max: 45, t: "νερό → αέρας", say: "από νερό σε αέρα" },
+  { from: "gyali", to: "aeras", max: 40, t: "γυαλί → αέρας", say: "από γυαλί σε αέρα" }];
+const GUESS = { pros: "Θα πλησιάσει την κάθετη", eutheia: "Θα συνεχίσει ευθεία", apo: "Θα απομακρυνθεί από την κάθετη",
+  aristera: "Θα στρίψει αριστερά", dexia: "Θα στρίψει δεξιά" };
+const SAW = { pros: "Πλησίασε την κάθετη", eutheia: "Συνέχισε ευθεία", apo: "Απομακρύνθηκε από την κάθετη" };
+const SHORT = { pros: "προς την κάθετη", eutheia: "ευθεία", apo: "μακριά από την κάθετη", aristera: "αριστερά", dexia: "δεξιά" };
+const $ = id => document.getElementById(id);
+const st = { route: 0, angle: 45, guess: null, phase: "predict", p: 0, log: [], whereDone: false, raf: 0, t: 0 };
+
+/* ---------- Σχέδιο ---------- */
+const OX = 180, OY = 180, R = 138, R0 = 94, R1 = 126;
+const f = x => x.toFixed(2);
+function draw() {
+  const r = ROUTES[st.route], v = r.from === "aeras" ? 1 : -1, a1 = st.angle, dense = v > 0 ? r.to : r.from;
+  const out = MODEL.trace(r.from, r.to, a1), a2 = out.theta2, rad = Math.PI / 180;
+  const pin = (q, a) => [OX - q * Math.sin(a * rad), OY - v * q * Math.cos(a * rad)];
+  const pout = (q, a) => [OX + q * Math.sin(a * rad), OY + v * q * Math.cos(a * rad)];
+  const L = (p, q, extra) => `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" ${extra}/>`;
+  const sector = (a, b, q) => { const A = pout(q, a), B = pout(q, b); return `M${OX} ${OY}L${f(A[0])} ${f(A[1])}A${q} ${q} 0 0 ${v > 0 ? 0 : 1} ${f(B[0])} ${f(B[1])}Z`; };
+  const arrow = (tip, from) => { const dx = tip[0] - from[0], dy = tip[1] - from[1], m = Math.hypot(dx, dy) || 1, ux = dx / m, uy = dy / m, s = 11;
+    return `<path d="M${f(tip[0])} ${f(tip[1])}L${f(tip[0] - s * ux + s * .5 * uy)} ${f(tip[1] - s * uy - s * .5 * ux)}L${f(tip[0] - s * ux - s * .5 * uy)} ${f(tip[1] - s * uy + s * .5 * ux)}Z" fill="var(--ray)"/>`; };
+  let h = `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#efe8fb"/><line x1="0" y1="0" x2="0" y2="7" stroke="#6a3fb5" stroke-width="2"/></pattern></defs>`;
+  h += `<rect width="360" height="${OY}" fill="#fff"/><rect y="${OY}" width="360" height="${352 - OY}" fill="${dense === "nero" ? "#d9ecf8" : "#dfeee4"}"/>`;
+  // πρόβλεψη: περιοχή ή ευθεία
+  const z = { pros: [0, a1], apo: [a1, 90], dexia: [0, 90], aristera: [-90, 0] }[st.guess];
+  if (z) h += `<path id="guessZone" d="${sector(z[0], z[1], 126)}" fill="url(#hatch)" stroke="var(--guess)" stroke-width="1.5"/>`;
+  if (st.guess === "eutheia") h += L([OX, OY], pout(126, a1), `id="guessLine" stroke="#cbb8ee" stroke-width="13"`);
+  // μοιρογνωμόνιο: μόνο όπου χρειάζεται
+  h += `<circle cx="${OX}" cy="${OY}" r="${R}" fill="none" stroke="#8a97a3" stroke-width="1"/>`;
+  for (let a = 0; a <= 85; a += 5) for (const P of [pin, pout]) {
+    h += L(P(R, a), P(a % 10 ? R - 5 : R - 10, a), `stroke="#52606d" stroke-width="${a % 10 ? 1 : 1.6}"`);
+    if (a % 10 === 0) { const q = P(R + 12, a); h += `<text x="${f(q[0])}" y="${f(q[1] + 4.3)}" font-size="12.5" text-anchor="middle">${a}°</text>`; }
+  }
+  h += `<line x1="0" y1="${OY}" x2="360" y2="${OY}" stroke="#1d2733" stroke-width="2"/>`;
+  h += L([OX, OY - R], [OX, OY + R], `stroke="#52606d" stroke-width="1.3" stroke-dasharray="9 5"`);
+  h += `<text x="${OX}" y="14" font-size="13.5" text-anchor="middle">κάθετη</text>`;
+  h += `<text x="346" y="26" font-size="17" font-weight="600" text-anchor="end">${NAME.aeras}</text><text x="14" y="338" font-size="17" font-weight="600">${NAME[dense]}</text>`;
+  // ευθεία προέκταση
+  h += L([OX, OY], pout(R1, a1), `stroke="#1d2733" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round"`);
+  // φως
+  const share = MODEL.timeShare(r.from, r.to, R0, R1), start = pin(R0, a1), O = [OX, OY];
+  if (st.phase === "predict") h += L(start, O, `stroke="var(--ray)" stroke-width="2" opacity=".75"`) + arrow(pin(40, a1), start);
+  else {
+    const k = Math.min(1, st.p / share), tip = pin(R0 * (1 - k), a1);
+    h += L(start, tip, `id="rayIn" stroke="var(--ray)" stroke-width="4.5"`);
+    if (k > .6) h += arrow(pin(40, a1), start);
+    if (st.p > share && a2 !== null) { const m = (st.p - share) / (1 - share), end = pout(R1 * m, a2);
+      h += L(O, m === 1 ? pout(R1 - 6, a2) : end, `id="rayOut" data-deg="${a2}" stroke="var(--ray)" stroke-width="4.5"`); if (m === 1) h += arrow(end, O); }
+  }
+  // φακός
+  h += L(pin(R0, a1), pin(R0 + 9, a1), `stroke="#1d2733" stroke-width="20"`) + L(pin(R0 + 8, a1), pin(R1, a1), `stroke="#52606d" stroke-width="13"`);
+  $("scene").innerHTML = h;
+  let say = `Ακτίνα φωτός ${r.say}. Σχηματίζει γωνία ${a1}° με την κάθετη στην επιφάνεια.`;
+  if (st.phase === "done") say += ` Μετά την επιφάνεια προχωρά ευθύγραμμα, με γωνία περίπου ${Math.round(a2)}° με την κάθετη.`;
+  $("scene").setAttribute("aria-label", say);
+}
+
+/* ---------- Χειριστήρια ---------- */
+$("lgGuess").innerHTML = `<svg width="30" height="14" aria-hidden="true"><defs><pattern id="h2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#efe8fb"/><line x1="0" y1="0" x2="0" y2="7" stroke="#6a3fb5" stroke-width="2"/></pattern></defs><rect x="1" y="1" width="28" height="12" fill="url(#h2)" stroke="#6a3fb5"/></svg>η πρόβλεψή σου`;
+$("routes").innerHTML = ROUTES.map((r, i) => `<label class="opt"><input type="radio" name="route" value="${i}" ${i ? "" : "checked"}><span>${r.t}</span></label>`).join("");
+let guessKind = "";
+function renderGuesses() {
+  const kind = st.angle === 0 ? "zero" : "turn";
+  if (kind !== guessKind) {
+    guessKind = kind;
+    $("guesses").innerHTML = (kind === "zero" ? ["aristera", "eutheia", "dexia"] : ["pros", "eutheia", "apo"])
+      .map(k => `<label class="opt"><input type="radio" name="guess" value="${k}"><span>${GUESS[k]}</span></label>`).join("");
+  }
+  document.querySelectorAll("input[name=guess]").forEach(e => { e.checked = e.value === st.guess; });
+}
+function ui() {
+  const r = ROUTES[st.route], run = st.phase === "run", done = st.phase === "done";
+  $("angle").max = r.max; $("angle").value = st.angle; $("angleOut").textContent = st.angle + "°";
+  $("angle").setAttribute("aria-valuetext", st.angle + " μοίρες");
+  $("limit").hidden = r.max > 45;
+  $("limit").textContent = `Εδώ φτάνουμε ως τις ${r.max}°. Σε μεγάλες γωνίες γίνεται κάτι άλλο, που δεν το εξετάζουμε σε αυτή τη σελίδα.`;
+  renderGuesses();
+  $("fsRoute").disabled = $("fsAngle").disabled = run; $("fsGuess").disabled = run || done;
+  $("go").textContent = done ? "Νέα πρόβλεψη" : "Δες τι γίνεται";
+  $("go").setAttribute("aria-disabled", String(run || (!done && !st.guess)));
+  $("msg").textContent = run || done ? "" : st.guess ? "" : "Διάλεξε πρώτα μια πρόβλεψη.";
+  draw();
+}
+function toPredict() {
+  cancelAnimationFrame(st.raf); st.phase = "predict"; st.p = 0; st.guess = null;
+  $("result").innerHTML = ""; $("where").hidden = true; $("whereFb").textContent = ""; ui();
+}
+function showResult() {
+  const r = ROUTES[st.route], t = MODEL.trace(r.from, r.to, st.angle).turn, ok = t === st.guess;
+  $("result").innerHTML = `<dl class="pair"><div><dt>Πρόβλεψες</dt><dd>${GUESS[st.guess]}</dd></div><div><dt>Έγινε</dt><dd>${SAW[t]}</dd></div></dl><p>${ok ? "✓ Η πρόβλεψή σου ταιριάζει με αυτό που έγινε." : "≠ Η πρόβλεψή σου δεν ταιριάζει με αυτό που έγινε. Τι δεν περίμενες;"}</p>`;
+  if (t !== "eutheia" && !st.whereDone) {
+    $("whereQ").textContent = "Κοίτα ξανά την ακτίνα. Πώς άλλαξε κατεύθυνση;";
+    $("wInside").textContent = "Λίγο λίγο, μέσα " + IN[r.to]; $("where").hidden = false;
+  }
+  st.log.push({ r: st.route, a: st.angle, g: st.guess, t });
+  $("log").insertAdjacentHTML("beforeend", `<tr><td>${r.t}</td><td>${st.angle}°</td><td>${SHORT[st.guess]}</td><td>${SHORT[t]}</td></tr>`);
+  const c = new Set(st.log.map(x => x.r)).size;
+  $("progress").textContent = c < 4 ? `Έχεις δοκιμάσει ${c} από τις 4 διαδρομές.` : "Δοκίμασες και τις 4 διαδρομές. Βλέπεις κάποιον κανόνα στον πίνακα;";
+  $("after").hidden = false;
+}
+function run() {
+  st.phase = "run"; st.p = 0; ui();
+  const b = $("scene").getBoundingClientRect(), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (b.top < 0 || b.bottom > innerHeight) $("fig").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  const end = () => { st.p = 1; st.phase = "done"; st.t = performance.now(); ui(); showResult(); };
+  if (calm) return end();
+  let t0 = null;
+  const step = t => { t0 ??= t; st.p = (t - t0 - 350) / 2200; if (st.p >= 1) return end(); st.p = Math.max(0, st.p); draw(); st.raf = requestAnimationFrame(step); };
+  st.raf = requestAnimationFrame(step);
+}
+$("routes").addEventListener("change", e => { st.route = +e.target.value; st.angle = Math.min(st.angle, ROUTES[st.route].max); toPredict(); });
+$("angle").addEventListener("input", e => { st.angle = +e.target.value; toPredict(); });
+$("guesses").addEventListener("change", e => { st.guess = e.target.value; ui(); });
+$("go").addEventListener("click", () => {
+  if (st.phase === "done") { if (performance.now() - st.t > 700) toPredict(); } // ένα διπλό πάτημα δεν σβήνει το αποτέλεσμα
+  else if (st.phase === "predict" && st.guess) run(); });
+$("wInside").addEventListener("click", () => { $("whereFb").textContent = `Βάλε έναν χάρακα πάνω στην ακτίνα, στο κομμάτι που είναι μέσα ${IN[ROUTES[st.route].to]}. Καμπυλώνει κάπου;`; });
+$("wSurface").addEventListener("click", () => { st.whereDone = true; $("where").hidden = true; $("go").focus({ preventScroll: true }); $("whereFb").textContent = `Ναι. Μέσα ${IN[ROUTES[st.route].to]} η ακτίνα είναι ευθεία. Η κατεύθυνση αλλάζει μόνο στην επιφάνεια.`; });
+$("reset").addEventListener("click", () => { st.log = []; st.route = 0; st.angle = 45; st.whereDone = false; $("log").innerHTML = ""; $("rule").value = ""; $("after").hidden = true;
+  document.querySelector("input[name=route]").checked = true; toPredict(); scrollTo(0, 0); $("angle").focus({ preventScroll: true }); });
+ui();
+</script>
+<p style="text-align:center;margin:24px 0;font:16px/1.5 system-ui,sans-serif"><a href="../../index.html">Πίσω στον βοηθό</a></p>
+</body>
+</html>

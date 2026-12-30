@@ -10,4 +10,4 @@ consent_date = "2026-12-29"
 license = "CC-BY-4.0"
 group = "creators"
 order = 1
-featured = true
+listed = false
