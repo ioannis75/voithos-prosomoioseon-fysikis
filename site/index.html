@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Βοηθός Προσομοιώσεων Φυσικής</title>
-<meta name="description" content="Ένα αρχείο που δίνετε στο ChatGPT, στο Claude ή στο Gemini για να σας φτιάχνει προσομοιώσεις Φυσικής. Γνωρίζει την ύλη Γυμνασίου και Λυκείου 2026-27.">
+<meta name="description" content="Διαλέγετε θέμα, πατάτε ChatGPT, Claude ή Gemini, και σας φτιάχνει προσομοίωση Φυσικής. Γνωρίζει την ύλη Γυμνασίου και Λυκείου 2026-27.">
 <meta property="og:title" content="Βοηθός Προσομοιώσεων Φυσικής">
-<meta property="og:description" content="Δώστε ένα αρχείο στο LLM σας και ζητήστε μια προσομοίωση για την τάξη σας.">
+<meta property="og:description" content="Διαλέξτε θέμα, πατήστε το LLM σας, επικολλήστε.">
 <meta property="og:url" content="@@SITE_URL@@">
 <meta property="og:type" content="website">
 <style>
@@ -28,7 +28,9 @@ a{color:#2450a6}
 .btn.alt{background:#fff;color:#2450a6}.btn.alt:hover{background:#f3f7f6}
 :focus-visible{outline:3px solid #2450a6;outline-offset:3px;border-radius:4px}
 select{font:inherit;width:100%;min-height:48px;padding:8px 10px;border:1.5px solid #8b97a8;border-radius:8px;background:#fff;color:inherit}
-.msg{background:#f3f7f6;border-radius:8px;padding:14px 16px;margin:12px 0}
+.go{background:#f3f7f6;border-radius:12px;padding:20px;margin:24px 0}.go label{display:block;margin-bottom:8px}.go p:last-child{margin:0}
+textarea{font:inherit;width:100%;padding:10px 12px;margin:10px 0 14px;border:1.5px solid #8b97a8;border-radius:8px;background:#fff;color:inherit;resize:vertical}
+.llms{display:flex;flex-wrap:wrap;gap:10px}.llms .btn{flex:1 1 120px;text-align:center}
 details{border-top:1px solid #dde4ea}details:last-of-type{border-bottom:1px solid #dde4ea}
 summary{cursor:pointer;font-weight:650;padding:12px 0}
 .gal{list-style:none;margin:16px 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 18px}
@@ -43,22 +45,30 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
 <body>
 <main>
 <h1>Βοηθός Προσομοιώσεων Φυσικής</h1>
-<p>Ένα αρχείο που δίνετε στο ChatGPT, στο Claude, στο Gemini ή σε όποιο άλλο LLM χρησιμοποιείτε. Μετά ζητάτε μια προσομοίωση και σας τη φτιάχνει. Γνωρίζει την ύλη Γυμνασίου και Γενικού Λυκείου 2026-27, και δουλεύει και για πανεπιστήμιο, για άρθρα ή για μια έννοια που θέλετε να δείξετε.</p>
-<p><a class="btn" href="downloads/@@PROMPT_FILE@@" download>Κατεβάστε τον βοηθό</a></p>
-<p id="st" class="muted" role="status"></p>
+<p>Κάνει το LLM που ήδη χρησιμοποιείτε να φτιάχνει προσομοιώσεις Φυσικής. Γνωρίζει την ύλη Γυμνασίου και Γενικού Λυκείου 2026-27. Χωρίς εγκατάσταση.</p>
 
-<h2>Πώς τον χρησιμοποιώ</h2>
-<ol>
-<li>Ανοίγω νέα συνομιλία και επισυνάπτω το αρχείο.</li>
-<li>Γράφω τι θέλω και το στέλνω.</li>
-<li>Δοκιμάζω την προσομοίωση και ζητάω αλλαγές.</li>
-</ol>
-<p><label for="unit">Για σχολική τάξη, διαλέξτε ενότητα και πάρτε έτοιμο το μήνυμα:</label></p>
+<div class="go">
+<label for="unit"><b>1. Τι θέλετε να φτιάξετε;</b></label>
 <select id="unit">
+<optgroup label="Χωρίς σχολική ύλη">
+<option value="Φτιάξε προσομοίωση αυτής της διάταξης. Επισυνάπτω φωτογραφίες.">Από φωτογραφία πειραματικής διάταξης</option>
+<option value="Θέλω προσομοίωση για πανεπιστημιακό μάθημα ή εργαστήριο. Θέμα: ">Για πανεπιστήμιο ή εργαστήριο</option>
+<option value="Θέλω προσομοίωση από άρθρο. Επισυνάπτω το κείμενο. Θέλω να δείξω: ">Από άρθρο</option>
+<option value="Θέλω προσομοίωση για παρουσίαση σε κοινό. Έννοια: ">Για μια έννοια, σε κοινό</option>
+</optgroup>
 <!--@UNITS-->
 </select>
-<div class="msg" id="msg"></div>
-<p><button class="btn alt" type="button" id="copy">Αντιγραφή μηνύματος</button></p>
+<textarea id="msg" rows="3" aria-label="Το αίτημά σας"></textarea>
+<p><b>2. Πατήστε το LLM σας</b></p>
+<p class="llms">
+<a class="btn" data-llm="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+<a class="btn" data-llm="Claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+<a class="btn" data-llm="Gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+<button class="btn alt" type="button" data-llm="">Άλλο</button>
+</p>
+<p><b>3. Επικόλληση και αποστολή.</b> Ο βοηθός και το αίτημά σας έχουν ήδη αντιγραφεί. Στη συνομιλία που άνοιξε πατήστε Ctrl+V (σε Mac ⌘V, σε κινητό παρατεταμένο πάτημα) και στείλτε.</p>
+<p id="st" class="muted" role="status"></p>
+</div>
 
 <h2>Για το καλύτερο αποτέλεσμα</h2>
 <!--@TIPS-->
@@ -68,35 +78,55 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
 <!--@PHOTO-->
 <p class="muted">Χωρίς πρόσωπα και ονόματα μαθητών στη λήψη. Η φωτογραφία δεν αρκεί για έλεγχο ασφάλειας.</p>
 
-<h2>Για να μείνει μόνιμα στο LLM σας</h2>
-<p>Αν τον χρησιμοποιείτε συχνά, τον εγκαθιστάτε μία φορά και δεν επισυνάπτετε αρχείο.</p>
-<!--@LLM_LIST-->
-
 <h2>Παραδείγματα</h2>
 <!--@GALLERY-->
 
 <h2>Πείτε μας τη γνώμη σας</h2>
 <p>Αφού τον δοκιμάσετε, συμπληρώστε μια ανώνυμη φόρμα. Παίρνει περίπου 5 λεπτά.</p>
 <p><a class="btn alt" href="@@FORM@@" target="_blank" rel="noopener">Άνοιγμα φόρμας</a></p>
+
+<h2>Για προχωρημένους</h2>
+<details><summary>Μόνιμη εγκατάσταση ή λήψη αρχείου</summary>
+<p>Είναι ο ίδιος βοηθός. Το χρειάζεστε μόνο αν δεν θέλετε να κάνετε επικόλληση κάθε φορά.</p>
+<p><a href="downloads/@@PROMPT_FILE@@" download>Όλος ο βοηθός σε ένα αρχείο, με όλη την ύλη</a></p>
+<!--@LLM_LIST-->
+</details>
 </main>
 <footer class="muted">
 <p>Έκδοση @@VERSION@@. @@CONTACTS@@. ΣΕΜΦΕ, Εθνικό Μετσόβιο Πολυτεχνείο.</p>
 <p>Τα LLM κάνουν λάθη. Ελέγξτε κάθε προσομοίωση πριν τη δείξετε. Η επιλογή ενοτήτων βασίζεται στις οδηγίες διδασκαλίας 2026-27, οι διδακτικές προτάσεις είναι δικές μας.</p>
 <p>Ελεύθερη χρήση με αναφορά (CC BY 4.0). <a href="@@REPO@@">Κώδικας και παλιότερες εκδόσεις</a></p>
 </footer>
+<script src="voithos.js"></script>
 <script>
 (() => {
-  const $ = id => document.getElementById(id), unit = $("unit"), st = $("st");
-  const show = () => { $("msg").textContent = "Θέλω προσομοίωση για " + unit.value + "."; };
+  const $ = id => document.getElementById(id), unit = $("unit"), msg = $("msg"), st = $("st");
+  const show = () => { msg.value = unit.value; };
   const start = [...unit.options].find(o => o.textContent.startsWith("4.5 Άνωση"));
   if (start) start.selected = true;
   unit.addEventListener("change", show); show();
-  $("copy").addEventListener("click", async e => {
-    const b = e.currentTarget, old = "Αντιγραφή μηνύματος", t = $("msg").textContent;
-    try { await navigator.clipboard.writeText(t); }
-    catch { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
-    b.textContent = "Αντιγράφηκε"; setTimeout(() => { b.textContent = old; }, 2000);
-  });
+  // Κορμός + μόνο η ενότητα που ζητήθηκε + αίτημα.
+  const full = () => {
+    const o = unit.selectedOptions[0], y = window.VOITHOS.yli[o.dataset.yli];
+    const part = y ? "\n\n---\n\n# Σχολική ύλη\n\n" + y.head + "\n\n" + y.units[+o.dataset.i] : "";
+    return window.VOITHOS.base.trimEnd() + part + "\n\n---\n\n# Το αίτημά μου\n\n" + msg.value.trim() + "\n";
+  };
+  // Σύγχρονη αντιγραφή, πριν ανοίξει η νέα καρτέλα και χαθεί η εστίαση.
+  const copySync = t => {
+    let ok = false;
+    const h = e => { e.clipboardData.setData("text/plain", t); e.preventDefault(); ok = true; };
+    document.addEventListener("copy", h);
+    try { document.execCommand("copy"); } catch {}
+    document.removeEventListener("copy", h);
+    return ok;
+  };
+  document.querySelectorAll("[data-llm]").forEach(b => b.addEventListener("click", e => {
+    if (!msg.value.trim() || /: $/.test(msg.value)) { e.preventDefault(); st.textContent = "Συμπληρώστε πρώτα το θέμα σας."; msg.focus(); return; }
+    const n = b.dataset.llm, t = full();
+    const done = () => { st.textContent = "Αντιγράφηκε." + (n ? " Κάντε επικόλληση στο " + n + "." : " Κάντε επικόλληση σε νέα συνομιλία του LLM σας."); };
+    if (copySync(t)) done();
+    else { e.preventDefault(); navigator.clipboard.writeText(t).then(() => { done(); if (n) window.open(b.href, "_blank", "noopener"); }, () => { st.textContent = "Ο browser δεν επέτρεψε την αντιγραφή. Κατεβάστε το αρχείο από το τέλος της σελίδας."; }); }
+  }));
   // Μέσα στο claude.ai οι λήψεις περνούν από τη δυνατότητα «downloads». Αλλού είναι απλοί σύνδεσμοι.
   if (window.claude && window.claude.use) document.querySelectorAll("a[download]").forEach(a => a.addEventListener("click", async e => {
     e.preventDefault();

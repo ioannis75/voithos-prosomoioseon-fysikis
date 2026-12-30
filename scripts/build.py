@@ -401,14 +401,28 @@ def render_llm_list(meta: dict) -> str:
     return "\n".join(out)
 
 
+def one_click_data(meta: dict) -> str:
+    """voithos.js: ο βοηθός χωρισμένος σε κορμό και ενότητες, για το κουμπί της σελίδας.
+
+    Το κουμπί αντιγράφει κορμό + μόνο τη ζητούμενη ενότητα + αίτημα και ανοίγει το LLM.
+    """
+    header = read_text(ROOT / "platforms/one-click/header.md").format(version=meta["version"])
+    base = header + full_system_prompt(meta, with_yli=False)
+    yli = {}
+    for name, text in yli_files().items():
+        head, *units = re.split(r"(?m)^(?=\*\*[^*\n]+\*\* \(Μ\d\)$)", text)
+        yli[name] = {"head": head.strip(), "units": [u.strip() for u in units]}
+    return "window.VOITHOS = " + json.dumps({"base": base, "yli": yli}, ensure_ascii=False) + ";\n"
+
+
 def render_units() -> str:
     """Λίστα τάξεων και ενοτήτων για το έτοιμο μήνυμα."""
     import yli_data
     return "\n".join(
         f'<optgroup label="{html.escape(t["name"])}">'
         + "".join(
-            f'<option value="{html.escape(t["name"] + ", ενότητα " + u["code"] + " «" + u["title"] + "»", quote=True)}">'
-            f'{html.escape(u["code"] + " " + u["title"])}</option>' for u in t["units"])
+            f'<option data-yli="yli-{t["id"]}.md" data-i="{n}" value="{html.escape("Θέλω προσομοίωση για " + t["name"] + ", ενότητα " + u["code"] + " «" + u["title"] + "».", quote=True)}">'
+            f'{html.escape(u["code"] + " " + u["title"])}</option>' for n, u in enumerate(t["units"]))
         + "</optgroup>"
         for t in yli_data.TAXEIS
     )
@@ -487,6 +501,7 @@ def write_site(meta: dict) -> Path:
         shutil.rmtree(site)
     (site / "downloads").mkdir(parents=True)
     (site / "index.html").write_text(render_site(meta), encoding="utf-8", newline="\n")
+    (site / "voithos.js").write_text(one_click_data(meta), encoding="utf-8", newline="\n")
     shutil.copytree(ROOT / "site" / "fonts", site / "fonts")
     for channel, builder in PACKAGES.items():
         (site / "downloads" / package_name(meta, channel)).write_bytes(zip_bytes(builder(meta)))
