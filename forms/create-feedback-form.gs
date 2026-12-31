@@ -33,7 +33,7 @@ function buildItems(form) {
   form.addSectionHeaderItem().setTitle('Α. Για εσάς');
   form.addCheckboxItem()
     .setTitle('Σε ποια βαθμίδα διδάσκετε;')
-    .setChoiceValues(['Γυμνάσιο', 'Λύκειο', 'Πανεπιστήμιο'])
+    .setChoiceValues(['Γυμνάσιο', 'Λύκειο', 'Πανεπιστήμιο', 'Είμαι φοιτητής/τρια σε πρακτική διδασκαλία'])
     .showOtherOption(true)
     .setRequired(true);
   form.addMultipleChoiceItem()
