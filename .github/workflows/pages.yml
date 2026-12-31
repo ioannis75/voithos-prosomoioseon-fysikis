@@ -28,6 +28,19 @@ jobs:
       - run: python scripts/check.py
       - run: python -m unittest discover -s tests -v
       - run: python scripts/build.py
+      # Προεπισκόπηση: ο κλάδος pilotiki στο /preview/, με δική του διεύθυνση και
+      # εκτός μηχανών αναζήτησης. Η κύρια σελίδα δεν αλλάζει. Για να ανανεωθεί μετά
+      # από push στον κλάδο: Actions → Run workflow.
+      - uses: actions/checkout@v4
+        with:
+          ref: pilotiki
+          path: .preview
+      - run: |
+          python .preview/scripts/check.py
+          sed -i 's#^site_url = "\(.*\)/"#site_url = "\1/preview/"#' .preview/metadata.toml
+          python .preview/scripts/build.py
+          sed -i 's#<title>#<meta name="robots" content="noindex">\n<title>#' .preview/_site/index.html
+          mv .preview/_site _site/preview
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
