@@ -31,11 +31,15 @@ jobs:
       # Προεπισκόπηση: ο κλάδος pilotiki στο /preview/, με δική του διεύθυνση και
       # εκτός μηχανών αναζήτησης. Η κύρια σελίδα δεν αλλάζει. Για να ανανεωθεί μετά
       # από push στον κλάδο: Actions → Run workflow.
+      # Αν ο κλάδος σβηστεί ή έχει λάθος, η κύρια σελίδα δημοσιεύεται κανονικά.
       - uses: actions/checkout@v4
+        continue-on-error: true
         with:
           ref: pilotiki
           path: .preview
-      - run: |
+      - continue-on-error: true
+        run: |
+          [ -f .preview/scripts/build.py ] || exit 0
           python .preview/scripts/check.py
           sed -i 's#^site_url = "\(.*\)/"#site_url = "\1/preview/"#' .preview/metadata.toml
           python .preview/scripts/build.py
