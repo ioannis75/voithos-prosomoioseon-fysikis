@@ -151,7 +151,7 @@ li{margin-bottom:4px}
 <section role="tabpanel" id="s2" aria-labelledby="t2" hidden>
 <h2 style="margin-top:0">Εξισώσεις</h2>
 <p class="eq">Μονή: I/I₀ = (sin β / β)²<br>Διπλή: I/I₀ = cos²γ · (sin β / β)²<br>β = π a sinθ / λ, &nbsp; γ = π d sinθ / λ, &nbsp; <span style="white-space:nowrap">sinθ = x / √(x² + L²)</span></p>
-<p>Ελάχιστα περίθλασης: a sinθ = mλ, m = ±1, ±2… Φωτεινοί κροσσοί: d sinθ = mλ, m = 0, ±1… Το I₀ είναι η ένταση στο κέντρο της ίδιας εικόνας. Με δύο σχισμές το κέντρο είναι τέσσερις φορές πιο φωτεινό από ό,τι με τη μία.</p>
+<p>Ελάχιστα περίθλασης: a sinθ = mλ, m = ±1, ±2… Φωτεινοί κροσσοί: d sinθ = mλ, m = 0, ±1… Όταν το a δεν είναι πολύ μικρότερο από το d, η περιβάλλουσα μετακινεί λίγο τις κορυφές από αυτές τις θέσεις. Το I₀ είναι η ένταση στο κέντρο της ίδιας εικόνας. Με δύο σχισμές το κέντρο είναι τέσσερις φορές πιο φωτεινό από ό,τι με τη μία.</p>
 <p>Οι τύποι είναι αναλυτικοί, χωρίς βήμα ή σύγκλιση. Αριθμητικά γίνεται μόνο ο έλεγχος Fresnel παρακάτω (Simpson, 96 διαστήματα ανά σχισμή). Το ίδιο μοντέλο δίνει την εικόνα, το διάγραμμα, τις αναμενόμενες θέσεις και την προσαρμογή.</p>
 <h2>Παραδοχές</h2>
 <ul><li>Μονοχρωματικό επίπεδο κύμα, κάθετο στο διάφραγμα, που φωτίζει ομοιόμορφα και τις δύο σχισμές.</li><li>Μακρινό πεδίο (Fraunhofer) και σχισμές πολύ ψηλότερες από το πλάτος τους.</li><li>d είναι η απόσταση από κέντρο σε κέντρο των σχισμών, με ίσα πλάτη a.</li><li>Επίπεδη οθόνη, κάθετη στη δέσμη.</li></ul>
@@ -183,6 +183,12 @@ const MODEL=(()=>{
   };
   // θέση τάξης m για μήκος w (πλάτος a ή απόσταση d): w sinθ = mλ
   const position=(m,w,lambda,L)=>{const s=m*lambda/w;return Math.abs(s)<1?L*s/Math.sqrt(1-s*s):NaN};
+  // κορυφή του σχήματος κοντά στην τάξη m της διπλής: η περιβάλλουσα τη μετακινεί από το d sinθ = mλ. NaN αν ο κροσσός λείπει
+  const peak=(m,p)=>{const u=p.lambda/p.d,X=s=>p.L*s/Math.sqrt(1-s*s),F=s=>intensity(X(s),p);
+    if((m+.45)*u>=1||F(m*u)<5e-4)return NaN;
+    let lo=(m-.4)*u,hi=(m+.4)*u,b=lo;const h=(hi-lo)/400;for(let s=lo;s<=hi;s+=h)if(F(s)>F(b))b=s;
+    lo=b-h;hi=b+h;for(let i=0;i<60;i++){const q=(hi-lo)/3;if(F(lo+q)<F(hi-q))lo+=q;else hi-=q}
+    return X((lo+hi)/2)};
   // κοντινό πεδίο (Fresnel): αριθμητική ολοκλήρωση Simpson, ίδια κανονικοποίηση
   const fresnel=(x,p,N=96)=>{
     const c=p.type==='double'?[-p.d/2,p.d/2]:[0],k=Math.PI/(p.lambda*p.L);let re=0,im=0;
@@ -212,7 +218,7 @@ const MODEL=(()=>{
     }
     return{w,sw,k,sk,chi2,nu,scale,off,rel:{slope:sk/k,L:o.sL/o.L,lambda:o.sLambda/o.lambda}};
   };
-  return{sinTheta,envelope,intensity,position,fresnel,farFieldError,fit};
+  return{sinTheta,envelope,intensity,position,peak,fresnel,farFieldError,fit};
 })();
 window.MODEL=MODEL;
 
@@ -312,25 +318,27 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.datas
 
 /* ===== Υπολογισμός πριν τη μέτρηση ===== */
 function clearFeedback(){$('calcMsg').textContent=''}
-$('calcBtn').onclick=()=>{const v=num($('calcIn').value),o=$('calcMsg'),D=st.type==='double',x=posmm(1,D?st.d:st.a),t=D?x:2*x,near=q=>Math.abs(v/q-1)<.03;
+$('calcBtn').onclick=()=>{const v=num($('calcIn').value),o=$('calcMsg'),D=st.type==='double',x=posmm(1,D?st.d:st.a),t=D?x:2*x,near=q=>Math.abs(v/q-1)<.03,top=D?1e3*MODEL.peak(1,si(st)):NaN;
   o.className='msg '+(near(t)?'ok':'bad');
   o.textContent=!(v>0)?'Γράψτε έναν θετικό αριθμό σε mm.':near(t)?`Σωστά. Το μοντέλο δίνει ${f(t,2)} mm.`:
+   near(top)?`Αυτή είναι η θέση της κορυφής στο σχήμα (${f(top,2)} mm). Η περιβάλλουσα τη μετακινεί. Από τη σχέση d sinθ = λ βγαίνει ${f(t,2)} mm.`:
    !D&&near(x)?'Αυτή είναι η απόσταση από το κέντρο ως το ένα ελάχιστο. Ζητείται η απόσταση ανάμεσα στα δύο.':
    D&&near(2*x)?'Αυτή είναι η απόσταση από το m = −1 ως το m = +1. Ζητούνται δύο γειτονικοί κροσσοί.':
    D&&near(posmm(1,st.a))?'Χρησιμοποιήσατε το πλάτος a. Οι κροσσοί καθορίζονται από την απόσταση d.':
    'Δεν συμφωνεί με το μοντέλο. Ελέγξτε τις μονάδες (nm, mm, m) και τη σχέση w sinθ = mλ.'};
 function drawPrep(){const D=st.type==='double';
   $('calcQ').textContent=nb((D?'Πόσο απέχουν δύο γειτονικοί φωτεινοί κροσσοί κοντά στο κέντρο':'Πόσο απέχουν τα δύο πρώτα ελάχιστα, m = −1 και m = +1')+`, για λ = ${short(st.lambda,1)} nm, ${D?`d = ${short(st.d,3)}`:`a = ${short(st.a,3)}`} mm και L = ${short(st.L,3)} m;`);
-  const T=(cap,w,I0)=>`<table style="margin-bottom:14px"><caption style="text-align:left;font-weight:600">${cap}</caption><tr><th class="n">m</th><th class="n">x (mm)</th><th class="n">από −m έως +m (mm)</th>${I0?'<th class="n">I/I₀</th>':''}</tr>${[1,2,3,4,5].map(m=>{const x=posmm(m,w);return`<tr><td class="n">${m}</td><td class="n">${f(x,2)}</td><td class="n">${f(2*x,2)}</td>${I0?`<td class="n">${f(I(x),3)}${I(x)<.0005?' (λείπει)':''}</td>`:''}</tr>`}).join('')}</table>`;
+  const T=(cap,w,I0)=>`<table style="margin-bottom:14px"><caption style="text-align:left;font-weight:600">${cap}</caption><tr><th class="n">m</th><th class="n">x (mm)</th><th class="n">από −m έως +m (mm)</th>${I0?'<th class="n">I/I₀</th><th class="n">κορυφή στο σχήμα (mm)</th>':''}</tr>${[1,2,3,4,5].map(m=>{const x=posmm(m,w);return`<tr><td class="n">${m}</td><td class="n">${f(x,2)}</td><td class="n">${f(2*x,2)}</td>${I0?`<td class="n">${f(I(x),3)}</td><td class="n">${I(x)<.0005?'λείπει':f(1e3*MODEL.peak(m,si(st)),2)}</td>`:''}</tr>`}).join('')}</table>${I0?'<p class="small soft">Το x βγαίνει από τη σχέση d sinθ = mλ. Η κορυφή που βλέπετε είναι λίγο μετατοπισμένη, γιατί η περιβάλλουσα αλλάζει γρήγορα εκεί.</p>':''}`;
   $('exp').innerHTML=(D?T('Φωτεινοί κροσσοί συμβολής',st.d,true):'')+T(D?'Ελάχιστα της περιβάλλουσας':'Ελάχιστα περίθλασης',st.a);
-  const w=D?st.d:st.a,q=D?'d':'a',x=posmm(1,w)/1e3,L=st.L,sn=MODEL.sinTheta,dev=(dx,LL)=>100*Math.abs(sn(x,L)/sn(dx/2,LL)-1),ph=10*Math.PI/180,tn=x/L,tilt=L*tn/(Math.cos(ph)-tn*Math.sin(ph))+L*tn/(Math.cos(ph)+tn*Math.sin(ph));
+  const w=D?st.d:st.a,q=D?'d':'a',x=posmm(1,w)/1e3,L=st.L,sn=MODEL.sinTheta,dev=(dx,LL)=>100*Math.abs(sn(x,L)/sn(dx/2,LL)-1),ph=10*Math.PI/180,tn=x/L,tilt=L*tn/(Math.cos(ph)-tn*Math.sin(ph))+L*tn/(Math.cos(ph)+tn*Math.sin(ph)),top=D?MODEL.peak(1,si(st)):NaN;
   const pc=v=>f(v,v<1?2:1)+' %';
   $('sys').innerHTML=`<p>Πόσο αλλάζει το ${q} που θα βρείτε από τα m = ±1, για τις τωρινές ρυθμίσεις:</p><table><tr><th>Σφάλμα</th><th class="n">Μεταβολή του ${q}</th></tr>
   <tr><td>Το L μετρήθηκε 1 cm μεγαλύτερο</td><td class="n">${pc(dev(2*x,L+.01))}</td></tr>
   <tr><td>Η απόσταση στην οθόνη διαβάστηκε 1 mm μεγαλύτερη</td><td class="n">${pc(dev(2*x+.001,L))}</td></tr>
   <tr><td>Το λ διαφέρει κατά 5 nm από την ονομαστική τιμή</td><td class="n">${pc(500/st.lambda)}</td></tr>
-  <tr><td>Η οθόνη είναι στραμμένη κατά 10°</td><td class="n">${pc(dev(tilt,L))}</td></tr></table>
-  <p style="margin-top:10px">Μετρήστε από το −m έως το +m και σε μεγάλες τάξεις: το ίδιο σφάλμα ανάγνωσης μοιράζεται σε μεγαλύτερη απόσταση. Μετρήστε το L από το διάφραγμα, όχι από την άκρη της βάσης του.</p>`}
+  <tr><td>Η οθόνη είναι στραμμένη κατά 10°</td><td class="n">${pc(dev(tilt,L))}</td></tr>${D&&top>0?`
+  <tr><td>Μετρήθηκαν οι φωτεινές κορυφές, που τις μετακινεί η περιβάλλουσα</td><td class="n">${pc(dev(2*top,L))}</td></tr>`:''}</table>
+  <p style="margin-top:10px">Μετρήστε από το −m έως το +m και σε μεγάλες τάξεις: το ίδιο σφάλμα ανάγνωσης μοιράζεται σε μεγαλύτερη απόσταση. Μετρήστε το L από το διάφραγμα, όχι από την άκρη της βάσης του.${D?' Στη διπλή σχισμή προτιμήστε τα σκοτεινά ανάμεσα στους κροσσούς, d sinθ = (m + ½)λ: αυτά δεν τα μετακινεί η περιβάλλουσα.':''}</p>`}
 
 /* ===== Οι μετρήσεις μου ===== */
 const MF=[['lam','Μήκος κύματος λ','nm'],['L','Απόσταση οθόνης L','m'],['sx','Αβεβαιότητα κάθε Δx','mm'],['nom','Ονομαστική τιμή (προαιρετικά)','mm']];
@@ -355,7 +363,7 @@ twoStep($('demo'),hasData,()=>{const w=M.mode==='a'?.08:.24;M={mode:M.mode,demo:
 let last=null;
 function calc(){
   const W=M.mode,v={};let bad=[];last=null;
-  $('modeNote').textContent=W==='a'?'Ισχύει για μονή σχισμή και για την περιβάλλουσα της διπλής. Το κεντρικό μέγιστο δεν μετρά ως τάξη: το πρώτο σκοτεινό σημείο έχει m = 1.':'Ο κεντρικός κροσσός έχει m = 0. Για σκοτεινούς κροσσούς γράψτε m = 0,5, 1,5… Μην παραλείπετε στην αρίθμηση όσους λείπουν λόγω περίθλασης.';
+  $('modeNote').textContent=W==='a'?'Ισχύει για μονή σχισμή και για την περιβάλλουσα της διπλής. Το κεντρικό μέγιστο δεν μετρά ως τάξη: το πρώτο σκοτεινό σημείο έχει m = 1.':'Ο κεντρικός κροσσός έχει m = 0. Για σκοτεινούς κροσσούς γράψτε m = 0,5, 1,5… Είναι πιο ακριβείς, γιατί τις φωτεινές κορυφές τις μετακινεί λίγο η περιβάλλουσα. Μην παραλείπετε στην αρίθμηση όσους λείπουν λόγω περίθλασης.';
   $('demoTag').hidden=!M.demo;
   KEYS.forEach(k=>{const s=M[k].trim(),opt=['slam','sL','nom','snom'].includes(k);v[k]=s?num(s):(opt?(k==='nom'?NaN:0):NaN);const b=!!s&&!(k[0]==='s'&&k!=='sx'?v[k]>=0:v[k]>0);$('m_'+k).setAttribute('aria-invalid',b);if(b)bad.push(k)});
   const trs=[...$('rows').children],good=[];
@@ -393,7 +401,7 @@ function drawModel(){
   const e=MODEL.farFieldError(si(st)),D=st.type==='double',pe=100*e;
   $('valid').textContent=`Για τις ρυθμίσεις της προετοιμασίας, ο αριθμός Fresnel a²/(λL) είναι ${f(st.a**2/(st.lambda*1e-3*st.L),4)}. Η μέγιστη απόκλιση από αριθμητικό υπολογισμό Fresnel, ως το τρίτο ελάχιστο${D?' της περιβάλλουσας':''}, είναι ${pe<.1?'μικρότερη από 0,1':f(pe,1)} % της έντασης στο κέντρο. `+(pe>5?'Εδώ η προσέγγιση δεν αρκεί για σύγκριση εντάσεων: μεγαλώστε το L ή μικρύνετε a και d.':'');
   const s={type:'single',lambda:632.8e-9,a:8e-5,d:2.4e-4,L:2},d={...s,type:'double'},atSin=(q,p)=>MODEL.intensity(p.L*q/Math.sqrt(1-q*q),p),r=s.lambda/s.a;
-  const C=[['Πρώτο ελάχιστο μονής σχισμής, x (mm)',15.8205,1e3*MODEL.position(1,s.a,s.lambda,s.L),4],['Ένταση εκεί',0,MODEL.intensity(.01582049494,s),4],['Πρώτο δευτερεύον μέγιστο, a sinθ = 1,4303 λ',.0472,atSin(1.4303*r,s),4],['Μισή ένταση, a sinθ = 0,44295 λ',.5,atSin(.44295*r,s),4],['Πρώτος κροσσός διπλής, x (mm)',5.2734,1e3*MODEL.position(1,d.d,d.lambda,d.L),4],['Ένταση εκεί, 27/(4π²)',.6839,MODEL.intensity(.00527335167,d),4],['Κροσσός m = 3 με d = 3a',0,atSin(3*d.lambda/d.d,d),4],['Προσαρμογή: λ = 650 nm, L = 1 m, m = 1, Δx = 13 mm, a (mm)',.1,1e3*MODEL.fit([{m:1,dx:.013}],{lambda:650e-9,sLambda:0,L:1,sL:0,sDx:5e-4}).w,4]];
+  const C=[['Πρώτο ελάχιστο μονής σχισμής, x (mm)',15.8205,1e3*MODEL.position(1,s.a,s.lambda,s.L),4],['Ένταση εκεί',0,MODEL.intensity(.01582049494,s),4],['Πρώτο δευτερεύον μέγιστο, a sinθ = 1,4303 λ',.0472,atSin(1.4303*r,s),4],['Μισή ένταση, a sinθ = 0,44295 λ',.5,atSin(.44295*r,s),4],['Κορυφή m = 1 της διπλής στο σχήμα, x (mm)',5.0724,1e3*MODEL.peak(1,d),4],['Πρώτος κροσσός διπλής από d sinθ = λ, x (mm)',5.2734,1e3*MODEL.position(1,d.d,d.lambda,d.L),4],['Ένταση εκεί, 27/(4π²)',.6839,MODEL.intensity(.00527335167,d),4],['Κροσσός m = 3 με d = 3a',0,atSin(3*d.lambda/d.d,d),4],['Προσαρμογή: λ = 650 nm, L = 1 m, m = 1, Δx = 13 mm, a (mm)',.1,1e3*MODEL.fit([{m:1,dx:.013}],{lambda:650e-9,sLambda:0,L:1,sL:0,sDx:5e-4}).w,4]];
   $('chk').innerHTML=`<table><tr><th>Σημείο</th><th class="n">Αναμενόμενη</th><th class="n">Υπολογισμένη</th></tr>${C.map(([t,x,y,n])=>`<tr><td>${t}</td><td class="n">${f(x,n)}</td><td class="n">${f(y,n)} ${Math.abs(x-y)<1.01e-4?'<span class="ok" role="img" aria-label="συμφωνεί">✓</span>':'<span class="bad">διαφέρει</span>'}</td></tr>`).join('')}</table>`}
 
 /* ===== Σύνθεση ===== */
