@@ -436,7 +436,7 @@ def render_reuse(meta: dict) -> str:
         r = llm.get("reuse")
         if not r:
             continue
-        once = [f'Κατεβάστε <a href="downloads/{reuse_file(meta, r["file"])}" download>το αρχείο του βοηθού</a>. Μην το ανοίξετε.',
+        once = [f'Κατεβάστε <a href="downloads/{reuse_file(meta, r["file"])}" data-count="/ph" download>το αρχείο του βοηθού</a>. Μην το ανοίξετε.',
                 *map(inline_md, r["once"])]
         out.append(
             f'<details data-ph="{html.escape(llm["name"])}" data-sign="{html.escape(r["sign"])}">'
@@ -577,6 +577,21 @@ def prompt_file_name(meta: dict) -> str:
     return f'{meta["plugin"]["name"]}-{meta["version"]}.md'
 
 
+def with_counter(meta: dict, page: str) -> str:
+    """Ο μετρητής μπαίνει μόνο όταν υπάρχει διεύθυνση, και τότε το γράφει και η ίδια η σελίδα."""
+    on = bool(meta["project"].get("counter_url"))
+    notes = {
+        "el": "<p>Η σελίδα μετρά μόνο πόσες φορές άνοιξε και ποια κουμπιά πατήθηκαν, χωρίς cookies και χωρίς στοιχεία επισκεπτών.</p>",
+        "en": "<p><small>This page only counts how often it is opened and which files are taken. No cookies, nothing about you.</small></p>",
+    }
+    for lang, note in notes.items():
+        page = page.replace(f"<!--@COUNTER_NOTE:{lang}-->\n", note + "\n" if on else "")
+    url = html.escape(meta["project"].get("counter_url", ""), quote=True)
+    for name, tag in (("voithos", 'src="metritis.js"'), ("diy", 'src="../metritis.js" data-site="llm-hacker-diy" data-root="./"')):
+        page = page.replace(f"<!--@COUNTER:{name}-->\n", f'<script {tag} data-counter="{url}"></script>\n' if on else "")
+    return page
+
+
 def render_site(meta: dict) -> str:
     page = read_text(ROOT / "site" / "index.html")
     replacements = {
@@ -598,7 +613,7 @@ def render_site(meta: dict) -> str:
     }
     for key, value in replacements.items():
         page = page.replace(key, value)
-    return page
+    return with_counter(meta, page)
 
 
 def render_diy(meta: dict) -> str:
@@ -642,7 +657,7 @@ def render_diy(meta: dict) -> str:
         "@@REPO@@": meta["project"]["repository"],
     }.items():
         page = page.replace(key, value)
-    return page
+    return with_counter(meta, page)
 
 
 def write_site(meta: dict) -> Path:
@@ -654,6 +669,8 @@ def write_site(meta: dict) -> Path:
     (site / "index.html").write_text(render_site(meta), encoding="utf-8", newline="\n")
     (site / "voithos.js").write_text(
         "window.VOITHOS = " + json.dumps(one_click_text(meta), ensure_ascii=False) + ";\n", encoding="utf-8", newline="\n")
+    if meta["project"].get("counter_url"):
+        shutil.copy2(ROOT / "metritis/metritis.js", site / "metritis.js")
     shutil.copytree(ROOT / "site" / "fonts", site / "fonts")
     shutil.copy2(ROOT / "site" / "share.png", site / "share.png")
     shutil.copy2(ROOT / "assets/icon.svg", site / "icon.svg")

@@ -73,6 +73,8 @@ feedback_form_url = "https://docs.google.com/forms/d/e/1FAIpQLSepYUSMKtgl3Ky5v-a
 feedback_form_short = "https://forms.gle/uAfNunNpgK8AST2EA"
 # Επεξεργασία φόρμας: https://docs.google.com/forms/d/12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4/edit
 # Απαντήσεις (Sheet): https://docs.google.com/spreadsheets/d/12PJBnfKHHVKLZkKvAh45TxhiFK67jobLarIvFbz7phI/edit
+# Μετρητής επισκέψεων (metritis/). Κενό = η σελίδα δεν μετρά τίποτα.
+counter_url = ""
 authors = ["Αθανάσιος Βελέντζας", "Ιωάννης Θεοδώνης", "Νικόλαος Αλέξης"]
 license_content = "CC-BY-4.0"
 license_code = "MIT"

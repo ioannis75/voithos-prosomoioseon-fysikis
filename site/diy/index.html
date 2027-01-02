@@ -59,9 +59,9 @@ button{font:inherit;padding:10px 16px;margin:0 8px 10px 0;cursor:pointer}
 
 <h3>add it once</h3>
 <ul>
-<li><b>Claude</b>: get <a href="../downloads/@@CLAUDE_FILE@@" download>the file</a>. On a computer open <a href="https://claude.ai/plugins">claude.ai/plugins</a>, Add, Upload plugin.</li>
-<li><b>Gemini</b>: get <a href="../downloads/@@GEMINI_FILE@@" download>the file</a>. On a computer open <a href="https://gemini.google.com/app">gemini.google.com</a>, Customize, Skills, Create, Upload. <small>Personal account, 18 or over.</small></li>
-<li><b>ChatGPT</b>: get <a href="../downloads/@@CHATGPT_FILE@@" download>the file</a>. Plugins, Upload Plugin. <small>Not every account has it.</small></li>
+<li><b>Claude</b>: get <a href="../downloads/@@CLAUDE_FILE@@" data-count="/ph" download>the file</a>. On a computer open <a href="https://claude.ai/plugins">claude.ai/plugins</a>, Add, Upload plugin.</li>
+<li><b>Gemini</b>: get <a href="../downloads/@@GEMINI_FILE@@" data-count="/ph" download>the file</a>. On a computer open <a href="https://gemini.google.com/app">gemini.google.com</a>, Customize, Skills, Create, Upload. <small>Personal account, 18 or over.</small></li>
+<li><b>ChatGPT</b>: get <a href="../downloads/@@CHATGPT_FILE@@" data-count="/ph" download>the file</a>. Plugins, Upload Plugin. <small>Not every account has it.</small></li>
 </ul>
 
 <h3>then, in any new chat</h3>
@@ -91,7 +91,7 @@ Stop and say so if it is not safe to ride.</textarea>
 <h3>your file</h3>
 <pre id="out"></pre>
 <p><button type="button" id="save">Save SKILL.md</button><button type="button" id="copy">Copy</button> <span id="say" role="status"></span></p>
-<p><small>The last line makes the AI check itself. Keep it. Nothing you type here leaves your browser, and nothing is listed here unless you ask us.</small></p>
+<p><small>The last line makes the AI check itself. Keep it. What you type here stays in your browser, and nothing is listed here unless you ask us.</small></p>
 <p><a href="#">everything</a></p>
 </section>
 
@@ -109,7 +109,9 @@ Stop and say so if it is not safe to ride.</textarea>
 
 <hr>
 <p><small>Read a skill before you add it. It is plain text that tells your AI what to do. This site is by Ioannis Theodonis and has no connection with Anthropic, Google or OpenAI.</small></p>
+<!--@COUNTER_NOTE:en-->
 </main>
+<!--@COUNTER:diy-->
 <script>
 {
   const $ = id => document.getElementById(id), fields = ["name", "what", "how", "tags"];

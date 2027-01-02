@@ -162,6 +162,16 @@ class FrontPage(unittest.TestCase):
         self.assertNotRegex(page, r"@@[A-Z_]+@@|<!--@")
         self.assertIn('href="diy/"', build.render_site(meta))
 
+    def test_counter_only_when_it_has_an_address_and_then_the_page_says_so(self):
+        import copy
+        meta = copy.deepcopy(build.load_metadata())
+        for url in ("", "https://example.test/exec"):
+            meta["project"]["counter_url"] = url
+            for page, note in ((build.render_site(meta), "χωρίς cookies"), (build.render_diy(meta), "No cookies")):
+                self.assertEqual("metritis.js" in page, bool(url))
+                self.assertEqual(note in page, bool(url))
+                self.assertNotIn("@COUNTER", page)
+
     def test_self_check_reaches_every_text(self):
         meta = build.load_metadata()
         for text in (build.skill_body(meta), build.one_click_text(meta), build.universal_prompt(meta), build.custom_gpt_instructions(meta)):

@@ -51,10 +51,10 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
 
 <p id="again" class="say" hidden></p>
 <p class="llms">
-<a class="btn" data-llm="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
-<a class="btn" data-llm="Claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
-<a class="btn" data-llm="Gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
-<button class="btn alt" type="button" data-llm="">Άλλο</button>
+<a class="btn" data-llm="ChatGPT" data-count="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+<a class="btn" data-llm="Claude" data-count="Claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+<a class="btn" data-llm="Gemini" data-count="Gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+<button class="btn alt" type="button" data-llm="" data-count="άλλο">Άλλο</button>
 </p>
 <p id="st" class="muted" role="status"></p>
 <!--@DEMO-->
@@ -62,7 +62,7 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
 <li><b>Πατήστε ChatGPT, Claude ή Gemini.</b> Ανοίγει μόνο του, και ο βοηθός έχει ήδη αντιγραφεί.</li>
 <li><b>Επικόλληση και Enter.</b> Ctrl+V, σε Mac ⌘V, σε κινητό παρατεταμένο πάτημα.</li>
 <li><b>Πείτε του τι θέλετε.</b> Θα σας κάνει λίγες ερωτήσεις, θα φτιάξει μια πρώτη έκδοση και θα τη διορθώσετε μαζί. Έχει οδηγία να ελέγχει πρώτα μόνος του τρεις τιμές και να σας τις δείχνει.</li>
-<li><b>Πείτε μας πώς πήγε.</b> Σε μια <a href="@@FORM@@" target="_blank" rel="noopener">ανώνυμη φόρμα</a>, περίπου 3 λεπτά.</li>
+<li><b>Πείτε μας πώς πήγε.</b> Σε μια <a data-count="φόρμα" href="@@FORM@@" target="_blank" rel="noopener">ανώνυμη φόρμα</a>, περίπου 3 λεπτά.</li>
 <li><b>Την επόμενη φορά γράψτε μόνο /ph.</b> Τον προσθέτετε μία φορά στο AI σας και μένει εκεί. <a href="#ph">Δείτε πώς</a>.</li>
 </ol>
 
@@ -106,7 +106,7 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
 
 <h2>Πείτε μας τη γνώμη σας</h2>
 <p>Αφού τον δοκιμάσετε, συμπληρώστε την ανώνυμη φόρμα. Παίρνει περίπου 3 λεπτά. Μας βοηθά το ίδιο κι αν κάτι δεν δούλεψε. Τα συνολικά αποτελέσματα θα παρουσιαστούν στο συνέδριο ΕΝΕΦΕΤ 2027.</p>
-<p><a class="btn alt" href="@@FORM@@" target="_blank" rel="noopener">Άνοιγμα φόρμας</a></p>
+<p><a class="btn alt" data-count="φόρμα" href="@@FORM@@" target="_blank" rel="noopener">Άνοιγμα φόρμας</a></p>
 
 <h2>Για προχωρημένους</h2>
 <details><summary>Λήψη αρχείου και άλλοι τρόποι</summary>
@@ -119,8 +119,10 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
 <p>Έκδοση @@VERSION@@. @@CONTACTS@@. ΣΕΜΦΕ, Εθνικό Μετσόβιο Πολυτεχνείο.</p>
 <p>Η τεχνητή νοημοσύνη κάνει λάθη. Ελέγξτε κάθε προσομοίωση πριν τη δείξετε. Ελέγξτε και τα όρια της ύλης που σας λέει.</p>
 <p>Ελεύθερη χρήση με αναφορά (CC BY 4.0). <a href="@@REPO@@">Κώδικας και παλιότερες εκδόσεις</a></p>
+<!--@COUNTER_NOTE:el-->
 </footer>
 <script src="voithos.js"></script>
+<!--@COUNTER:voithos-->
 <script>
 (() => {
   const st = document.getElementById("st");
