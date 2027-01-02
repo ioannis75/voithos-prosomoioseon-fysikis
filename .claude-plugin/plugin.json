@@ -1,6 +1,6 @@
 {
-  "name": "voithos-prosomoioseon-fysikis",
-  "displayName": "Βοηθός Προσομοιώσεων Φυσικής",
+  "name": "physics-simulation-assistant",
+  "displayName": "Physics Simulation Assistant",
   "version": "1.2.0",
   "description": "Physics simulations, virtual labs and worksheets, in your language. Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
   "author": {

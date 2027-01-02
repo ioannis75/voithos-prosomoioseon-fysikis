@@ -1,4 +1,6 @@
-# Βοηθός Προσομοιώσεων και Εικονικών Πειραμάτων Φυσικής
+# Physics Simulation Assistant
+
+**Βοηθός Προσομοιώσεων και Εικονικών Πειραμάτων Φυσικής**
 
 **Τρέχουσα έκδοση: 1.2.0.** Αντικαθιστά όλους τους προηγούμενους βοηθούς. Δείτε την [καταγραφή εκδόσεων](docs/EKDOSEIS.md).
 
@@ -12,15 +14,15 @@
 
 **Για εκπαιδευτικούς:** η αρχική σελίδα **https://ioannis75.github.io/voithos-prosomoioseon-fysikis/** έχει τον βοηθό για κάθε LLM, σύντομες οδηγίες, τη φόρμα ανατροφοδότησης και την πινακοθήκη προσομοιώσεων.
 
-Για μόνιμη εγκατάσταση υπάρχουν πακέτα. Κατεβαίνουν από το τέλος της σελίδας, στο «Την επόμενη φορά, μόνο /ph» και στο «Λήψη αρχείου και άλλοι τρόποι»:
+Για μόνιμη εγκατάσταση υπάρχουν πακέτα. Κατεβαίνουν από το τέλος της σελίδας, στο «Την επόμενη φορά, χωρίς επικόλληση» και στο «Λήψη αρχείου και άλλοι τρόποι»:
 
 | Χρησιμοποιώ… | Κατεβάζω | Οδηγίες |
 |---|---|---|
 | Οποιοδήποτε chat AI (και δωρεάν) | `…-1.2.0.md` | [επικόλληση](platforms/universal-prompt/ODIGIES_EL.md) |
 | ChatGPT με «Upload Plugin» | `…-chatgpt-plugin.zip` | [plugin](platforms/chatgpt-plugin/README_EL.md) |
 | ChatGPT Custom GPT / Project | `…-custom-gpt.zip` | [GPT](platforms/custom-gpt/ODIGIES_EL.md) |
-| Claude | `physics-helper.plugin` | [plugin](platforms/claude-plugin/ODIGIES_EL.md), μετά γράφετε `/ph` |
-| Gemini | `…-gemini-skill.zip` | [skill](platforms/gemini-skill/ODIGIES_EL.md), μετά γράφετε `/ph` |
+| Claude | `physics-simulation-assistant.skill` | [skill](platforms/agent-skill/ODIGIES_EL.md), μετά γράφετε `/physics-simulation-assistant` |
+| Gemini | `…-gemini-skill.zip` | [skill](platforms/gemini-skill/ODIGIES_EL.md), μετά γράφετε `/physics-simulation-assistant` |
 | Gemini με σχολικό ή επαγγελματικό λογαριασμό | `…-gemini-gem.zip` | [Gem](platforms/gemini-gem/ODIGIES_EL.md) |
 | Claude Code, Codex, Copilot, Gemini CLI | `…-agent-skill.zip` | [skill](platforms/agent-skill/ODIGIES_EL.md) |
 | Τοπικό μοντέλο (Ollama κ.ά.) | `…-ollama.zip` | [τοπικά](platforms/ollama/ODIGIES_EL.md) |
@@ -30,7 +32,7 @@
 ## Πώς είναι οργανωμένο
 
 ```
-skills/physics-simulation-designer/   ← ΤΟ περιεχόμενο του βοηθού (μοναδική πηγή)
+skills/physics-simulation-assistant/   ← ΤΟ περιεχόμενο του βοηθού (μοναδική πηγή)
   SKILL.md                              Πρωτόκολλο 2.0 (ανοιχτό πρότυπο Agent Skills)
   references/quality-checklist.md       λίστα ποιοτικού ελέγχου (τη διαβάζει ο βοηθός)
   references/eidi-xrisis.md             είδη χρήσης, κάρτα μοντέλου, μέθοδοι

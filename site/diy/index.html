@@ -16,7 +16,7 @@ main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
 h1{font-size:30px;line-height:1.15;margin:0 0 4px}h1 a{color:inherit;text-decoration:none}
 h2{font-size:22px;line-height:1.25;margin:30px 0 8px}h3{font-size:18px;margin:22px 0 4px}
 p{margin:0 0 12px}ul,ol{margin:0 0 14px;padding-left:22px}li{margin:9px 0}
-a{overflow-wrap:anywhere}.tags a{display:inline-block;padding:5px 0}
+a,code,h2{overflow-wrap:anywhere}.tags a{display:inline-block;padding:5px 0}
 .in{white-space:nowrap}.tags .in{margin-right:14px}
 .skills{list-style:none;padding:0}.skills li{display:flex;gap:12px;align-items:center}.skills img,.skills i{flex:none;width:36px;height:36px;border-radius:8px}.skills i{border:2px dashed GrayText}
 small{font-size:15px;opacity:.78}
@@ -41,10 +41,10 @@ button{font:inherit;padding:10px 16px;margin:0 8px 10px 0;cursor:pointer}
 <div id="home">
 <h2>skills</h2>
 <ul class="skills">
-<li><img src="../icon.svg" width="36" height="36" alt=""><span><a href="#ph"><b>/ph</b></a> physics. Turns a thing you can touch into a simulation.</span></li>
+<li><img src="../icon.svg" width="36" height="36" alt=""><span><a href="#ph"><b>/@@SKILL@@</b></a> Turns a thing you can touch into a simulation.</span></li>
 <li><i></i><span><a href="#make"><b>/yours</b></a> write one in a minute.</span></li>
 </ul>
-<h2>try /ph on</h2>
+<h2>try it on</h2>
 <ul>
 <!--@THINGS-->
 </ul>
@@ -54,7 +54,7 @@ button{font:inherit;padding:10px 16px;margin:0 8px 10px 0;cursor:pointer}
 </div>
 
 <section id="ph">
-<h2 class="who"><img src="../icon.svg" width="56" height="56" alt="">/ph physics</h2>
+<h2 class="who"><img src="../icon.svg" width="56" height="56" alt=""><span>/@@SKILL@@</span></h2>
 <p>Say what you want to show. It asks a few questions and builds one page that runs in any browser. Then it checks three values by a second calculation and tells you what it could not check.</p>
 
 <h3>add it once</h3>
@@ -65,8 +65,8 @@ button{font:inherit;padding:10px 16px;margin:0 8px 10px 0;cursor:pointer}
 </ul>
 
 <h3>then, in any new chat</h3>
-<p class="cmd"><code>/ph #coffee</code></p>
-<p>Any thing, any words, your language. In ChatGPT type <b>@</b> instead of /, in some Gemini accounts too.</p>
+<p class="cmd"><code>/@@SKILL@@ #coffee</code></p>
+<p>Type / and the first letters, then pick it from the list. Any thing, any words, your language. In ChatGPT type <b>@</b> and pick @@NAME@@. In some Gemini accounts it is @ too.</p>
 
 <h3>any country</h3>
 <p>For school it looks up your country's official curriculum and gives you the link, or asks you for it. <a href="#greece">#greece</a> is the worked example: its 2026-27 school curriculum is built in.</p>
@@ -79,7 +79,7 @@ button{font:inherit;padding:10px 16px;margin:0 8px 10px 0;cursor:pointer}
 
 <section id="make">
 <h2>/yours</h2>
-<p>A skill is one text file that tells your AI how to do one job. Fill this in, save the file, add it like <a href="#ph">/ph</a>.</p>
+<p>A skill is one text file that tells your AI how to do one job. Fill this in, save the file, add it like <a href="#ph">the physics one</a>.</p>
 <form id="f">
 <label for="name">Name, what you will type after /</label><input id="name" maxlength="64" autocomplete="off" spellcheck="false" value="bike-fix">
 <label for="what">What it does</label><input id="what" maxlength="300" autocomplete="off" value="Finds what is wrong with my bike from a sound or a photo.">
@@ -99,7 +99,7 @@ Stop and say so if it is not safe to ride.</textarea>
 <h2>#country</h2>
 <ul>
 <li>Teaching in Greece? The 2026-27 school physics curriculum is already inside. <span class="in"><a href="../">open the Greek page</a></span></li>
-<li>Anywhere else: type <code>/ph</code> with your class and topic, in your language. It looks up your official curriculum.</li>
+<li>Anywhere else: type <code>/@@SKILL@@</code> with your class and topic, in your language. It looks up your official curriculum.</li>
 <li>Want your country built in like Greece? <a href="@@REPO@@/issues">Tell us</a>, with a link to the official curriculum.</li>
 </ul>
 <p>goes with <a href="#greece">#greece</a> <a href="#school">#school</a></p>

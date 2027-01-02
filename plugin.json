@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "voithos-prosomoioseon-fysikis",
+  "name": "physics-simulation-assistant",
   "version": "1.2.0",
   "description": "Physics simulations, virtual labs and worksheets, in your language. Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
   "keywords": [
@@ -12,8 +12,8 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Βοηθός Προσομοιώσεων Φυσικής",
-        "shortDescription": "Προσομοιώσεις Φυσικής",
+        "displayName": "Physics Simulation Assistant",
+        "shortDescription": "Βοηθός Προσομοιώσεων Φυσικής",
         "longDescription": "Οι παραπάνω προτάσεις είναι ενδεικτικά παραδείγματα. Μπορείτε να γράψετε τη δική σας ιδέα για προσομοίωση ή εικονικό πείραμα Φυσικής, αναφέροντας θέμα, τάξη και διδακτικούς στόχους. Ο βοηθός γνωρίζει την ύλη Γυμνασίου και Γενικού Λυκείου 2026-27 και σας καθοδηγεί στον σχεδιασμό, τη δημιουργία και τη βελτίωση της εφαρμογής.",
         "category": "Education",
         "defaultPrompt": [

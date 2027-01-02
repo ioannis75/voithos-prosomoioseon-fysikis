@@ -22,10 +22,10 @@ status = "untested"
 evidence = ""
 
 [channels.claude-plugin]
-title = "Claude: plugin με εικονίδιο"
+title = "Claude: plugin για τον δημόσιο κατάλογο"
 package = "claude-plugin"
 status = "untested"
-evidence = "Ανέβηκε και εμφανίζεται με /ph σε λογαριασμό Team στις 2/1/2027. Τα σενάρια αποδοχής δεν έχουν τρέξει."
+evidence = "Ανέβηκε σε λογαριασμό Team στις 2/1/2027, με το προηγούμενο όνομα. Τα σενάρια αποδοχής δεν έχουν τρέξει."
 
 [channels.gemini-skill]
 title = "Gemini: skill (προσωπικός λογαριασμός, 18+)"

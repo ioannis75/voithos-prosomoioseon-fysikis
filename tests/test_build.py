@@ -139,15 +139,38 @@ class FrontPage(unittest.TestCase):
             self.assertIn(f'data-ph="{name}"', page)
 
     def test_skill_packages_have_the_shape_each_llm_asks(self):
-        """Claude: φάκελος του skill, ή plugin με .claude-plugin/ στη ρίζα. Gemini: SKILL.md στη ρίζα."""
+        """Claude: ένας φάκελος με το όνομα του skill, ή plugin με .claude-plugin/ στη ρίζα. Gemini: SKILL.md στη ρίζα."""
         meta = build.load_metadata()
         self.assertIn("SKILL.md", build.pkg_gemini_skill(meta))
+        skill = zipfile.ZipFile(build.write_site(meta) / "downloads" / build.reuse_file(meta, "agent-skill")).namelist()
+        self.assertEqual([n for n in skill if n.endswith("SKILL.md")], [f'{meta["skill"]["name"]}/SKILL.md'])
+        self.assertEqual({n.split("/")[0] for n in skill}, {meta["skill"]["name"]})
         plugin = build.pkg_claude_plugin(meta)
         manifest = json.loads(plugin[".claude-plugin/plugin.json"])
         self.assertIn(manifest["icon"].removeprefix("./"), plugin)
         self.assertIn(f'skills/{meta["skill"]["name"]}/SKILL.md', plugin)
         # Γράφοντας /ph πρέπει να βρίσκεται.
         self.assertTrue(meta["skill"]["name"].startswith("ph"))
+
+    def test_one_name_everywhere(self):
+        """Το ίδιο όνομα σε κάθε πακέτο και σελίδα, και κανένα από τα παλιά. Οι δημιουργοί μέσα σε κάθε skill."""
+        meta = build.load_metadata()
+        name, title = meta["skill"]["name"], meta["plugin"]["display_name"]
+        self.assertEqual(name, meta["plugin"]["name"])
+        self.assertEqual(name, title.lower().replace(" ", "-"))
+        for text in build.manifests(meta).values():
+            self.assertNotRegex(text, r'"displayName": "(?!%s")' % title)
+        texts = {"σελίδα": build.render_site(meta), "άλλη σελίδα": build.render_diy(meta), "κουμπί": build.one_click_text(meta)}
+        for channel, builder in build.PACKAGES.items():
+            files = builder(meta)
+            texts[channel] = "\n".join([*files, *(d.decode() for n, d in files.items() if not n.endswith(".png"))])
+            if any(n.endswith("SKILL.md") for n in files):
+                for author in meta["project"]["authors"]:
+                    self.assertIn(author, texts[channel], channel)
+        for where, text in texts.items():
+            with self.subTest(where=where):
+                self.assertIn(title, text)
+                self.assertNotRegex(text, r"physics-simulation-designer|physics-helper|(?<!ioannis75/)(?<!github\.io/)voithos-prosomoioseon-fysikis")
 
     def test_other_site_connects_every_tag(self):
         """LLM hacker DIY: κάθε #ετικέτα έχει σελίδα και κάθε αρχείο που δίνει υπάρχει."""

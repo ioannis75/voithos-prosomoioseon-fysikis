@@ -359,9 +359,9 @@ def zip_bytes(files: Files) -> bytes:
 
 
 def reuse_file(meta: dict, channel: str) -> str:
-    """Όνομα λήψης για το «Την επόμενη φορά, μόνο /ph». Για το Claude με κατάληξη .plugin:
+    """Όνομα λήψης για το «Την επόμενη φορά, χωρίς επικόλληση». Για το Claude με κατάληξη .skill:
     ο Safari αποσυμπιέζει μόνος του τα .zip."""
-    return meta["plugin"]["claude_file"] if channel == "claude-plugin" else package_name(meta, channel)
+    return meta["plugin"]["claude_file"] if channel == "agent-skill" else package_name(meta, channel)
 
 
 def package_name(meta: dict, channel: str) -> str:
@@ -391,9 +391,9 @@ def write_dist(meta: dict) -> list[Path]:
         out = dist / package_name(meta, channel)
         out.write_bytes(zip_bytes(builder(meta)))
         written.append(out)
-    plugin = dist / reuse_file(meta, "claude-plugin")
-    plugin.write_bytes(zip_bytes(pkg_claude_plugin(meta)))
-    written.append(plugin)
+    skill = dist / reuse_file(meta, "agent-skill")
+    skill.write_bytes(zip_bytes(pkg_agent_skill(meta)))
+    written.append(skill)
     # Το γενικό prompt και σκέτο, για άμεση λήψη και επικόλληση.
     flat = dist / prompt_file_name(meta)
     flat.write_text(universal_prompt(meta), encoding="utf-8", newline="\n")
@@ -406,8 +406,16 @@ def write_dist(meta: dict) -> list[Path]:
 
 
 # ---------------------------------------------------------------- αρχική σελίδα
+def with_names(meta: dict, text: str) -> str:
+    """Το όνομα γράφεται μόνο στο metadata.toml. Έτσι είναι το ίδιο σε κάθε σελίδα."""
+    for key, value in {"@@SKILL@@": meta["skill"]["name"], "@@NAME@@": meta["plugin"]["display_name"],
+                       "@@SUBTITLE@@": meta["plugin"]["short_description"]}.items():
+        text = text.replace(key, value)
+    return text
+
+
 def load_llms() -> list[dict]:
-    return tomllib.loads(read_text(ROOT / "platforms" / "llms.toml"))["llm"]
+    return tomllib.loads(with_names(load_metadata(), read_text(ROOT / "platforms" / "llms.toml")))["llm"]
 
 
 def load_gallery(include_hidden: bool = False) -> list[dict]:
@@ -430,7 +438,7 @@ def inline_md(text: str) -> str:
 
 
 def render_reuse(meta: dict) -> str:
-    """«Την επόμενη φορά γράψτε μόνο /ph»: μία φορά και μετά κάθε φορά, ανά LLM."""
+    """«Την επόμενη φορά, χωρίς επικόλληση»: μία φορά και μετά κάθε φορά, ανά LLM."""
     out = []
     for llm in load_llms():
         r = llm.get("reuse")
@@ -529,7 +537,7 @@ def render_cards(items: list[dict]) -> str:
 
 
 # ---------------------------------------------------------------- μηχανές αναζήτησης και κοινοποίηση
-SITE_TITLE = "Βοηθός Προσομοιώσεων Φυσικής: εικονικά εργαστήρια με ChatGPT, Claude ή Gemini"
+SITE_TITLE = "Physics Simulation Assistant: Βοηθός Προσομοιώσεων Φυσικής με ChatGPT, Claude ή Gemini"
 SITE_DESCRIPTION = ("Φτιάξτε δωρεάν προσομοιώσεις και εικονικά πειράματα Φυσικής για Γυμνάσιο, Λύκειο και "
                     "πανεπιστήμιο, με το ChatGPT, το Claude ή το Gemini. Χωρίς προγραμματισμό. Από τη ΣΕΜΦΕ του ΕΜΠ.")
 
@@ -593,7 +601,7 @@ def with_counter(meta: dict, page: str) -> str:
 
 
 def render_site(meta: dict) -> str:
-    page = read_text(ROOT / "site" / "index.html")
+    page = with_names(meta, read_text(ROOT / "site" / "index.html"))
     replacements = {
         "<!--@HEAD-->": f"<title>{html.escape(SITE_TITLE)}</title>\n"
                         '<link rel="icon" href="icon.svg" type="image/svg+xml">\n'
@@ -619,7 +627,7 @@ def render_site(meta: dict) -> str:
 def render_diy(meta: dict) -> str:
     """Η «άλλη σελίδα» (site/diy/): κάθε ετικέτα μαζεύει μόνη της ό,τι την έχει, όπως τα hashtags."""
     things = tomllib.loads(read_text(ROOT / "site/diy/list.toml"))["thing"]
-    page = read_text(ROOT / "site/diy/index.html")
+    page = with_names(meta, read_text(ROOT / "site/diy/index.html"))
     own = set(re.findall(r'<section id="([^"]+)"', page))
     a = lambda tag: f'<a href="#{tag}">#{tag}</a>'
     tags_of = lambda t: [t["tag"], *t["tags"]]
@@ -643,7 +651,7 @@ def render_diy(meta: dict) -> str:
         with_it = [t for t in things if tag in tags_of(t)]
         near = [x for x in dict.fromkeys(x for t in with_it for x in tags_of(t)) if x != tag]
         pages.append(f'<section id="{tag}">\n<h2>#{tag}</h2>\n<ul>{"".join(map(row, with_it))}</ul>\n'
-                     f'<p>make your own, in your AI:</p>\n<p class="cmd"><code>/ph #{tag}</code></p>\n<p><small>First time? <a href="#ph">Add /ph</a>.</small></p>\n'
+                     f'<p>make your own, in your AI:</p>\n<p class="cmd"><code>/{meta["skill"]["name"]} #{tag}</code></p>\n<p><small>First time? <a href="#ph">Add it to your AI</a>.</small></p>\n'
                      f'<p>goes with {" ".join(map(a, near))}</p>\n<p><a href="#">everything</a></p>\n</section>')
     count = lambda tag: sum(tag in tags_of(t) for t in things)
     for key, value in {
@@ -651,7 +659,7 @@ def render_diy(meta: dict) -> str:
         "<!--@TAGS-->": " ".join(f'<span class="in">{a(t)}{f" {count(t)}" if count(t) > 1 else ""}</span>' for t in order),
         "<!--@PH_TAGS-->": " ".join(f'<span class="in">{a(t)}</span>' for t in order),
         "<!--@TAG_PAGES-->": "\n\n".join(pages),
-        "@@CLAUDE_FILE@@": reuse_file(meta, "claude-plugin"),
+        "@@CLAUDE_FILE@@": reuse_file(meta, "agent-skill"),
         "@@GEMINI_FILE@@": reuse_file(meta, "gemini-skill"),
         "@@CHATGPT_FILE@@": reuse_file(meta, "chatgpt-plugin"),
         "@@REPO@@": meta["project"]["repository"],
@@ -678,7 +686,7 @@ def write_site(meta: dict) -> Path:
     (site / "sitemap.xml").write_text(render_sitemap(meta), encoding="utf-8", newline="\n")
     for channel, builder in PACKAGES.items():
         (site / "downloads" / package_name(meta, channel)).write_bytes(zip_bytes(builder(meta)))
-    (site / "downloads" / reuse_file(meta, "claude-plugin")).write_bytes(zip_bytes(pkg_claude_plugin(meta)))
+    (site / "downloads" / reuse_file(meta, "agent-skill")).write_bytes(zip_bytes(pkg_agent_skill(meta)))
     (site / "diy").mkdir()
     (site / "diy/index.html").write_text(render_diy(meta), encoding="utf-8", newline="\n")
     (site / "downloads" / prompt_file_name(meta)).write_text(universal_prompt(meta), encoding="utf-8", newline="\n")

@@ -9,7 +9,7 @@ version = "1.2.0"
 [skill]
 # Πρέπει να ταυτίζεται με το όνομα του φακέλου skills/<name>/ και με το
 # `name:` στο frontmatter του SKILL.md (πρότυπο Agent Skills).
-name = "physics-simulation-designer"
+name = "physics-simulation-assistant"
 # Αρχεία του references/ που διαβάζει ο βοηθός κατά τη λειτουργία του και
 # ενσωματώνονται στα πακέτα που βασίζονται σε απλό κείμενο οδηγιών.
 runtime_references = [
@@ -23,23 +23,26 @@ runtime_references = [
 # Ενότητες του SKILL.md που στο Custom GPT μεταφέρονται στη Γνώση, λόγω του
 # ορίου των 8.000 χαρακτήρων στις οδηγίες. Παντού αλλού μένουν στη θέση τους.
 custom_gpt_moved_sections = ["Είδη δραστηριοτήτων", "Γραφήματα και δεδομένα", "Ποιοτικός έλεγχος", "Κριτήριο επιτυχίας"]
-# Αρχεία του references/ που είναι σενάρια δοκιμής για τους δημιουργούς.
+# Αρχεία του references/ που δεν είναι οδηγίες: σενάρια δοκιμής, δημιουργοί και άδεια.
 # Μένουν στο skill αλλά δεν μπαίνουν στις οδηγίες κειμένου.
-dev_references = ["test-scenarios.md"]
+dev_references = ["test-scenarios.md", "dimiourgoi.md"]
 
 [plugin]
-name = "voithos-prosomoioseon-fysikis"
+# Ένα όνομα παντού: physics-simulation-assistant όπου γράφεται εντολή, display_name όπου το βλέπει άνθρωπος.
+name = "physics-simulation-assistant"
 schema = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 description = "Physics simulations, virtual labs and worksheets, in your language. Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής."
 keywords = ["physics", "education", "simulations", "virtual-labs"]
-display_name = "Βοηθός Προσομοιώσεων Φυσικής"
-short_description = "Προσομοιώσεις Φυσικής"
+display_name = "Physics Simulation Assistant"
+# Ο ελληνικός υπότιτλος: στη σελίδα, στα πακέτα και κάτω από το όνομα στο ChatGPT.
+short_description = "Βοηθός Προσομοιώσεων Φυσικής"
 long_description = "Οι παραπάνω προτάσεις είναι ενδεικτικά παραδείγματα. Μπορείτε να γράψετε τη δική σας ιδέα για προσομοίωση ή εικονικό πείραμα Φυσικής, αναφέροντας θέμα, τάξη και διδακτικούς στόχους. Ο βοηθός γνωρίζει την ύλη Γυμνασίου και Γενικού Λυκείου 2026-27 και σας καθοδηγεί στον σχεδιασμό, τη δημιουργία και τη βελτίωση της εφαρμογής."
 category = "Education"
 # Το χρώμα του εικονιδίου (assets/icon.svg).
 brand_color = "#2450A6"
-# Το αρχείο που ανεβάζει κανείς στο Claude. Ίδιο περιεχόμενο με το πακέτο claude-plugin.
-claude_file = "physics-helper.plugin"
+# Το αρχείο που ανεβάζει κανείς στο Claude. Ίδιο περιεχόμενο με το πακέτο agent-skill.
+# Ως σκέτο skill, γιατί σε plugin το Claude βάζει και το όνομα του plugin μπροστά από την εντολή.
+claude_file = "physics-simulation-assistant.skill"
 # Οι τρεις προτάσεις έναρξης (conversation starters). Είναι ενδεικτικές.
 default_prompts = [
   "Θέλω προσομοίωση για την άνωση, Β΄ Γυμνασίου.",
