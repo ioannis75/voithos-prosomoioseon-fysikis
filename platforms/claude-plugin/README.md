@@ -1,6 +1,6 @@
 # Physics Simulation Assistant
 
-Type `/physics-simulation-assistant` in a new chat and say what you want to show: a virtual lab for a lesson, your own experiment, one idea for a talk, or the result of a paper. It asks a few questions, builds one HTML page, checks three values by a second calculation and tells you what it could not check.
+Type `/physics-simulation-assistant` in a new chat and say what you want to show: a virtual lab for a lesson, your own experiment, one idea for a talk, or the result of a paper. It asks a few questions and builds one HTML page. Say "check it" and it does a second calculation.
 
 It answers in your language. Greece is the worked example: the 2026-27 school curriculum is included. For any other country it looks for the official curriculum and gives you the link, or asks you for it.
 

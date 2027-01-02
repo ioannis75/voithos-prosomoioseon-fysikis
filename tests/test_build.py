@@ -223,10 +223,14 @@ class FrontPage(unittest.TestCase):
                 self.assertEqual(note in page, bool(url))
                 self.assertNotIn("@COUNTER", page)
 
-    def test_self_check_reaches_every_text(self):
+    def test_second_calculation_only_when_asked(self):
+        """Ο αυτόματος αυτοέλεγχος βγήκε, γιατί καθυστερούσε την παράδοση."""
         meta = build.load_metadata()
-        for text in (build.skill_body(meta), build.one_click_text(meta), build.universal_prompt(meta), build.custom_gpt_instructions(meta)):
-            self.assertIn("## Αυτοέλεγχος\n", text)
+        for text in (build.skill_body(meta), build.one_click_text(meta), build.universal_prompt(meta), build.custom_gpt_instructions(meta), build.render_site(meta)):
+            self.assertNotRegex(text, "(?i)αυτοέλεγχ|τρεις τιμές")
+        steps = build.reference(meta, "quality-checklist.md").split("## Όταν ζητηθεί έλεγχος\n")[1]
+        self.assertTrue(steps.startswith("Μόνο αν το ζητήσει ο χρήστης"))
+        self.assertIn("Σημεία ελέγχου βάλε μόνο αν τα ζητήσει ο χρήστης", build.reference(meta, "eidi-xrisis.md"))
 
 
 class CanBeShared(unittest.TestCase):

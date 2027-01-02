@@ -1,7 +1,7 @@
 {
   "name": "physics-simulation-assistant",
   "displayName": "Physics Simulation Assistant",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Physics simulations, virtual labs and worksheets, in your language. Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
   "author": {
     "name": "Αθανάσιος Βελέντζας, Ιωάννης Θεοδώνης, Νικόλαος Αλέξης"

@@ -1,4 +1,4 @@
-# Physics Simulation Assistant 1.3.0: plugin για ChatGPT
+# Physics Simulation Assistant 1.3.1: plugin για ChatGPT
 
 Βοηθός Προσομοιώσεων Φυσικής.
 

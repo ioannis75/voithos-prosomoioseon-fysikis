@@ -2,7 +2,7 @@
 
 **Βοηθός Προσομοιώσεων και Εικονικών Πειραμάτων Φυσικής**
 
-**Τρέχουσα έκδοση: 1.3.0.** Αντικαθιστά όλους τους προηγούμενους βοηθούς. Δείτε την [καταγραφή εκδόσεων](docs/EKDOSEIS.md).
+**Τρέχουσα έκδοση: 1.3.1.** Αντικαθιστά όλους τους προηγούμενους βοηθούς. Δείτε την [καταγραφή εκδόσεων](docs/EKDOSEIS.md).
 
 Ανοιχτός παιδαγωγικός βοηθός τεχνητής νοημοσύνης για εκπαιδευτικούς Φυσικής. Σχεδιάζει μαζί σας, φτιάχνει και ελέγχει **αυτοτελείς προσομοιώσεις HTML**, εικονικά πειράματα και φύλλα εργασίας. Δεν χρειάζονται γνώσεις προγραμματισμού.
 
@@ -18,7 +18,7 @@
 
 | Χρησιμοποιώ… | Κατεβάζω | Οδηγίες |
 |---|---|---|
-| Οποιοδήποτε chat AI (και δωρεάν) | `…-1.3.0.md` | [επικόλληση](platforms/universal-prompt/ODIGIES_EL.md) |
+| Οποιοδήποτε chat AI (και δωρεάν) | `…-1.3.1.md` | [επικόλληση](platforms/universal-prompt/ODIGIES_EL.md) |
 | ChatGPT με «Upload Plugin» | `…-chatgpt-plugin.zip` | [plugin](platforms/chatgpt-plugin/README_EL.md) |
 | ChatGPT Custom GPT / Project | `…-custom-gpt.zip` | [GPT](platforms/custom-gpt/ODIGIES_EL.md) |
 | Claude | `physics-simulation-assistant.skill` | [skill](platforms/agent-skill/ODIGIES_EL.md), μετά γράφετε `/physics-simulation-assistant` |
