@@ -157,7 +157,7 @@ def manifests(meta: dict) -> dict[str, str]:
     }
     root_plugin = {
         "$schema": p["schema"],
-        "name": p["name"],
+        "name": p["chatgpt_id"],
         "version": v,
         "description": p["description"],
         "keywords": p["keywords"],
@@ -165,7 +165,7 @@ def manifests(meta: dict) -> dict[str, str]:
     }
     codex_plugin = {
         "interface": {**interface, "developerName": p["developer_name"], "capabilities": []},
-        "name": p["name"],
+        "name": p["chatgpt_id"],
         "version": v,
         "description": p["description"],
         "author": {"name": p["author_name"]},
@@ -406,10 +406,14 @@ def write_dist(meta: dict) -> list[Path]:
 
 
 # ---------------------------------------------------------------- αρχική σελίδα
+def repo_name(meta: dict) -> str:
+    return meta["project"]["repository"].removeprefix("https://github.com/")
+
+
 def with_names(meta: dict, text: str) -> str:
     """Το όνομα γράφεται μόνο στο metadata.toml. Έτσι είναι το ίδιο σε κάθε σελίδα."""
     for key, value in {"@@SKILL@@": meta["skill"]["name"], "@@NAME@@": meta["plugin"]["display_name"],
-                       "@@SUBTITLE@@": meta["plugin"]["short_description"]}.items():
+                       "@@SUBTITLE@@": meta["plugin"]["short_description"], "@@REPO_NAME@@": repo_name(meta)}.items():
         text = text.replace(key, value)
     return text
 
@@ -437,6 +441,11 @@ def inline_md(text: str) -> str:
     return re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', out)
 
 
+def is_main_site(meta: dict) -> bool:
+    """Το «ενημερώνεται μόνος του» διαβάζει τον κλάδο main, οπότε δεν γράφεται στην προεπισκόπηση."""
+    return not meta["project"]["site_url"].endswith("/preview/")
+
+
 def render_reuse(meta: dict) -> str:
     """«Την επόμενη φορά, χωρίς επικόλληση»: μία φορά και μετά κάθε φορά, ανά LLM."""
     out = []
@@ -451,6 +460,7 @@ def render_reuse(meta: dict) -> str:
             f'<summary>{html.escape(llm["name"])}: γράφετε <code>{html.escape(r["sign"])}</code></summary>'
             f'<h3>Μία φορά</h3><ol>{"".join(f"<li>{s}</li>" for s in once)}</ol>'
             f'<h3>Κάθε φορά</h3><p>{inline_md(r["every"])}</p>'
+            f'<h3>Όταν βγει νεότερη έκδοση</h3><p>{inline_md(r["update"] + (" " + r["auto"] if r.get("auto") and is_main_site(meta) else ""))}</p>'
             f'<p class="muted">{inline_md(r["note"])}</p></details>'
         )
     return "\n".join(out)
@@ -488,10 +498,12 @@ def one_click_text(meta: dict) -> str:
     """
     folder = ROOT / "platforms/one-click"
     title, protocol = skill_body(meta).split("\n", 1)
-    # Η ενότητα αυτή παραπέμπει σε αρχεία που δεν υπάρχουν εδώ. Τη θέση της παίρνει το additions.md.
-    protocol, n = re.subn(r"(?ms)^## Είδος χρήσης και σχολική ύλη\n.*?(?=^## )", "", protocol)
-    if n != 1:
-        raise ValueError(f"SKILL.md: η ενότητα «Είδος χρήσης και σχολική ύλη» βρέθηκε {n} φορές")
+    # Η πρώτη παραπέμπει σε αρχεία που δεν υπάρχουν εδώ, και τη θέση της παίρνει το additions.md.
+    # Η δεύτερη περισσεύει: το κουμπί δίνει πάντα την τελευταία έκδοση.
+    for section in ("Είδος χρήσης και σχολική ύλη", "Νεότερη έκδοση"):
+        protocol, n = re.subn(rf"(?ms)^## {section}\n.*?(?=^## )", "", protocol)
+        if n != 1:
+            raise ValueError(f"SKILL.md: η ενότητα «{section}» βρέθηκε {n} φορές")
     additions = read_text(folder / "additions.md").replace("{form}", meta["project"]["feedback_form_short"])
     return "\n\n".join([title, read_text(folder / "header.md").strip(), protocol.strip(), additions.strip()]) + "\n"
 
@@ -659,6 +671,8 @@ def render_diy(meta: dict) -> str:
         "<!--@TAGS-->": " ".join(f'<span class="in">{a(t)}{f" {count(t)}" if count(t) > 1 else ""}</span>' for t in order),
         "<!--@PH_TAGS-->": " ".join(f'<span class="in">{a(t)}</span>' for t in order),
         "<!--@TAG_PAGES-->": "\n\n".join(pages),
+        "<!--@AUTO-->": (f' To let Claude update it by itself: Add, Add marketplace, <code>{repo_name(meta)}</code>, then turn on Sync automatically.'
+                         if is_main_site(meta) else ""),
         "@@CLAUDE_FILE@@": reuse_file(meta, "agent-skill"),
         "@@GEMINI_FILE@@": reuse_file(meta, "gemini-skill"),
         "@@CHATGPT_FILE@@": reuse_file(meta, "chatgpt-plugin"),
@@ -666,6 +680,28 @@ def render_diy(meta: dict) -> str:
     }.items():
         page = page.replace(key, value)
     return with_counter(meta, page)
+
+
+def render_version(meta: dict) -> str:
+    """Η σελίδα που διαβάζει ο εγκατεστημένος βοηθός για να δει αν βγήκε νεότερη έκδοση."""
+    title = f'{meta["plugin"]["display_name"]} {meta["version"]}'
+    return f"""<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{title}</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>body{{max-width:640px;margin:0 auto;padding:40px 20px;font:18px/1.6 system-ui,sans-serif;color:#1b2a41;background:#fff}}h1{{font-size:28px;line-height:1.2}}a{{color:#2450a6}}</style>
+</head>
+<body>
+<h1>{title}</h1>
+<p>Αυτή είναι η τελευταία έκδοση. <a href="../#ph">Πώς ενημερώνετε τον δικό σας</a> · <a href="{meta["project"]["repository"]}/blob/main/CHANGELOG.md">Τι άλλαξε</a></p>
+<p lang="en">This is the latest version. <a href="../diy/#ph">How to update yours</a></p>
+</body>
+</html>
+"""
 
 
 def write_site(meta: dict) -> Path:
@@ -687,6 +723,8 @@ def write_site(meta: dict) -> Path:
     for channel, builder in PACKAGES.items():
         (site / "downloads" / package_name(meta, channel)).write_bytes(zip_bytes(builder(meta)))
     (site / "downloads" / reuse_file(meta, "agent-skill")).write_bytes(zip_bytes(pkg_agent_skill(meta)))
+    (site / "ekdosi").mkdir()
+    (site / "ekdosi/index.html").write_text(render_version(meta), encoding="utf-8", newline="\n")
     (site / "diy").mkdir()
     (site / "diy/index.html").write_text(render_diy(meta), encoding="utf-8", newline="\n")
     (site / "downloads" / prompt_file_name(meta)).write_text(universal_prompt(meta), encoding="utf-8", newline="\n")

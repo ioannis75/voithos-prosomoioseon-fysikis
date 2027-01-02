@@ -8,7 +8,7 @@ It answers in your language. Greece is the worked example: the 2026-27 school cu
 
 ## Data
 
-It contains only text instructions. It runs no program of its own, connects to no service and sends nothing anywhere. Do not write pupils' personal details in the chat. Check every simulation before you show it in class.
+It contains only text instructions. It runs no program of its own and sends nothing anywhere. If your AI can open web pages, it reads one page of ours to see whether there is a newer version. Do not write pupils' personal details in the chat. Check every simulation before you show it in class.
 
 ## Authors
 

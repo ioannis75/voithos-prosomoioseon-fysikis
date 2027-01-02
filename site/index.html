@@ -71,6 +71,7 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
 <p>Με επικόλληση ο βοηθός υπάρχει σε μία συνομιλία. Αν τον προσθέσετε <b>μία φορά</b> στο AI σας, μένει εκεί. Σε κάθε νέα συνομιλία γράφετε <code>/@@SKILL@@</code>. Αρκούν τα πρώτα γράμματα, εμφανίζεται και τον διαλέγετε.</p>
 <p class="slash" role="img" aria-label="Στο πλαίσιο της συνομιλίας είναι γραμμένο /ph και από πάνω εμφανίζεται η επιλογή @@SKILL@@."><span class="menu"><b>@@SKILL@@</b></span><span class="typed">/ph</span></p>
 <!--@REUSE-->
+<p class="muted">Όταν βγει νεότερη έκδοση, σας το λέει αυτή η σελίδα, και ο ίδιος ο βοηθός αν το AI σας ανοίγει σελίδες. Με επικόλληση παίρνετε πάντα την τελευταία.</p>
 <p class="muted">Σε άλλο AI, ή αν κάτι δεν το βρίσκετε, η επικόλληση δουλεύει πάντα. Τα ονόματα των μενού είναι από την αγγλική έκδοση και αλλάζουν. Γράψτε μας αν κολλήσετε.</p>
 <p><a href="diy/">Κι άλλα skills και LLM hacks</a> <span class="muted">στην άλλη σελίδα του Ι. Θεοδώνη, στα αγγλικά</span></p>
 
@@ -131,11 +132,21 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
   const steps = n => document.querySelector(`[data-ph="${n}"]`);
   const remember = n => { try { localStorage.setItem("voithos-ai", n); } catch {} };
   const link = text => Object.assign(document.createElement("a"), { href: "#ph", textContent: text });
+  // Και ποια έκδοση κατέβασε για κάθε AI. Μέσα στο ίδιο το AI η σελίδα δεν μπορεί να κοιτάξει.
+  const LATEST = "@@VERSION@@", older = v => v.localeCompare(LATEST, undefined, { numeric: true }) < 0;
+  let took = {}; try { took = JSON.parse(localStorage.getItem("voithos-ekdosi")) || {}; } catch {}
+  document.querySelectorAll("[data-ph] a[download]").forEach(a => a.addEventListener("click", () => {
+    took[a.closest("[data-ph]").dataset.ph] = LATEST;
+    try { localStorage.setItem("voithos-ekdosi", JSON.stringify(took)); } catch {}
+  }));
+  const newer = n => `Για το ${n} έχετε κατεβάσει την ${took[n]}. Βγήκε νεότερη, η ${LATEST}. `;
   let last = ""; try { last = localStorage.getItem("voithos-ai") || ""; } catch {}
   if (/^(ChatGPT|Claude|Gemini)$/.test(last) && steps(last)) {
-    const p = document.getElementById("again");
+    const p = document.getElementById("again"), { sign } = steps(last).dataset;
     steps(last).open = true;
-    p.append(`Ξανά εδώ; Προσθέστε τον βοηθό μία φορά στο ${last} και μετά γράφετε μόνο ${steps(last).dataset.sign}. `, link("Δείτε πώς"));
+    if (!took[last]) p.append(`Ξανά εδώ; Προσθέστε τον βοηθό μία φορά στο ${last} και μετά γράφετε μόνο ${sign}. `, link("Δείτε πώς"));
+    else if (older(took[last])) p.append(newer(last), link("Πώς την ενημερώνετε"));
+    else p.append(`Για το ${last} έχετε την τελευταία έκδοση, ${LATEST}. Σε νέα συνομιλία γράψτε ${sign}.`);
     p.hidden = false;
   }
   // Σύγχρονη αντιγραφή, πριν ανοίξει η νέα καρτέλα και χαθεί η εστίαση.
@@ -149,7 +160,7 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
   };
   document.querySelectorAll("[data-llm]").forEach(b => b.addEventListener("click", e => {
     const n = b.dataset.llm, t = window.VOITHOS;
-    const done = () => { st.textContent = "Αντιγράφηκε." + (n ? " Κάντε επικόλληση στο " + n + "." : " Κάντε επικόλληση σε νέα συνομιλία, σε όποιο AI χρησιμοποιείτε."); if (n && steps(n)) { remember(n); steps(n).open = true; st.append(" ", link("Την επόμενη φορά χωρίς επικόλληση")); } };
+    const done = () => { st.textContent = `Αντιγράφηκε η τελευταία έκδοση, ${LATEST}.` + (n ? " Κάντε επικόλληση στο " + n + "." : " Κάντε επικόλληση σε νέα συνομιλία, σε όποιο AI χρησιμοποιείτε."); if (n && steps(n)) { remember(n); steps(n).open = true; if (!took[n]) st.append(" ", link("Την επόμενη φορά χωρίς επικόλληση")); else if (n !== last && older(took[n])) st.append(" ", newer(n), link("Πώς την ενημερώνετε")); } };
     if (copySync(t)) done();
     else { e.preventDefault(); navigator.clipboard.writeText(t).then(() => { done(); if (n) window.open(b.href, "_blank", "noopener"); }, () => { st.textContent = "Ο browser δεν επέτρεψε την αντιγραφή. Κατεβάστε το αρχείο από το τέλος της σελίδας."; }); }
   }));

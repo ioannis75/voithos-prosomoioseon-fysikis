@@ -13,7 +13,7 @@
 title = "ChatGPT — Upload Plugin (ZIP)"
 package = "chatgpt-plugin"
 status = "untested"
-evidence = "Οι εκδόσεις 1.0.0 και 1.1.2 δοκιμάστηκαν από εκπαιδευτικούς (Νοέμβριος 2026). Η 1.2.0 όχι ακόμη."
+evidence = "Οι εκδόσεις 1.0.0 και 1.1.2 δοκιμάστηκαν από εκπαιδευτικούς (Νοέμβριος 2026). Η 1.3.0 όχι ακόμη."
 
 [channels.agent-skill]
 title = "Agent Skill (SKILL.md): claude.ai, Claude Code, Codex, Copilot, Gemini CLI κ.ά."

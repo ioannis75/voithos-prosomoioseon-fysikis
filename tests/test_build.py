@@ -164,6 +164,8 @@ class FrontPage(unittest.TestCase):
         for channel, builder in build.PACKAGES.items():
             files = builder(meta)
             texts[channel] = "\n".join([*files, *(d.decode() for n, d in files.items() if not n.endswith(".png"))])
+            if channel == "chatgpt-plugin":  # το εσωτερικό όνομα δεν φαίνεται σε κανέναν
+                texts[channel] = texts[channel].replace(f'"name": "{meta["plugin"]["chatgpt_id"]}"', "")
             if any(n.endswith("SKILL.md") for n in files):
                 for author in meta["project"]["authors"]:
                     self.assertIn(author, texts[channel], channel)
@@ -171,6 +173,26 @@ class FrontPage(unittest.TestCase):
             with self.subTest(where=where):
                 self.assertIn(title, text)
                 self.assertNotRegex(text, r"physics-simulation-designer|physics-helper|(?<!ioannis75/)(?<!github\.io/)voithos-prosomoioseon-fysikis")
+
+    def test_new_version_takes_the_place_of_the_old(self):
+        """Κανείς δεν σβήνει τον παλιό: ίδιο εσωτερικό όνομα στο ChatGPT, και όλοι μαθαίνουν αν βγήκε νεότερη."""
+        import copy
+        meta = build.load_metadata()
+        for name in ("plugin.json", ".codex-plugin/plugin.json"):
+            self.assertEqual(json.loads(build.pkg_chatgpt_plugin(meta)[name])["name"], "voithos-prosomoioseon-fysikis")
+        page = (build.write_site(meta) / "ekdosi/index.html").read_text(encoding="utf-8")
+        self.assertIn(f'{meta["plugin"]["display_name"]} {meta["version"]}', page)
+        url = meta["project"]["site_url"] + "ekdosi/"
+        for text in (build.skill_body(meta), build.universal_prompt(meta), build.split_for_custom_gpt(meta)[1]):
+            self.assertIn(url, text)
+        self.assertNotIn("## Νεότερη έκδοση", build.one_click_text(meta))
+        self.assertIn(f'LATEST = "{meta["version"]}"', build.render_site(meta))
+        preview = copy.deepcopy(meta)
+        preview["project"]["site_url"] += "preview/"
+        for render in (build.render_site, build.render_diy):
+            self.assertIn("Upload new version", render(meta))
+            self.assertIn("Add marketplace", render(meta))
+            self.assertNotIn("Add marketplace", render(preview))
 
     def test_other_site_connects_every_tag(self):
         """LLM hacker DIY: κάθε #ετικέτα έχει σελίδα και κάθε αρχείο που δίνει υπάρχει."""

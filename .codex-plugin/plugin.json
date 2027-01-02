@@ -15,8 +15,8 @@
     "developerName": "Αθανάσιος Βελέντζας, Ιωάννης Θεοδώνης, Νικόλαος Αλέξης",
     "capabilities": []
   },
-  "name": "physics-simulation-assistant",
-  "version": "1.2.0",
+  "name": "voithos-prosomoioseon-fysikis",
+  "version": "1.3.0",
   "description": "Physics simulations, virtual labs and worksheets, in your language. Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
   "author": {
     "name": "Αθανάσιος Βελέντζας, Ιωάννης Θεοδώνης, Νικόλαος Αλέξης"
