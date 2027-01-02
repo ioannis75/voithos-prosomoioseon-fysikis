@@ -1,12 +1,12 @@
-# Βοηθός Προσομοιώσεων Φυσικής: τοπικά ανοιχτά μοντέλα
+# Physics Simulation Assistant: τοπικά ανοιχτά μοντέλα
 
 Για εργαστήρια ή σχολεία που θέλουν να τρέχουν το μοντέλο στον δικό τους υπολογιστή, χωρίς λογαριασμό και χωρίς να φεύγουν δεδομένα.
 
 ## Ollama
 
 1. Ανοίξτε το `Modelfile` και αλλάξτε το `ΟΝΟΜΑ_ΜΟΝΤΕΛΟΥ` σε μοντέλο που έχετε κατεβάσει.
-2. `ollama create voithos-fysikis -f Modelfile`
-3. `ollama run voithos-fysikis`
+2. `ollama create physics-simulation-assistant -f Modelfile`
+3. `ollama run physics-simulation-assistant`
 
 ## Open WebUI / LM Studio / Jan
 

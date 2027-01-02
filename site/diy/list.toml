@@ -1,0 +1,61 @@
+# Η «άλλη σελίδα»: LLM hacker DIY. Απλό κείμενο, σαν αγγελίες, με ετικέτες που συνδέουν τα πάντα.
+# Κάθε [[thing]] μπαίνει μόνο του στη σελίδα κάθε ετικέτας του (scripts/build.py, render_diy).
+#   tag   = η δική του ετικέτα: μικρά λατινικά, ψηφία και παύλες
+#   line  = μία ερώτηση από τον πραγματικό κόσμο
+#   demo  = φάκελος του gallery/ (ή href για άλλη σελίδα), label = τι γράφει ο σύνδεσμος
+#   tags  = με τι άλλο συνδέεται
+
+[[thing]]
+tag = "coffee"
+line = "Tap your mug while the foam settles. The note climbs. Why?"
+demo = "koupa-kafe"
+tags = ["sound", "kitchen"]
+
+[[thing]]
+tag = "ambulance"
+line = "An ambulance goes by. When does the siren sound highest?"
+demo = "asthenoforo"
+tags = ["sound", "street"]
+
+[[thing]]
+tag = "straw"
+line = "A straw in a glass of water looks broken. Which way does the light turn?"
+demo = "diathlasi"
+tags = ["light", "water", "kitchen"]
+
+[[thing]]
+tag = "swimming"
+line = "You weigh less in the pool. How much less?"
+demo = "anosi"
+tags = ["water", "gravity"]
+
+[[thing]]
+tag = "satellite"
+line = "Fire a cannonball fast enough and it never lands."
+demo = "kanoni"
+tags = ["gravity", "space"]
+
+[[thing]]
+tag = "battery"
+line = "Why does a battery's voltage drop the moment you use it?"
+demo = "hed-esoteriki-antistasi"
+tags = ["electricity", "lab"]
+
+[[thing]]
+tag = "laser"
+line = "One laser, two slits. Why are there dark lines?"
+demo = "sxismes-laser"
+tags = ["light", "lab"]
+
+[[thing]]
+tag = "lamp"
+line = "A brighter lamp does not make faster electrons. What does?"
+demo = "fotoilektriko"
+tags = ["light", "electricity"]
+
+[[thing]]
+tag = "greece"
+line = "Teaching in Greece? The 2026-27 school physics curriculum is already inside."
+href = "../"
+label = "open the Greek page"
+tags = ["school", "country"]

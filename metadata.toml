@@ -4,37 +4,48 @@
 # Μην επεξεργάζεστε με το χέρι τα παραγόμενα αρχεία· το `scripts/check.py`
 # αποτυγχάνει αν δεν συμφωνούν με αυτό το αρχείο.
 
-version = "1.2.0"
+version = "1.3.1"
 
 [skill]
 # Πρέπει να ταυτίζεται με το όνομα του φακέλου skills/<name>/ και με το
 # `name:` στο frontmatter του SKILL.md (πρότυπο Agent Skills).
-name = "physics-simulation-designer"
+name = "physics-simulation-assistant"
 # Αρχεία του references/ που διαβάζει ο βοηθός κατά τη λειτουργία του και
 # ενσωματώνονται στα πακέτα που βασίζονται σε απλό κείμενο οδηγιών.
 runtime_references = [
   "quality-checklist.md",
   "eidi-xrisis.md",
+  "alli-xora.md",
   "yli-a-gym.md", "yli-b-gym.md", "yli-g-gym.md",
   "yli-a-lyk.md", "yli-b-lyk-gp.md", "yli-b-lyk-pr.md", "yli-g-lyk.md",
 ]
 # Τα yli-*.md παράγονται από το scripts/yli_data.py. Μην τα διορθώνετε με το χέρι.
 # Ενότητες του SKILL.md που στο Custom GPT μεταφέρονται στη Γνώση, λόγω του
 # ορίου των 8.000 χαρακτήρων στις οδηγίες. Παντού αλλού μένουν στη θέση τους.
-custom_gpt_moved_sections = ["Γραφήματα και δεδομένα", "Ποιοτικός έλεγχος", "Κριτήριο επιτυχίας"]
-# Αρχεία του references/ που είναι σενάρια δοκιμής για τους δημιουργούς.
+custom_gpt_moved_sections = ["Είδη δραστηριοτήτων", "Γραφήματα και δεδομένα", "Ποιοτικός έλεγχος", "Νεότερη έκδοση", "Κριτήριο επιτυχίας"]
+# Αρχεία του references/ που δεν είναι οδηγίες: σενάρια δοκιμής, δημιουργοί και άδεια.
 # Μένουν στο skill αλλά δεν μπαίνουν στις οδηγίες κειμένου.
-dev_references = ["test-scenarios.md"]
+dev_references = ["test-scenarios.md", "dimiourgoi.md"]
 
 [plugin]
-name = "voithos-prosomoioseon-fysikis"
+# Ένα όνομα παντού: physics-simulation-assistant όπου γράφεται εντολή, display_name όπου το βλέπει άνθρωπος.
+name = "physics-simulation-assistant"
+# Το εσωτερικό όνομα στο ChatGPT. Μένει ίδιο από την 1.1.2, ώστε όποιος έχει παλιότερη έκδοση να την
+# ενημερώνει επιτόπου (Upload new version). Δεν φαίνεται σε κανέναν, εκεί φαίνεται το display_name.
+chatgpt_id = "voithos-prosomoioseon-fysikis"
 schema = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
-description = "Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής."
+description = "Physics simulations, virtual labs and worksheets, in your language. Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής."
 keywords = ["physics", "education", "simulations", "virtual-labs"]
-display_name = "Βοηθός Προσομοιώσεων Φυσικής"
-short_description = "Προσομοιώσεις Φυσικής"
+display_name = "Physics Simulation Assistant"
+# Ο ελληνικός υπότιτλος: στη σελίδα, στα πακέτα και κάτω από το όνομα στο ChatGPT.
+short_description = "Βοηθός Προσομοιώσεων Φυσικής"
 long_description = "Οι παραπάνω προτάσεις είναι ενδεικτικά παραδείγματα. Μπορείτε να γράψετε τη δική σας ιδέα για προσομοίωση ή εικονικό πείραμα Φυσικής, αναφέροντας θέμα, τάξη και διδακτικούς στόχους. Ο βοηθός γνωρίζει την ύλη Γυμνασίου και Γενικού Λυκείου 2026-27 και σας καθοδηγεί στον σχεδιασμό, τη δημιουργία και τη βελτίωση της εφαρμογής."
 category = "Education"
+# Το χρώμα του εικονιδίου (assets/icon.svg).
+brand_color = "#2450A6"
+# Το αρχείο που ανεβάζει κανείς στο Claude. Ίδιο περιεχόμενο με το πακέτο agent-skill.
+# Ως σκέτο skill, γιατί σε plugin το Claude βάζει και το όνομα του plugin μπροστά από την εντολή.
+claude_file = "physics-simulation-assistant.skill"
 # Οι τρεις προτάσεις έναρξης (conversation starters). Είναι ενδεικτικές.
 default_prompts = [
   "Θέλω προσομοίωση για την άνωση, Β΄ Γυμνασίου.",
@@ -64,9 +75,12 @@ contacts = [
 # Ο σύντομος σύνδεσμος της Google Form (docs/FEEDBACK.md). Όσο είναι κενός,
 # η σελίδα δείχνει το email επικοινωνίας στη θέση της φόρμας.
 feedback_form_url = "https://docs.google.com/forms/d/e/1FAIpQLSepYUSMKtgl3Ky5v-a42NHngg0A1FPe36acomdUeUSP8riCRQ/viewform"
-# Σύντομος σύνδεσμος για email και μηνύματα: https://forms.gle/uAfNunNpgK8AST2EA
+# Ο ίδιος, σύντομος: για μηνύματα και για την υπενθύμιση που κάνει ο βοηθός στο τέλος.
+feedback_form_short = "https://forms.gle/uAfNunNpgK8AST2EA"
 # Επεξεργασία φόρμας: https://docs.google.com/forms/d/12vA5zeYl7jzr4l4qeNd6ID7DS-5csmWw0vcsDL7wQk4/edit
 # Απαντήσεις (Sheet): https://docs.google.com/spreadsheets/d/12PJBnfKHHVKLZkKvAh45TxhiFK67jobLarIvFbz7phI/edit
+# Μετρητής επισκέψεων (metritis/). Κενό = η σελίδα δεν μετρά τίποτα.
+counter_url = "https://script.google.com/macros/s/AKfycbxaveHs8FeKWLpT10W9HLk-buZxH-82j4hVYnvxTjl1lng7kg0XjWO97OZ5Rk-7Xv2Tnw/exec"
 authors = ["Αθανάσιος Βελέντζας", "Ιωάννης Θεοδώνης", "Νικόλαος Αλέξης"]
 license_content = "CC-BY-4.0"
 license_code = "MIT"

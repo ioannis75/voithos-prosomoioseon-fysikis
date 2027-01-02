@@ -1,0 +1,65 @@
+<div class="demo" id="demo" data-s="3">
+<p class="cap" id="cap" aria-hidden="true">2. Κάνετε επικόλληση</p>
+<div class="scene" role="img" aria-label="Τα βήματα: πατάτε ChatGPT, Claude ή Gemini, ανοίγει άδεια συνομιλία, κάνετε επικόλληση, πατάτε Enter και ο βοηθός απαντά.">
+<div class="pick"><p><span>ChatGPT</span><span>Claude</span><span>Gemini</span></p><i>Αντιγράφηκε ✓</i></div>
+<div class="chat">
+<div class="log"><div class="sent"><u></u><u></u><u></u></div><div class="reply">Είμαι έτοιμος. Τι προσομοίωση θέλετε;</div></div>
+<div class="box"><div class="pasted"><u></u><u></u><u></u></div><b class="caret"></b><span class="send">↑</span></div>
+<div class="keys paste"><span class="kb"><kbd id="mod">Ctrl</kbd> + <kbd>V</kbd></span><span class="tp">Παρατεταμένο πάτημα → Επικόλληση</span></div>
+<div class="keys enter"><span class="kb"><kbd>Enter ↵</kbd></span><span class="tp">Αποστολή ↑</span></div>
+</div>
+</div>
+<p class="under"><span>Αν το κείμενο φανεί ως συνημμένο, είναι σωστό.</span><button type="button" id="stop" hidden>Παύση</button></p>
+</div>
+<style>
+.demo{margin:22px 0 26px;border:2px solid #2450a6;border-radius:12px;padding:14px 16px 6px;background:#f5f8fd}
+.demo .cap{font-weight:650;font-size:19px;line-height:1.3;margin:0 0 10px;min-height:1.3em}
+.scene{position:relative;height:216px;overflow:hidden;user-select:none}
+.scene *{transition:opacity .3s,transform .3s,height .3s}
+.pick{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0}
+.pick p{display:flex;gap:8px;margin:0}
+.pick span{background:#fff;color:#2450a6;border:2px solid #2450a6;font-weight:650;border-radius:8px;padding:10px 16px}
+.pick span:first-child{background:#2450a6;color:#fff;box-shadow:0 0 0 5px #c9d8f3}
+.pick i{font-style:normal;font-weight:650;color:#1d6b3a}
+.chat{position:absolute;inset:0;background:#fff;border:1px solid #c3cedd;border-radius:10px}
+.box{position:absolute;left:12px;right:12px;bottom:12px;min-height:44px;border:2px solid #8a99ac;border-radius:10px;padding:10px 46px 10px 12px;display:flex;align-items:center}
+.demo u{display:block;height:7px;border-radius:4px;background:#8fa6cc;margin:4px 0;width:210px;max-width:46vw}.demo u:nth-child(2){width:180px;max-width:40vw}.demo u:nth-child(3){width:130px;max-width:30vw}
+.pasted{width:0;height:0;opacity:0;overflow:hidden}
+.caret{width:2px;height:20px;background:#1b2a41;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.send{position:absolute;right:8px;bottom:7px;width:28px;height:28px;border-radius:50%;background:#b9c6d6;color:#fff;text-align:center;line-height:28px;font-weight:700}
+.log{position:absolute;left:12px;right:12px;top:12px}
+.sent{margin-left:auto;width:max-content;background:#e3ebf8;border-radius:10px;padding:8px 12px;opacity:0;transform:translateY(40px)}
+.reply{margin-top:10px;opacity:0;line-height:1.4}
+.keys{position:absolute;left:0;right:0;top:44px;text-align:center;font-size:22px;opacity:0;transform:scale(.85)}
+.demo kbd{display:inline-block;font:650 21px Commissioner,system-ui,sans-serif;padding:9px 16px;border:2px solid #1b2a41;border-bottom-width:5px;border-radius:8px;background:#fff}
+.tp{display:none;background:#1b2a41;color:#fff;border-radius:8px;padding:9px 14px;margin:0 14px;font-size:16px;line-height:1.35;font-weight:650}
+@media(pointer:coarse){.kb{display:none}.tp{display:inline-block}}
+@media(max-width:420px){.pick span{padding:10px 11px}}
+.demo[data-s="1"] .pick{opacity:1}.demo[data-s="1"] .chat{opacity:0;transform:translateY(30px)}
+.demo[data-s="3"] .paste,.demo[data-s="4"] .enter{opacity:1;transform:none}
+.demo[data-s="3"] .pasted,.demo[data-s="4"] .pasted{width:auto;height:45px;opacity:1}
+.demo[data-s="3"] .box,.demo[data-s="4"] .box{border-color:#2450a6}
+.demo[data-s="4"] .send{background:#2450a6}
+.demo[data-s="5"] .sent,.demo[data-s="5"] .reply{opacity:1;transform:none}.demo[data-s="5"] .reply{transition-delay:.6s}
+.under{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:4px 0 0;font-size:15px;color:#566173}
+.under button{font:inherit;color:#2450a6;background:none;border:0;padding:8px 0;text-decoration:underline;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.scene *{transition:none;animation:none}}
+</style>
+<script>
+(() => {
+  // Δείχνει τα βήματα σε κύκλο. Με «μειωμένη κίνηση» μένει ακίνητο στην επικόλληση.
+  const demo = document.getElementById("demo"), cap = document.getElementById("cap"), stop = document.getElementById("stop");
+  const text = ["", "1. Πατάτε ChatGPT, Claude ή Gemini", "Ανοίγει άδεια συνομιλία", "2. Κάνετε επικόλληση", "Και μετά Enter", "3. Του λέτε τι θέλετε"];
+  const wait = [0, 1900, 1800, 3200, 1900, 3200];
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) document.getElementById("mod").textContent = "⌘";
+  let timer = 0, now = 3, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const show = n => { now = n; demo.dataset.s = n; cap.textContent = text[n]; clearTimeout(timer); if (playing) timer = setTimeout(() => show(n % 5 + 1), wait[n]); };
+  const label = () => { stop.textContent = playing ? "Παύση" : "Συνέχεια"; };
+  stop.hidden = false; label();
+  stop.addEventListener("click", () => { playing = !playing; label(); show(now); });
+  // Όποιος μόλις πάτησε ένα κουμπί βλέπει αμέσως το επόμενο βήμα.
+  document.querySelectorAll("[data-llm]").forEach(b => b.addEventListener("click", () => show(3)));
+  show(playing ? 1 : 3);
+})();
+</script>

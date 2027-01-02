@@ -13,11 +13,23 @@
 title = "ChatGPT — Upload Plugin (ZIP)"
 package = "chatgpt-plugin"
 status = "untested"
-evidence = "Οι εκδόσεις 1.0.0 και 1.1.2 δοκιμάστηκαν από εκπαιδευτικούς (Νοέμβριος 2026). Η 1.2.0 όχι ακόμη."
+evidence = "Οι εκδόσεις 1.0.0 και 1.1.2 δοκιμάστηκαν από εκπαιδευτικούς (Νοέμβριος 2026). Η 1.3.1 όχι ακόμη."
 
 [channels.agent-skill]
 title = "Agent Skill (SKILL.md): claude.ai, Claude Code, Codex, Copilot, Gemini CLI κ.ά."
 package = "agent-skill"
+status = "untested"
+evidence = "Η 1.3.0 ανέβηκε και εμφανίζεται στο Claude, σε λογαριασμό Team, στις 2/1/2027. Τα σενάρια αποδοχής δεν έχουν τρέξει."
+
+[channels.claude-plugin]
+title = "Claude: plugin για τον δημόσιο κατάλογο"
+package = "claude-plugin"
+status = "untested"
+evidence = "Ανέβηκε σε λογαριασμό Team στις 2/1/2027, με το προηγούμενο όνομα. Τα σενάρια αποδοχής δεν έχουν τρέξει."
+
+[channels.gemini-skill]
+title = "Gemini: skill (προσωπικός λογαριασμός, 18+)"
+package = "gemini-skill"
 status = "untested"
 evidence = ""
 
@@ -32,7 +44,7 @@ limit_checked = "2026-11-24"
 limit_source = "Μήνυμα σφάλματος του GPT Builder και community.openai.com"
 
 [channels.gemini-gem]
-title = "Gemini — Gem"
+title = "Gemini: Gem (μόνο σχολικοί και επαγγελματικοί λογαριασμοί, έως τον Ιούνιο του 2027)"
 package = "gemini-gem"
 status = "untested"
 evidence = ""

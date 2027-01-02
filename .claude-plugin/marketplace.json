@@ -1,14 +1,14 @@
 {
-  "name": "voithos-prosomoioseon-fysikis",
+  "name": "physics-simulation-assistant",
   "owner": {
     "name": "Αθανάσιος Βελέντζας, Ιωάννης Θεοδώνης, Νικόλαος Αλέξης"
   },
   "plugins": [
     {
-      "name": "voithos-prosomoioseon-fysikis",
+      "name": "physics-simulation-assistant",
       "source": "./",
-      "description": "Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
-      "version": "1.2.0"
+      "description": "Physics simulations, virtual labs and worksheets, in your language. Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
+      "version": "1.3.1"
     }
   ]
 }

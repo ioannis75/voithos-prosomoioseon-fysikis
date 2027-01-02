@@ -7,7 +7,7 @@
 
 ## 1. Σενάρια αποδοχής
 
-Τα σενάρια **δεν** αντιγράφονται εδώ. Η μοναδική πηγή είναι το [`skills/physics-simulation-designer/references/test-scenarios.md`](../skills/physics-simulation-designer/references/test-scenarios.md), ώστε να μη διαφοροποιηθούν οι δύο εκδοχές.
+Τα σενάρια **δεν** αντιγράφονται εδώ. Η μοναδική πηγή είναι το [`skills/physics-simulation-assistant/references/test-scenarios.md`](../skills/physics-simulation-assistant/references/test-scenarios.md), ώστε να μη διαφοροποιηθούν οι δύο εκδοχές.
 
 Για ένα κανάλι:
 1. Εγκαταστήστε το πακέτο του καναλιού σύμφωνα με τις ΟΔΗΓΙΕΣ του.

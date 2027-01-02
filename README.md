@@ -1,6 +1,8 @@
-# Βοηθός Προσομοιώσεων και Εικονικών Πειραμάτων Φυσικής
+# Physics Simulation Assistant
 
-**Τρέχουσα έκδοση: 1.2.0.** Αντικαθιστά όλους τους προηγούμενους βοηθούς. Δείτε την [καταγραφή εκδόσεων](docs/EKDOSEIS.md).
+**Βοηθός Προσομοιώσεων και Εικονικών Πειραμάτων Φυσικής**
+
+**Τρέχουσα έκδοση: 1.3.1.** Αντικαθιστά όλους τους προηγούμενους βοηθούς. Δείτε την [καταγραφή εκδόσεων](docs/EKDOSEIS.md).
 
 Ανοιχτός παιδαγωγικός βοηθός τεχνητής νοημοσύνης για εκπαιδευτικούς Φυσικής. Σχεδιάζει μαζί σας, φτιάχνει και ελέγχει **αυτοτελείς προσομοιώσεις HTML**, εικονικά πειράματα και φύλλα εργασίας. Δεν χρειάζονται γνώσεις προγραμματισμού.
 
@@ -12,23 +14,27 @@
 
 **Για εκπαιδευτικούς:** η αρχική σελίδα **https://ioannis75.github.io/voithos-prosomoioseon-fysikis/** έχει τον βοηθό για κάθε LLM, σύντομες οδηγίες, τη φόρμα ανατροφοδότησης και την πινακοθήκη προσομοιώσεων.
 
-Τα ίδια πακέτα υπάρχουν και στα **Releases**:
+Για μόνιμη εγκατάσταση υπάρχουν πακέτα. Κατεβαίνουν από το τέλος της σελίδας, στο «Την επόμενη φορά, χωρίς επικόλληση» και στο «Λήψη αρχείου και άλλοι τρόποι»:
 
 | Χρησιμοποιώ… | Κατεβάζω | Οδηγίες |
 |---|---|---|
-| Οποιοδήποτε chat AI (και δωρεάν) | `…-1.2.0.md` | [επικόλληση](platforms/universal-prompt/ODIGIES_EL.md) |
+| Οποιοδήποτε chat AI (και δωρεάν) | `…-1.3.1.md` | [επικόλληση](platforms/universal-prompt/ODIGIES_EL.md) |
 | ChatGPT με «Upload Plugin» | `…-chatgpt-plugin.zip` | [plugin](platforms/chatgpt-plugin/README_EL.md) |
 | ChatGPT Custom GPT / Project | `…-custom-gpt.zip` | [GPT](platforms/custom-gpt/ODIGIES_EL.md) |
-| Gemini Gem | `…-gemini-gem.zip` | [Gem](platforms/gemini-gem/ODIGIES_EL.md) |
-| claude.ai, Claude Code, Codex, Copilot, Gemini CLI | `…-agent-skill.zip` | [skill](platforms/agent-skill/ODIGIES_EL.md) |
+| Claude | `physics-simulation-assistant.skill` | [skill](platforms/agent-skill/ODIGIES_EL.md), μετά γράφετε `/physics-simulation-assistant` |
+| Gemini | `…-gemini-skill.zip` | [skill](platforms/gemini-skill/ODIGIES_EL.md), μετά γράφετε `/physics-simulation-assistant` |
+| Gemini με σχολικό ή επαγγελματικό λογαριασμό | `…-gemini-gem.zip` | [Gem](platforms/gemini-gem/ODIGIES_EL.md) |
+| Claude Code, Codex, Copilot, Gemini CLI | `…-agent-skill.zip` | [skill](platforms/agent-skill/ODIGIES_EL.md) |
 | Τοπικό μοντέλο (Ollama κ.ά.) | `…-ollama.zip` | [τοπικά](platforms/ollama/ODIGIES_EL.md) |
+
+Όταν βγει νεότερη έκδοση το λέει ο ίδιος ο βοηθός, αν το AI ανοίγει σελίδες, και η αρχική σελίδα. Η ενημέρωση γίνεται πάνω στην παλιά, χωρίς διαγραφή.
 
 Τι λειτουργεί σε κάθε πλατφόρμα και τι έχει δοκιμαστεί: **[docs/PLATFORMS.md](docs/PLATFORMS.md)**.
 
 ## Πώς είναι οργανωμένο
 
 ```
-skills/physics-simulation-designer/   ← ΤΟ περιεχόμενο του βοηθού (μοναδική πηγή)
+skills/physics-simulation-assistant/   ← ΤΟ περιεχόμενο του βοηθού (μοναδική πηγή)
   SKILL.md                              Πρωτόκολλο 2.0 (ανοιχτό πρότυπο Agent Skills)
   references/quality-checklist.md       λίστα ποιοτικού ελέγχου (τη διαβάζει ο βοηθός)
   references/eidi-xrisis.md             είδη χρήσης, κάρτα μοντέλου, μέθοδοι
@@ -40,7 +46,9 @@ platforms/                            ← λεπτά περιτυλίγματα 
 scripts/build.py                      ← παράγει manifests + dist/ από τα παραπάνω
 scripts/check.py                      ← έλεγχοι συνέπειας (τρέχουν και στο GitHub)
 platforms/llms.toml                   ← η λίστα «ο βοηθός για το LLM σας» της σελίδας (νέο LLM = μία εγγραφή)
+platforms/one-click/                  ← το κείμενο των κουμπιών: πρωτόκολλο και λίγες συμπληρώσεις
 site/index.html                       ← πρότυπο της αρχικής σελίδας (GitHub Pages)
+site/paste-demo.html                  ← το animation της επικόλλησης
 gallery/                              ← προσομοιώσεις εκπαιδευτικών, μόνο με συγκατάθεση
 evals/                                ← σενάρια ανά πλατφόρμα, πιλοτική, ρουμπρίκα
 docs/                                 ← πλατφόρμες, ανατροφοδότηση, κόστος & χρόνος, δεδομένα
@@ -68,7 +76,7 @@ python scripts/build.py                    # πακέτα στο dist/ και σ
 
 ## Συμμετοχή
 
-Η πιλοτική δοκιμή και η διαδικασία ανατροφοδότησης περιγράφονται στο [docs/FEEDBACK.md](docs/FEEDBACK.md). Για αλλαγές στο αποθετήριο, δείτε το [CONTRIBUTING.md](CONTRIBUTING.md). Οι παρατηρήσεις εκπαιδευτικών από τη χρήση στην τάξη είναι η πιο πολύτιμη συνεισφορά.
+Η πιλοτική δοκιμή, η φόρμα και η πρόσκληση για συναδέλφους βρίσκονται στο [docs/FEEDBACK.md](docs/FEEDBACK.md). Για αλλαγές στο αποθετήριο, δείτε το [CONTRIBUTING.md](CONTRIBUTING.md). Οι παρατηρήσεις εκπαιδευτικών από τη χρήση στην τάξη είναι η πιο πολύτιμη συνεισφορά.
 
 ## Άδεια
 

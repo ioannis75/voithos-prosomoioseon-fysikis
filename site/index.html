@@ -3,12 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Βοηθός Προσομοιώσεων Φυσικής</title>
-<meta name="description" content="Εικονικά εργαστήρια και προσομοιώσεις Φυσικής για καθηγητές μέσης εκπαίδευσης και πανεπιστημίου, με το LLM που ήδη χρησιμοποιείτε.">
-<meta property="og:title" content="Βοηθός Προσομοιώσεων Φυσικής">
-<meta property="og:description" content="Πατήστε το LLM σας, κάντε επικόλληση, πείτε τι θέλετε.">
-<meta property="og:url" content="@@SITE_URL@@">
-<meta property="og:type" content="website">
+<!--@HEAD-->
 <style>
 @font-face{font-family:Commissioner;font-display:swap;font-weight:100 900;src:url(fonts/commissioner-greek-wght-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
 @font-face{font-family:Commissioner;font-display:swap;font-weight:100 900;src:url(fonts/commissioner-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
@@ -18,6 +13,7 @@ body{margin:0;background:#fff;color:#1b2a41;font:17px/1.6 Commissioner,system-ui
 main,footer{max-width:760px;margin:0 auto;padding:0 20px}
 main{padding-top:clamp(36px,8vw,72px)}
 h1{font-size:clamp(30px,6vw,42px);line-height:1.12;margin:0 0 14px;letter-spacing:-.02em}
+hgroup{margin:0 0 14px}hgroup h1{margin:0 0 4px}hgroup p{margin:0;font-size:20px;line-height:1.3;font-weight:600;color:#33435a}
 h2{font-size:23px;line-height:1.25;margin:52px 0 10px}
 h3{font-size:18px;margin:34px 0 4px}details h3{font-size:17px;margin-top:18px}
 .say{border-left:3px solid #2450a6;padding-left:12px;color:#33435a}
@@ -36,28 +32,49 @@ summary{cursor:pointer;font-weight:650;padding:12px 0}
 .gal li{margin:0}.gal a{font-weight:650}.gal span a{font-weight:400}
 .gal img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid #dde4ea;border-radius:8px;margin-bottom:8px}
 .gal span{display:block;line-height:1.45}
-#st:empty{display:none}
+#st:empty,#got:empty{display:none}
+.get{margin:24px 0 0}.get+.llms{margin-top:10px}
+.ph{display:flex;align-items:center;gap:12px}.ph img{flex:none;border-radius:10px}
+.slash{max-width:430px;margin:18px 0 20px;font-size:17px;line-height:1.3}
+.slash span{display:block}
+.slash .menu{width:max-content;max-width:100%;border:1px solid #c3cedd;border-radius:10px;padding:6px;margin-bottom:8px;box-shadow:0 6px 18px #1b2a4118}
+.slash .menu b{display:block;background:#2450a6;color:#fff;border-radius:6px;padding:9px 12px;font-weight:600;overflow-wrap:anywhere}
+.slash .typed{border:2px solid #8a99ac;border-radius:10px;padding:13px 14px}
 code{background:#f3f7f6;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid #dde4ea}
 </style>
 </head>
 <body>
 <main>
-<h1>Βοηθός Προσομοιώσεων Φυσικής</h1>
-<p>Για καθηγητές Φυσικής της μέσης εκπαίδευσης και για συναδέλφους στο πανεπιστήμιο. Φτιάχνετε εικονικά εργαστήρια και προσομοιώσεις για το μάθημά σας, με το LLM που ήδη χρησιμοποιείτε. Χωρίς εγκατάσταση και χωρίς προγραμματισμό.</p>
+<hgroup><h1 lang="en">@@NAME@@</h1><p>@@SUBTITLE@@</p></hgroup>
+<p>Για καθηγητές Φυσικής της μέσης εκπαίδευσης και για συναδέλφους στο πανεπιστήμιο. Φτιάχνετε εικονικά εργαστήρια και προσομοιώσεις για το μάθημά σας, με το ChatGPT, το Claude ή το Gemini. Χωρίς εγκατάσταση και χωρίς προγραμματισμό.</p>
 
+<p id="again" class="say" hidden></p>
 <p class="llms">
-<a class="btn" data-llm="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
-<a class="btn" data-llm="Claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
-<a class="btn" data-llm="Gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
-<button class="btn alt" type="button" data-llm="">Άλλο</button>
+<a class="btn" data-llm="ChatGPT" data-count="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+<a class="btn" data-llm="Claude" data-count="Claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+<a class="btn" data-llm="Gemini" data-count="Gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+<button class="btn alt" type="button" data-llm="" data-count="άλλο">Άλλο</button>
 </p>
 <p id="st" class="muted" role="status"></p>
+<!--@DEMO-->
 <ol class="steps">
-<li><b>Πατήστε το LLM σας.</b> Ανοίγει μόνο του, και ο βοηθός έχει ήδη αντιγραφεί.</li>
+<li><b>Πατήστε ChatGPT, Claude ή Gemini.</b> Ανοίγει μόνο του, και ο βοηθός έχει ήδη αντιγραφεί.</li>
 <li><b>Επικόλληση και Enter.</b> Ctrl+V, σε Mac ⌘V, σε κινητό παρατεταμένο πάτημα.</li>
 <li><b>Πείτε του τι θέλετε.</b> Θα σας κάνει λίγες ερωτήσεις, θα φτιάξει μια πρώτη έκδοση και θα τη διορθώσετε μαζί.</li>
+<li><b>Πείτε μας πώς πήγε.</b> Σε μια <a data-count="φόρμα" href="@@FORM@@" target="_blank" rel="noopener">ανώνυμη φόρμα</a>, περίπου 3 λεπτά.</li>
+<li><b>Την επόμενη φορά, χωρίς επικόλληση.</b> <a href="#ph">Κατεβάστε την τελευταία έκδοση</a> και προσθέστε την μία φορά στο AI σας.</li>
 </ol>
+
+<h2 id="ph" class="ph"><img src="icon.svg" width="44" height="44" alt="">Την επόμενη φορά, χωρίς επικόλληση</h2>
+<p>Με επικόλληση ο βοηθός υπάρχει σε μία συνομιλία. Αν τον προσθέσετε <b>μία φορά</b> στο AI σας, μένει εκεί. Σε κάθε νέα συνομιλία γράφετε <code>/@@SKILL@@</code>. Αρκούν τα πρώτα γράμματα, εμφανίζεται και τον διαλέγετε.</p>
+<p class="slash" role="img" aria-label="Στο πλαίσιο της συνομιλίας είναι γραμμένο /ph και από πάνω εμφανίζεται η επιλογή @@SKILL@@."><span class="menu"><b>@@SKILL@@</b></span><span class="typed">/ph</span></p>
+<p class="get"><b>Κατεβάστε την τελευταία έκδοση, @@VERSION@@:</b></p>
+<p class="llms"><!--@GET--></p>
+<p id="got" class="muted" role="status"></p>
+<!--@REUSE-->
+<p class="muted">Όταν βγει νεότερη έκδοση, σας το λέει αυτή η σελίδα, και ο ίδιος ο βοηθός αν το AI σας ανοίγει σελίδες. Με επικόλληση παίρνετε πάντα την τελευταία.</p>
+<p class="muted">Σε άλλο AI, ή αν κάτι δεν το βρίσκετε, η επικόλληση δουλεύει πάντα. Τα ονόματα των μενού είναι από την αγγλική έκδοση και αλλάζουν. Γράψτε μας αν κολλήσετε.</p>
 
 <h2>Τι μπορείτε να φτιάξετε</h2>
 
@@ -88,27 +105,59 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
 
 <h2>Για το καλύτερο αποτέλεσμα</h2>
 <!--@TIPS-->
+<p class="muted">Μη γράφετε στοιχεία μαθητών στη συνομιλία.</p>
 
 <h2>Πείτε μας τη γνώμη σας</h2>
-<p>Αφού τον δοκιμάσετε, συμπληρώστε μια ανώνυμη φόρμα. Παίρνει περίπου 5 λεπτά.</p>
-<p><a class="btn alt" href="@@FORM@@" target="_blank" rel="noopener">Άνοιγμα φόρμας</a></p>
+<p>Αφού τον δοκιμάσετε, συμπληρώστε την ανώνυμη φόρμα. Παίρνει περίπου 3 λεπτά. Μας βοηθά το ίδιο κι αν κάτι δεν δούλεψε. Τα συνολικά αποτελέσματα θα παρουσιαστούν στο συνέδριο ΕΝΕΦΕΤ 2027.</p>
+<p><a class="btn alt" data-count="φόρμα" href="@@FORM@@" target="_blank" rel="noopener">Άνοιγμα φόρμας</a></p>
+
+<h2>Δείξτε τη σε συνάδελφο</h2>
+<p>Σκανάρετε τον κωδικό με την κάμερα του κινητού και ανοίγει αυτή η σελίδα. <a href="qr.svg" download="physics-simulation-assistant-qr.svg">Λήψη του QR</a></p>
+<p><img src="qr.svg" width="180" height="180" alt="Κωδικός QR που ανοίγει αυτή τη σελίδα" loading="lazy"></p>
 
 <h2>Για προχωρημένους</h2>
-<details><summary>Μόνιμη εγκατάσταση ή λήψη αρχείου</summary>
-<p>Είναι ο ίδιος βοηθός. Το χρειάζεστε μόνο αν δεν θέλετε να κάνετε επικόλληση κάθε φορά.</p>
-<p><a href="downloads/@@PROMPT_FILE@@" download>Ο βοηθός σε αρχείο</a>, μαζί με έτοιμο χάρτη της ύλης 2026-27</p>
+<details><summary>Λήψη αρχείου και άλλοι τρόποι</summary>
+<p>Ολόκληρος ο βοηθός σε ένα αρχείο, με τις αναλυτικές οδηγίες και τον χάρτη της ύλης 2026-27. Το επισυνάπτετε σε οποιαδήποτε συνομιλία.</p>
+<p><a href="downloads/@@PROMPT_FILE@@" download>Ο βοηθός σε αρχείο</a></p>
 <!--@LLM_LIST-->
 </details>
 </main>
 <footer class="muted">
 <p>Έκδοση @@VERSION@@. @@CONTACTS@@. ΣΕΜΦΕ, Εθνικό Μετσόβιο Πολυτεχνείο.</p>
-<p>Τα LLM κάνουν λάθη. Ελέγξτε κάθε προσομοίωση πριν τη δείξετε. Ελέγξτε και τα όρια της ύλης που σας λέει.</p>
+<p>Η τεχνητή νοημοσύνη κάνει λάθη. Ελέγξτε κάθε προσομοίωση πριν τη δείξετε. Ελέγξτε και τα όρια της ύλης που σας λέει.</p>
 <p>Ελεύθερη χρήση με αναφορά (CC BY 4.0). <a href="@@REPO@@">Κώδικας και παλιότερες εκδόσεις</a></p>
+<!--@COUNTER_NOTE:el-->
 </footer>
 <script src="voithos.js"></script>
+<!--@COUNTER:voithos-->
 <script>
 (() => {
   const st = document.getElementById("st");
+  // Χωρίς επικόλληση: θυμάται μόνο στον browser ποιο AI ανοίξατε, για να δείξει κατευθείαν τα δικά του βήματα.
+  const steps = n => document.querySelector(`[data-ph="${n}"]`);
+  const remember = n => { try { localStorage.setItem("voithos-ai", n); } catch {} };
+  const link = text => Object.assign(document.createElement("a"), { href: "#ph", textContent: text });
+  // Και ποια έκδοση κατέβασε για κάθε AI. Μέσα στο ίδιο το AI η σελίδα δεν μπορεί να κοιτάξει.
+  const LATEST = "@@VERSION@@", older = v => v.localeCompare(LATEST, undefined, { numeric: true }) < 0;
+  let took = {}; try { took = JSON.parse(localStorage.getItem("voithos-ekdosi")) || {}; } catch {}
+  const keep = n => { took[n] = LATEST; try { localStorage.setItem("voithos-ekdosi", JSON.stringify(took)); } catch {} };
+  document.querySelectorAll("[data-ph] a[download]").forEach(a => a.addEventListener("click", () => keep(a.closest("[data-ph]").dataset.ph)));
+  document.querySelectorAll("[data-get]").forEach(a => a.addEventListener("click", () => {
+    const n = a.dataset.get;
+    keep(n); remember(n);
+    document.querySelectorAll("details[data-ph]").forEach(d => { d.open = d === steps(n); });
+    document.getElementById("got").textContent = `Κατεβαίνει το αρχείο για το ${n}. Μην το ανοίξετε, τα βήματα είναι από κάτω.`;
+  }));
+  const newer = n => `Για το ${n} έχετε κατεβάσει την ${took[n]}. Βγήκε νεότερη, η ${LATEST}. `;
+  let last = ""; try { last = localStorage.getItem("voithos-ai") || ""; } catch {}
+  if (/^(ChatGPT|Claude|Gemini)$/.test(last) && steps(last)) {
+    const p = document.getElementById("again"), { sign } = steps(last).dataset;
+    steps(last).open = true;
+    if (!took[last]) p.append(`Ξανά εδώ; Προσθέστε τον βοηθό μία φορά στο ${last} και μετά γράφετε μόνο ${sign}. `, link("Δείτε πώς"));
+    else if (older(took[last])) p.append(newer(last), link("Πώς την ενημερώνετε"));
+    else p.append(`Για το ${last} έχετε την τελευταία έκδοση, ${LATEST}. Σε νέα συνομιλία γράψτε ${sign}.`);
+    p.hidden = false;
+  }
   // Σύγχρονη αντιγραφή, πριν ανοίξει η νέα καρτέλα και χαθεί η εστίαση.
   const copySync = t => {
     let ok = false;
@@ -120,7 +169,7 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
   };
   document.querySelectorAll("[data-llm]").forEach(b => b.addEventListener("click", e => {
     const n = b.dataset.llm, t = window.VOITHOS;
-    const done = () => { st.textContent = "Αντιγράφηκε." + (n ? " Κάντε επικόλληση στο " + n + "." : " Κάντε επικόλληση σε νέα συνομιλία του LLM σας."); };
+    const done = () => { st.textContent = `Αντιγράφηκε η τελευταία έκδοση, ${LATEST}.` + (n ? " Κάντε επικόλληση στο " + n + "." : " Κάντε επικόλληση σε νέα συνομιλία, σε όποιο AI χρησιμοποιείτε."); if (n && steps(n)) { remember(n); steps(n).open = true; if (!took[n]) st.append(" ", link("Την επόμενη φορά χωρίς επικόλληση")); else if (n !== last && older(took[n])) st.append(" ", newer(n), link("Πώς την ενημερώνετε")); } };
     if (copySync(t)) done();
     else { e.preventDefault(); navigator.clipboard.writeText(t).then(() => { done(); if (n) window.open(b.href, "_blank", "noopener"); }, () => { st.textContent = "Ο browser δεν επέτρεψε την αντιγραφή. Κατεβάστε το αρχείο από το τέλος της σελίδας."; }); }
   }));
