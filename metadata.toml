@@ -15,13 +15,14 @@ name = "physics-simulation-designer"
 runtime_references = [
   "quality-checklist.md",
   "eidi-xrisis.md",
+  "alli-xora.md",
   "yli-a-gym.md", "yli-b-gym.md", "yli-g-gym.md",
   "yli-a-lyk.md", "yli-b-lyk-gp.md", "yli-b-lyk-pr.md", "yli-g-lyk.md",
 ]
 # Τα yli-*.md παράγονται από το scripts/yli_data.py. Μην τα διορθώνετε με το χέρι.
 # Ενότητες του SKILL.md που στο Custom GPT μεταφέρονται στη Γνώση, λόγω του
 # ορίου των 8.000 χαρακτήρων στις οδηγίες. Παντού αλλού μένουν στη θέση τους.
-custom_gpt_moved_sections = ["Γραφήματα και δεδομένα", "Ποιοτικός έλεγχος", "Κριτήριο επιτυχίας"]
+custom_gpt_moved_sections = ["Είδη δραστηριοτήτων", "Γραφήματα και δεδομένα", "Ποιοτικός έλεγχος", "Κριτήριο επιτυχίας"]
 # Αρχεία του references/ που είναι σενάρια δοκιμής για τους δημιουργούς.
 # Μένουν στο skill αλλά δεν μπαίνουν στις οδηγίες κειμένου.
 dev_references = ["test-scenarios.md"]
@@ -29,12 +30,16 @@ dev_references = ["test-scenarios.md"]
 [plugin]
 name = "voithos-prosomoioseon-fysikis"
 schema = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
-description = "Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής."
+description = "Physics simulations, virtual labs and worksheets, in your language. Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής."
 keywords = ["physics", "education", "simulations", "virtual-labs"]
 display_name = "Βοηθός Προσομοιώσεων Φυσικής"
 short_description = "Προσομοιώσεις Φυσικής"
 long_description = "Οι παραπάνω προτάσεις είναι ενδεικτικά παραδείγματα. Μπορείτε να γράψετε τη δική σας ιδέα για προσομοίωση ή εικονικό πείραμα Φυσικής, αναφέροντας θέμα, τάξη και διδακτικούς στόχους. Ο βοηθός γνωρίζει την ύλη Γυμνασίου και Γενικού Λυκείου 2026-27 και σας καθοδηγεί στον σχεδιασμό, τη δημιουργία και τη βελτίωση της εφαρμογής."
 category = "Education"
+# Το χρώμα του εικονιδίου (assets/icon.svg).
+brand_color = "#2450A6"
+# Το αρχείο που ανεβάζει κανείς στο Claude. Ίδιο περιεχόμενο με το πακέτο claude-plugin.
+claude_file = "physics-helper.plugin"
 # Οι τρεις προτάσεις έναρξης (conversation starters). Είναι ενδεικτικές.
 default_prompts = [
   "Θέλω προσομοίωση για την άνωση, Β΄ Γυμνασίου.",

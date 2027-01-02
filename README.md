@@ -12,15 +12,17 @@
 
 **Για εκπαιδευτικούς:** η αρχική σελίδα **https://ioannis75.github.io/voithos-prosomoioseon-fysikis/** έχει τον βοηθό για κάθε LLM, σύντομες οδηγίες, τη φόρμα ανατροφοδότησης και την πινακοθήκη προσομοιώσεων.
 
-Για μόνιμη εγκατάσταση υπάρχουν πακέτα. Κατεβαίνουν από το τέλος της σελίδας, στο «Μόνιμη εγκατάσταση ή λήψη αρχείου»:
+Για μόνιμη εγκατάσταση υπάρχουν πακέτα. Κατεβαίνουν από το τέλος της σελίδας, στο «Την επόμενη φορά, μόνο /ph» και στο «Λήψη αρχείου και άλλοι τρόποι»:
 
 | Χρησιμοποιώ… | Κατεβάζω | Οδηγίες |
 |---|---|---|
 | Οποιοδήποτε chat AI (και δωρεάν) | `…-1.2.0.md` | [επικόλληση](platforms/universal-prompt/ODIGIES_EL.md) |
 | ChatGPT με «Upload Plugin» | `…-chatgpt-plugin.zip` | [plugin](platforms/chatgpt-plugin/README_EL.md) |
 | ChatGPT Custom GPT / Project | `…-custom-gpt.zip` | [GPT](platforms/custom-gpt/ODIGIES_EL.md) |
-| Gemini Gem | `…-gemini-gem.zip` | [Gem](platforms/gemini-gem/ODIGIES_EL.md) |
-| claude.ai, Claude Code, Codex, Copilot, Gemini CLI | `…-agent-skill.zip` | [skill](platforms/agent-skill/ODIGIES_EL.md) |
+| Claude | `physics-helper.plugin` | [plugin](platforms/claude-plugin/ODIGIES_EL.md), μετά γράφετε `/ph` |
+| Gemini | `…-gemini-skill.zip` | [skill](platforms/gemini-skill/ODIGIES_EL.md), μετά γράφετε `/ph` |
+| Gemini με σχολικό ή επαγγελματικό λογαριασμό | `…-gemini-gem.zip` | [Gem](platforms/gemini-gem/ODIGIES_EL.md) |
+| Claude Code, Codex, Copilot, Gemini CLI | `…-agent-skill.zip` | [skill](platforms/agent-skill/ODIGIES_EL.md) |
 | Τοπικό μοντέλο (Ollama κ.ά.) | `…-ollama.zip` | [τοπικά](platforms/ollama/ODIGIES_EL.md) |
 
 Τι λειτουργεί σε κάθε πλατφόρμα και τι έχει δοκιμαστεί: **[docs/PLATFORMS.md](docs/PLATFORMS.md)**.

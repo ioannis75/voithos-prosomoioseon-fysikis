@@ -1,7 +1,8 @@
 {
   "name": "voithos-prosomoioseon-fysikis",
+  "displayName": "Βοηθός Προσομοιώσεων Φυσικής",
   "version": "1.2.0",
-  "description": "Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
+  "description": "Physics simulations, virtual labs and worksheets, in your language. Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
   "author": {
     "name": "Αθανάσιος Βελέντζας, Ιωάννης Θεοδώνης, Νικόλαος Αλέξης"
   },
@@ -12,6 +13,7 @@
     "simulations",
     "virtual-labs"
   ],
-  "repository": "https://github.com/ioannis75/voithos-prosomoioseon-fysikis",
-  "homepage": "https://github.com/ioannis75/voithos-prosomoioseon-fysikis"
+  "icon": "./assets/icon.png",
+  "homepage": "https://ioannis75.github.io/voithos-prosomoioseon-fysikis/",
+  "repository": "https://github.com/ioannis75/voithos-prosomoioseon-fysikis"
 }

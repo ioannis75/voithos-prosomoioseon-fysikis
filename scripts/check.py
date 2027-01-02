@@ -182,8 +182,13 @@ def check_site(meta: dict) -> None:
     for missing in sorted(MAIN_LLMS - names):
         err(f"platforms/llms.toml: λείπει το κύριο LLM «{missing}» (main = true)")
     for l in llms:
-        if not l.get("option"):
-            err(f"platforms/llms.toml: το «{l['name']}» δεν έχει καμία [[llm.option]]")
+        reuse = l.get("reuse")
+        if not l.get("option") and not reuse:
+            err(f"platforms/llms.toml: το «{l['name']}» δεν έχει ούτε [llm.reuse] ούτε [[llm.option]]")
+        if l.get("main") and not reuse:
+            err(f"platforms/llms.toml: το κύριο LLM «{l['name']}» δεν έχει [llm.reuse] (πώς μένει μετά την πρώτη φορά)")
+        if reuse and reuse.get("file") not in build.PACKAGES:
+            err(f"platforms/llms.toml «{l['name']}/reuse»: άγνωστο file '{reuse.get('file')}'")
         for o in l.get("option", []):
             if o.get("package") not in build.PACKAGES:
                 err(f"platforms/llms.toml «{l['name']}/{o.get('label')}»: άγνωστο package '{o.get('package')}'")

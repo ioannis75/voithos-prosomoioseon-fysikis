@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "voithos-prosomoioseon-fysikis",
   "version": "1.2.0",
-  "description": "Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
+  "description": "Physics simulations, virtual labs and worksheets, in your language. Ελληνικός παιδαγωγικός βοηθός για τον σχεδιασμό, την παραγωγή και τον έλεγχο HTML προσομοιώσεων, εικονικών πειραμάτων και φύλλων εργασίας Φυσικής.",
   "keywords": [
     "physics",
     "education",
@@ -20,7 +20,10 @@
           "Θέλω προσομοίωση για την άνωση, Β΄ Γυμνασίου.",
           "Θέλω ένα εικονικό πείραμα για τον προσδιορισμό της επιτάχυνσης της βαρύτητας.",
           "Έχω συγκεκριμένες προδιαγραφές για μια προσομοίωση Φυσικής."
-        ]
+        ],
+        "brandColor": "#2450A6",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
       }
     }
   }

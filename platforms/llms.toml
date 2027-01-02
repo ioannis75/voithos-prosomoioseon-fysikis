@@ -1,23 +1,29 @@
-# «Για να μείνει μόνιμα» στην αρχική σελίδα: ο καλύτερος τρόπος για κάθε LLM.
-# Ο απλός τρόπος (ένα αρχείο στη συνομιλία) είναι ίδιος για όλα και γράφεται στο site/index.html.
-#   package = ένα από τα πακέτα του scripts/build.py (PACKAGES)
-#   steps   = 1–4 σύντομα βήματα
+# Πώς μένει ο βοηθός σε κάθε LLM. Η επικόλληση είναι ίδια για όλα και γράφεται στο site/index.html.
+#
+# [llm.reuse]: «Την επόμενη φορά γράψτε μόνο /ph» στην αρχική σελίδα.
+#   file  = ένα από τα πακέτα του scripts/build.py (PACKAGES)
+#   sign  = τι γράφει ο χρήστης στη συνομιλία
+#   once  = τι κάνει μία φορά, μετά τη λήψη του αρχείου
+#   every = τι κάνει κάθε φορά
+# [[llm.option]]: οι υπόλοιποι τρόποι, στο «Για προχωρημένους».
+#   package = ένα από τα πακέτα, steps = 1–4 σύντομα βήματα
+# Επιτρέπονται `κώδικας`, **έντονα** και [σύνδεσμος](https://…).
 
 [[llm]]
 name = "ChatGPT"
 main = true
 
-  [[llm.option]]
-  label = "Plugin, αν βλέπετε την επιλογή «Upload Plugin»"
-  package = "chatgpt-plugin"
-  steps = [
-    "Αφαιρέστε πρώτα τυχόν παλιότερη έκδοση του βοηθού.",
-    "Plugins → Upload Plugin → επιλέξτε το ZIP, χωρίς να το αποσυμπιέσετε.",
-    "Ανοίξτε νέα συνομιλία και γράψτε τι θέλετε.",
+  [llm.reuse]
+  file = "chatgpt-plugin"
+  sign = "@"
+  once = [
+    "**Plugins → Upload Plugin** και διαλέξτε το αρχείο. Αν έχετε παλιότερη έκδοση, αφαιρέστε την πρώτα.",
   ]
+  every = "Σε νέα συνομιλία γράψτε `@`, διαλέξτε **Βοηθός Προσομοιώσεων Φυσικής** και πείτε τι θέλετε."
+  note = "Εδώ το σύμβολο είναι @ και όχι /. Αν δεν βλέπετε «Upload Plugin», ο λογαριασμός σας δεν το έχει. Συνεχίστε με επικόλληση. Η νέα έκδοση δεν έχει δοκιμαστεί ακόμη εδώ."
 
   [[llm.option]]
-  label = "Αλλιώς: Project ή δικό σας GPT"
+  label = "Project ή δικό σας GPT"
   package = "custom-gpt"
   steps = [
     "Αποσυμπιέστε το ZIP.",
@@ -29,27 +35,39 @@ main = true
 name = "Claude"
 main = true
 
-  [[llm.option]]
-  label = "Skill"
-  package = "agent-skill"
-  steps = [
-    "Στις ρυθμίσεις ενεργοποιήστε την εκτέλεση κώδικα. Αφαιρέστε τυχόν παλιότερη έκδοση.",
-    "Στα Skills ανεβάστε το ZIP, χωρίς να το αποσυμπιέσετε.",
-    "Ανοίξτε νέα συνομιλία και γράψτε τι θέλετε.",
+  [llm.reuse]
+  file = "claude-plugin"
+  sign = "/ph"
+  once = [
+    "Από υπολογιστή ανοίξτε το [claude.ai/plugins](https://claude.ai/plugins).",
+    "**Add → Upload plugin** και διαλέξτε το αρχείο.",
   ]
+  every = "Σε νέα συνομιλία γράψτε `/ph`, διαλέξτε **physics-simulation-designer** και πείτε τι θέλετε."
+  note = "Το δοκιμάσαμε στις 2/1/2027. Στο κινητό τον βρίσκετε από το +, στα Plugins ή στα Skills. Αν δεν σας αφήνει να το ανεβάσετε, ενεργοποιήστε το Settings → Capabilities → Code execution and file creation."
 
 [[llm]]
 name = "Gemini"
 main = true
 
+  [llm.reuse]
+  file = "gemini-skill"
+  sign = "/ph"
+  once = [
+    "Από υπολογιστή ανοίξτε το [gemini.google.com](https://gemini.google.com/app): **Customize → Skills → Create → Upload**. Το Customize μπορεί να είναι μέσα στο More.",
+    "Διαλέξτε το αρχείο και πατήστε **Create**.",
+  ]
+  every = "Σε νέα συνομιλία γράψτε `/ph`, διαλέξτε **physics-simulation-designer** και πείτε τι θέλετε. Σε μερικούς λογαριασμούς το σύμβολο είναι `@`."
+  note = "Για προσωπικό λογαριασμό, από 18 ετών. Με σχολικό λογαριασμό συνεχίστε με επικόλληση. Ακολουθεί τις οδηγίες της Google, δεν το έχουμε δοκιμάσει ακόμη."
+
   [[llm.option]]
-  label = "Gem"
+  label = "Gem, μόνο για σχολικούς και επαγγελματικούς λογαριασμούς"
   package = "gemini-gem"
   steps = [
     "Αποσυμπιέστε το ZIP.",
     "Gems → New Gem. Επικολλήστε το instructions.txt στις οδηγίες και μην πατήσετε να τις ξαναγράψει το Gemini.",
     "Ανεβάστε στο Knowledge ό,τι έχει ο φάκελος knowledge.",
   ]
+  note = "Στους προσωπικούς λογαριασμούς τα Gems καταργήθηκαν στις 17/12/2026."
 
 [[llm]]
 name = "Τοπικό μοντέλο (Ollama, LM Studio, Jan)"

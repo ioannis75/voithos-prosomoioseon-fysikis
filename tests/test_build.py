@@ -135,8 +135,37 @@ class FrontPage(unittest.TestCase):
     def test_main_llms_listed(self):
         page = build.render_site(build.load_metadata())
         for name in ("ChatGPT", "Claude", "Gemini"):
-            self.assertIn(f"<summary>{name}</summary>", page)
             self.assertIn(f'data-llm="{name}"', page)
+            self.assertIn(f'data-ph="{name}"', page)
+
+    def test_skill_packages_have_the_shape_each_llm_asks(self):
+        """Claude: φάκελος του skill, ή plugin με .claude-plugin/ στη ρίζα. Gemini: SKILL.md στη ρίζα."""
+        meta = build.load_metadata()
+        self.assertIn("SKILL.md", build.pkg_gemini_skill(meta))
+        plugin = build.pkg_claude_plugin(meta)
+        manifest = json.loads(plugin[".claude-plugin/plugin.json"])
+        self.assertIn(manifest["icon"].removeprefix("./"), plugin)
+        self.assertIn(f'skills/{meta["skill"]["name"]}/SKILL.md', plugin)
+        # Γράφοντας /ph πρέπει να βρίσκεται.
+        self.assertTrue(meta["skill"]["name"].startswith("ph"))
+
+    def test_other_site_connects_every_tag(self):
+        """LLM hacker DIY: κάθε #ετικέτα έχει σελίδα και κάθε αρχείο που δίνει υπάρχει."""
+        import re
+        meta = build.load_metadata()
+        page, site = build.render_diy(meta), build.write_site(meta)
+        ids = re.findall(r'<section id="([^"]+)"', page)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(set(re.findall(r'href="#([^"]+)"', page)) - set(ids), set())
+        for link in set(re.findall(r'href="\.\./([^"]+)"', page)):
+            self.assertTrue((site / link).exists(), link)
+        self.assertNotRegex(page, r"@@[A-Z_]+@@|<!--@")
+        self.assertIn('href="diy/"', build.render_site(meta))
+
+    def test_self_check_reaches_every_text(self):
+        meta = build.load_metadata()
+        for text in (build.skill_body(meta), build.one_click_text(meta), build.universal_prompt(meta), build.custom_gpt_instructions(meta)):
+            self.assertIn("## Αυτοέλεγχος\n", text)
 
 
 class CanBeShared(unittest.TestCase):

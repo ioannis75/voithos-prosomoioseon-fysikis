@@ -35,12 +35,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)  # σταθερή ημερομηνία: ίδια είσοδος → ίδιο ZIP
 
+ICON = "assets/icon.png"
+"""512×512 PNG, από το assets/icon.svg. Η κάθετος «/» είναι το νήμα ενός εκκρεμούς."""
 KNOWLEDGE_PREFIX = (
-    "Στη Γνώση (Knowledge): quality-checklist.md, eidi-xrisis.md και yli.md, "
+    "Στη Γνώση (Knowledge): quality-checklist.md, eidi-xrisis.md, alli-xora.md και yli.md, "
     "που περιέχει όλα τα references/yli-….md.\n\n"
 )
 CUSTOM_GPT_PREFIX = (
-    "Στη Γνώση (Knowledge): quality-checklist.md, eidi-xrisis.md, yli.md (όλα τα references/yli-….md) "
+    "Στη Γνώση (Knowledge): quality-checklist.md, eidi-xrisis.md, alli-xora.md, yli.md (όλα τα references/yli-….md) "
     "και grafimata-elegxos.md. Πριν γράψεις κώδικα διάβασε το grafimata-elegxos.md· ισχύει όπως οι οδηγίες.\n\n"
 )
 
@@ -149,6 +151,9 @@ def manifests(meta: dict) -> dict[str, str]:
         "longDescription": p["long_description"],
         "category": p["category"],
         "defaultPrompt": p["default_prompts"],
+        "brandColor": p["brand_color"],
+        "composerIcon": f"./{ICON}",
+        "logo": f"./{ICON}",
     }
     root_plugin = {
         "$schema": p["schema"],
@@ -170,15 +175,17 @@ def manifests(meta: dict) -> dict[str, str]:
     authors = ", ".join(meta["project"]["authors"])
     claude_plugin = {
         "name": p["name"],
+        "displayName": p["display_name"],
         "version": v,
         "description": p["description"],
         "author": {"name": authors},
         "license": f'{meta["project"]["license_content"]} AND {meta["project"]["license_code"]}',
         "keywords": p["keywords"],
+        "icon": f"./{ICON}",
+        "homepage": meta["project"]["site_url"],
     }
     if meta["project"]["repository"]:
         claude_plugin["repository"] = meta["project"]["repository"]
-        claude_plugin["homepage"] = meta["project"]["repository"]
     marketplace = {
         "name": p["name"],
         "owner": {"name": authors},
@@ -198,6 +205,10 @@ def manifests(meta: dict) -> dict[str, str]:
 Files = dict[str, bytes]
 
 
+def icon_file() -> Files:
+    return {ICON: (ROOT / ICON).read_bytes()}
+
+
 def pkg_chatgpt_plugin(meta: dict) -> Files:
     """Ίδια διάταξη με το ZIP της πιλοτικής."""
     m = manifests(meta)
@@ -205,15 +216,36 @@ def pkg_chatgpt_plugin(meta: dict) -> Files:
         "plugin.json": m["plugin.json"].encode(),
         ".codex-plugin/plugin.json": m[".codex-plugin/plugin.json"].encode(),
         "README_EL.md": guide("chatgpt-plugin"),
+        **icon_file(),
+        **plugin_skill(meta),
     }
-    for f in skill_files(meta):
-        files[f"skills/{f.relative_to(ROOT / 'skills').as_posix()}"] = f.read_bytes()
     return files
+
+
+def plugin_skill(meta: dict) -> Files:
+    return {f"skills/{n}": data for n, data in pkg_agent_skill(meta).items()}
+
+
+def pkg_claude_plugin(meta: dict) -> Files:
+    """Το skill μαζί με όνομα και εικονίδιο. Το plugin.json στη .claude-plugin/ της ρίζας του ZIP."""
+    return {
+        ".claude-plugin/plugin.json": manifests(meta)[".claude-plugin/plugin.json"].encode(),
+        "README.md": read_text(ROOT / "platforms/claude-plugin/README.md").encode(),
+        "LICENSE": (ROOT / "LICENSE").read_bytes(),
+        **icon_file(),
+        **plugin_skill(meta),
+    }
 
 
 def pkg_agent_skill(meta: dict) -> Files:
     """Μόνο ο φάκελος του skill στη ρίζα του ZIP (απαίτηση του ανεβάσματος skill)."""
     return {f.relative_to(ROOT / "skills").as_posix(): f.read_bytes() for f in skill_files(meta)}
+
+
+def pkg_gemini_skill(meta: dict) -> Files:
+    """Το ίδιο skill με το SKILL.md στη ρίζα του ZIP (support.google.com/gemini/answer/18977944)."""
+    folder = skill_dir(meta)
+    return {f.relative_to(folder).as_posix(): f.read_bytes() for f in skill_files(meta)}
 
 
 def instructions_with_knowledge(meta: dict) -> str:
@@ -306,6 +338,8 @@ def pkg_ollama(meta: dict) -> Files:
 PACKAGES = {
     "chatgpt-plugin": pkg_chatgpt_plugin,
     "agent-skill": pkg_agent_skill,
+    "claude-plugin": pkg_claude_plugin,
+    "gemini-skill": pkg_gemini_skill,
     "custom-gpt": pkg_custom_gpt,
     "gemini-gem": pkg_gemini_gem,
     "universal-prompt": pkg_universal_prompt,
@@ -322,6 +356,12 @@ def zip_bytes(files: Files) -> bytes:
             info.compress_type = zipfile.ZIP_DEFLATED
             zf.writestr(info, files[name])
     return buf.getvalue()
+
+
+def reuse_file(meta: dict, channel: str) -> str:
+    """Όνομα λήψης για το «Την επόμενη φορά, μόνο /ph». Για το Claude με κατάληξη .plugin:
+    ο Safari αποσυμπιέζει μόνος του τα .zip."""
+    return meta["plugin"]["claude_file"] if channel == "claude-plugin" else package_name(meta, channel)
 
 
 def package_name(meta: dict, channel: str) -> str:
@@ -351,6 +391,9 @@ def write_dist(meta: dict) -> list[Path]:
         out = dist / package_name(meta, channel)
         out.write_bytes(zip_bytes(builder(meta)))
         written.append(out)
+    plugin = dist / reuse_file(meta, "claude-plugin")
+    plugin.write_bytes(zip_bytes(pkg_claude_plugin(meta)))
+    written.append(plugin)
     # Το γενικό prompt και σκέτο, για άμεση λήψη και επικόλληση.
     flat = dist / prompt_file_name(meta)
     flat.write_text(universal_prompt(meta), encoding="utf-8", newline="\n")
@@ -379,15 +422,38 @@ def load_gallery(include_hidden: bool = False) -> list[dict]:
 
 
 def inline_md(text: str) -> str:
-    """Ασφαλές HTML από κείμενο με `κώδικα`."""
+    """Ασφαλές HTML από κείμενο με `κώδικα`, **έντονα** και [σύνδεσμο](https://…)."""
     parts = html.escape(text).split("`")
-    return "".join(f"<code>{p}</code>" if i % 2 else p for i, p in enumerate(parts))
+    out = "".join(f"<code>{p}</code>" if i % 2 else p for i, p in enumerate(parts))
+    out = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", out)
+    return re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', out)
+
+
+def render_reuse(meta: dict) -> str:
+    """«Την επόμενη φορά γράψτε μόνο /ph»: μία φορά και μετά κάθε φορά, ανά LLM."""
+    out = []
+    for llm in load_llms():
+        r = llm.get("reuse")
+        if not r:
+            continue
+        once = [f'Κατεβάστε <a href="downloads/{reuse_file(meta, r["file"])}" download>το αρχείο του βοηθού</a>. Μην το ανοίξετε.',
+                *map(inline_md, r["once"])]
+        out.append(
+            f'<details data-ph="{html.escape(llm["name"])}" data-sign="{html.escape(r["sign"])}">'
+            f'<summary>{html.escape(llm["name"])}: γράφετε <code>{html.escape(r["sign"])}</code></summary>'
+            f'<h3>Μία φορά</h3><ol>{"".join(f"<li>{s}</li>" for s in once)}</ol>'
+            f'<h3>Κάθε φορά</h3><p>{inline_md(r["every"])}</p>'
+            f'<p class="muted">{inline_md(r["note"])}</p></details>'
+        )
+    return "\n".join(out)
 
 
 def render_llm_list(meta: dict) -> str:
-    """Ένα <details> ανά LLM: ο ένας τρόπος που προτείνουμε για μόνιμη εγκατάσταση."""
+    """Ένα <details> ανά LLM με τους υπόλοιπους τρόπους εγκατάστασης."""
     out = []
     for llm in load_llms():
+        if not llm.get("option"):
+            continue
         body = []
         for opt in llm["option"]:
             steps = "".join(f"<li>{inline_md(s)}</li>" for s in opt["steps"])
@@ -515,9 +581,12 @@ def render_site(meta: dict) -> str:
     page = read_text(ROOT / "site" / "index.html")
     replacements = {
         "<!--@HEAD-->": f"<title>{html.escape(SITE_TITLE)}</title>\n"
+                        '<link rel="icon" href="icon.svg" type="image/svg+xml">\n'
+                        '<link rel="apple-touch-icon" href="icon-180.png">\n'
                         + head_tags(meta, SITE_TITLE, SITE_DESCRIPTION, page_url(meta), "share.png"),
         "<!--@DEMO-->": read_text(ROOT / "site" / "paste-demo.html").strip(),
         "<!--@LLM_LIST-->": render_llm_list(meta),
+        "<!--@REUSE-->": render_reuse(meta),
         **{f"<!--@EX:{use}-->": render_examples(use) for use in USES},
         "<!--@TIPS-->": render_tips("KALYTERO.md"),
         "<!--@PHOTO-->": render_tips("FOTOGRAFIA.md"),
@@ -528,6 +597,50 @@ def render_site(meta: dict) -> str:
         "@@CONTACTS@@": render_contacts(meta),
     }
     for key, value in replacements.items():
+        page = page.replace(key, value)
+    return page
+
+
+def render_diy(meta: dict) -> str:
+    """Η «άλλη σελίδα» (site/diy/): κάθε ετικέτα μαζεύει μόνη της ό,τι την έχει, όπως τα hashtags."""
+    things = tomllib.loads(read_text(ROOT / "site/diy/list.toml"))["thing"]
+    page = read_text(ROOT / "site/diy/index.html")
+    own = set(re.findall(r'<section id="([^"]+)"', page))
+    a = lambda tag: f'<a href="#{tag}">#{tag}</a>'
+    tags_of = lambda t: [t["tag"], *t["tags"]]
+    for t in things:
+        for tag in tags_of(t):
+            if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", tag) or tag in {"ph", "make", "home"}:
+                raise ValueError(f"site/diy/list.toml: μη έγκυρη ετικέτα «{tag}»")
+        if t.get("demo") and not (ROOT / "gallery" / t["demo"] / "index.html").exists():
+            raise ValueError(f'site/diy/list.toml: δεν υπάρχει gallery/{t["demo"]}/index.html')
+
+    def row(t: dict) -> str:
+        href = t.get("href") or f'../gallery/{t["demo"]}/index.html'
+        return (f'<li>{html.escape(t["line"], quote=False)} <span class="in"><a href="{html.escape(href, quote=True)}">'
+                f'{html.escape(t.get("label", "see it"))}</a></span><br>{" ".join(map(a, tags_of(t)))}</li>')
+
+    order = list(dict.fromkeys(tag for t in things for tag in tags_of(t)))
+    pages = []
+    for tag in order:
+        if tag in own:
+            continue
+        with_it = [t for t in things if tag in tags_of(t)]
+        near = [x for x in dict.fromkeys(x for t in with_it for x in tags_of(t)) if x != tag]
+        pages.append(f'<section id="{tag}">\n<h2>#{tag}</h2>\n<ul>{"".join(map(row, with_it))}</ul>\n'
+                     f'<p>make your own, in your AI:</p>\n<p class="cmd"><code>/ph #{tag}</code></p>\n<p><small>First time? <a href="#ph">Add /ph</a>.</small></p>\n'
+                     f'<p>goes with {" ".join(map(a, near))}</p>\n<p><a href="#">everything</a></p>\n</section>')
+    count = lambda tag: sum(tag in tags_of(t) for t in things)
+    for key, value in {
+        "<!--@THINGS-->": "\n".join(map(row, things)),
+        "<!--@TAGS-->": " ".join(f'<span class="in">{a(t)}{f" {count(t)}" if count(t) > 1 else ""}</span>' for t in order),
+        "<!--@PH_TAGS-->": " ".join(f'<span class="in">{a(t)}</span>' for t in order),
+        "<!--@TAG_PAGES-->": "\n\n".join(pages),
+        "@@CLAUDE_FILE@@": reuse_file(meta, "claude-plugin"),
+        "@@GEMINI_FILE@@": reuse_file(meta, "gemini-skill"),
+        "@@CHATGPT_FILE@@": reuse_file(meta, "chatgpt-plugin"),
+        "@@REPO@@": meta["project"]["repository"],
+    }.items():
         page = page.replace(key, value)
     return page
 
@@ -543,9 +656,14 @@ def write_site(meta: dict) -> Path:
         "window.VOITHOS = " + json.dumps(one_click_text(meta), ensure_ascii=False) + ";\n", encoding="utf-8", newline="\n")
     shutil.copytree(ROOT / "site" / "fonts", site / "fonts")
     shutil.copy2(ROOT / "site" / "share.png", site / "share.png")
+    shutil.copy2(ROOT / "assets/icon.svg", site / "icon.svg")
+    shutil.copy2(ROOT / "site/icon-180.png", site / "icon-180.png")
     (site / "sitemap.xml").write_text(render_sitemap(meta), encoding="utf-8", newline="\n")
     for channel, builder in PACKAGES.items():
         (site / "downloads" / package_name(meta, channel)).write_bytes(zip_bytes(builder(meta)))
+    (site / "downloads" / reuse_file(meta, "claude-plugin")).write_bytes(zip_bytes(pkg_claude_plugin(meta)))
+    (site / "diy").mkdir()
+    (site / "diy/index.html").write_text(render_diy(meta), encoding="utf-8", newline="\n")
     (site / "downloads" / prompt_file_name(meta)).write_text(universal_prompt(meta), encoding="utf-8", newline="\n")
     for item in load_gallery():
         src = ROOT / "gallery" / item["slug"]

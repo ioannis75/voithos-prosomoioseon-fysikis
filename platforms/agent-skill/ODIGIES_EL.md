@@ -4,7 +4,7 @@
 
 | Πλατφόρμα | Πού μπαίνει |
 |---|---|
-| claude.ai / Claude Desktop | Ρυθμίσεις → Capabilities: ενεργή η εκτέλεση κώδικα. Μετά Customize → Skills → ανέβασμα του ZIP όπως είναι |
+| claude.ai / Claude Desktop | Από υπολογιστή claude.ai/plugins → Add → Upload plugin → το ZIP όπως είναι. Αν δεν σας αφήνει: Settings → Capabilities → Code execution and file creation |
 | Claude Code | `~/.claude/skills/physics-simulation-designer/` ή `.claude/skills/…` στο project |
 | OpenAI Codex CLI | `~/.codex/skills/physics-simulation-designer/` ή `.agents/skills/…` |
 | GitHub Copilot (VS Code / CLI) | `.github/skills/physics-simulation-designer/` στο αποθετήριο |

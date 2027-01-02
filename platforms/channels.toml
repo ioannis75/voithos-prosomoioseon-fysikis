@@ -21,6 +21,18 @@ package = "agent-skill"
 status = "untested"
 evidence = ""
 
+[channels.claude-plugin]
+title = "Claude: plugin με εικονίδιο"
+package = "claude-plugin"
+status = "untested"
+evidence = "Ανέβηκε και εμφανίζεται με /ph σε λογαριασμό Team στις 2/1/2027. Τα σενάρια αποδοχής δεν έχουν τρέξει."
+
+[channels.gemini-skill]
+title = "Gemini: skill (προσωπικός λογαριασμός, 18+)"
+package = "gemini-skill"
+status = "untested"
+evidence = ""
+
 [channels.custom-gpt]
 title = "ChatGPT — Custom GPT ή Project"
 package = "custom-gpt"
@@ -32,7 +44,7 @@ limit_checked = "2026-11-24"
 limit_source = "Μήνυμα σφάλματος του GPT Builder και community.openai.com"
 
 [channels.gemini-gem]
-title = "Gemini — Gem"
+title = "Gemini: Gem (μόνο σχολικοί και επαγγελματικοί λογαριασμοί, έως τον Ιούνιο του 2027)"
 package = "gemini-gem"
 status = "untested"
 evidence = ""
