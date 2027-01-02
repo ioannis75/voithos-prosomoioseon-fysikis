@@ -223,6 +223,14 @@ class FrontPage(unittest.TestCase):
                 self.assertEqual(note in page, bool(url))
                 self.assertNotIn("@COUNTER", page)
 
+    def test_qr_opens_the_page_it_is_on(self):
+        import copy
+        for suffix in ("", "preview/"):
+            meta = copy.deepcopy(build.load_metadata())
+            meta["project"]["site_url"] += suffix
+            svg = (build.write_site(meta) / "qr.svg").read_text(encoding="utf-8")
+            self.assertIn(f'<title>{meta["project"]["site_url"]}</title>', svg)
+
     def test_second_calculation_only_when_asked(self):
         """Ο αυτόματος αυτοέλεγχος βγήκε, γιατί καθυστερούσε την παράδοση."""
         meta = build.load_metadata()

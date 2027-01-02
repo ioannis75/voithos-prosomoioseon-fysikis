@@ -728,6 +728,8 @@ def write_site(meta: dict) -> Path:
     shutil.copy2(ROOT / "site" / "share.png", site / "share.png")
     shutil.copy2(ROOT / "assets/icon.svg", site / "icon.svg")
     shutil.copy2(ROOT / "site/icon-180.png", site / "icon-180.png")
+    # Ένα QR για κάθε διεύθυνση, φτιαγμένο μία φορά (διόρθωση λαθών M). Το <title> του γράφει πού οδηγεί.
+    shutil.copy2(ROOT / "site" / ("qr.svg" if is_main_site(meta) else "qr-preview.svg"), site / "qr.svg")
     (site / "sitemap.xml").write_text(render_sitemap(meta), encoding="utf-8", newline="\n")
     for channel, builder in PACKAGES.items():
         (site / "downloads" / package_name(meta, channel)).write_bytes(zip_bytes(builder(meta)))
