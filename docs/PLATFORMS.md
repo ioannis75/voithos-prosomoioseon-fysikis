@@ -12,7 +12,7 @@
 | ChatGPT: Custom GPT ή Project | `…-custom-gpt.zip` | Η δημιουργία GPT ήταν για πληρωμένα πλάνα⁽¹⁾ | Αδοκίμαστο |
 | Gemini: skill, σε προσωπικό λογαριασμό από 18 ετών | `…-gemini-skill.zip` | Η Google δεν αναφέρει συνδρομή⁽²⁾ | Αδοκίμαστο |
 | Gemini: Gem, μόνο σε σχολικό ή επαγγελματικό λογαριασμό | `…-gemini-gem.zip` | Ανάλογα με τον οργανισμό⁽²⁾ | Αδοκίμαστο |
-| claude.ai / Claude Desktop | `physics-simulation-assistant.skill` | Όχι⁽³⁾ | Αδοκίμαστο. Ως plugin, με το προηγούμενο όνομα, ανέβηκε στις 2/1/2027 |
+| claude.ai / Claude Desktop | `physics-simulation-assistant.skill` | Όχι⁽³⁾ | Ανέβηκε και εμφανίζεται (2/1/2027, λογαριασμός Team). Τα σενάρια δεν έχουν τρέξει |
 | Claude Code, Codex CLI, GitHub Copilot, Gemini CLI | `…-agent-skill.zip` ή απευθείας το αποθετήριο | Ανάλογα με το εργαλείο | Αδοκίμαστο |
 | Τοπικό μοντέλο (Ollama, Open WebUI, LM Studio, Jan) | `…-ollama.zip` | Όχι | Αδοκίμαστο |
 

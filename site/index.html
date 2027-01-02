@@ -32,7 +32,8 @@ summary{cursor:pointer;font-weight:650;padding:12px 0}
 .gal li{margin:0}.gal a{font-weight:650}.gal span a{font-weight:400}
 .gal img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid #dde4ea;border-radius:8px;margin-bottom:8px}
 .gal span{display:block;line-height:1.45}
-#st:empty{display:none}
+#st:empty,#got:empty{display:none}
+.get{margin:24px 0 0}.get+.llms{margin-top:10px}
 .ph{display:flex;align-items:center;gap:12px}.ph img{flex:none;border-radius:10px}
 .slash{max-width:430px;margin:18px 0 20px;font-size:17px;line-height:1.3}
 .slash span{display:block}
@@ -48,8 +49,6 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
 <hgroup><h1 lang="en">@@NAME@@</h1><p>@@SUBTITLE@@</p></hgroup>
 <p>Για καθηγητές Φυσικής της μέσης εκπαίδευσης και για συναδέλφους στο πανεπιστήμιο. Φτιάχνετε εικονικά εργαστήρια και προσομοιώσεις για το μάθημά σας, με το ChatGPT, το Claude ή το Gemini. Χωρίς εγκατάσταση και χωρίς προγραμματισμό.</p>
 
-<p class="muted" lang="en"><a href="diy/#ph">In English, for any country</a></p>
-
 <p id="again" class="say" hidden></p>
 <p class="llms">
 <a class="btn" data-llm="ChatGPT" data-count="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
@@ -64,16 +63,18 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
 <li><b>Επικόλληση και Enter.</b> Ctrl+V, σε Mac ⌘V, σε κινητό παρατεταμένο πάτημα.</li>
 <li><b>Πείτε του τι θέλετε.</b> Θα σας κάνει λίγες ερωτήσεις, θα φτιάξει μια πρώτη έκδοση και θα τη διορθώσετε μαζί. Έχει οδηγία να ελέγχει πρώτα μόνος του τρεις τιμές και να σας τις δείχνει.</li>
 <li><b>Πείτε μας πώς πήγε.</b> Σε μια <a data-count="φόρμα" href="@@FORM@@" target="_blank" rel="noopener">ανώνυμη φόρμα</a>, περίπου 3 λεπτά.</li>
-<li><b>Την επόμενη φορά, χωρίς επικόλληση.</b> Τον προσθέτετε μία φορά στο AI σας και μένει εκεί. <a href="#ph">Δείτε πώς</a>.</li>
+<li><b>Την επόμενη φορά, χωρίς επικόλληση.</b> <a href="#ph">Κατεβάστε την τελευταία έκδοση</a> και προσθέστε την μία φορά στο AI σας.</li>
 </ol>
 
 <h2 id="ph" class="ph"><img src="icon.svg" width="44" height="44" alt="">Την επόμενη φορά, χωρίς επικόλληση</h2>
 <p>Με επικόλληση ο βοηθός υπάρχει σε μία συνομιλία. Αν τον προσθέσετε <b>μία φορά</b> στο AI σας, μένει εκεί. Σε κάθε νέα συνομιλία γράφετε <code>/@@SKILL@@</code>. Αρκούν τα πρώτα γράμματα, εμφανίζεται και τον διαλέγετε.</p>
 <p class="slash" role="img" aria-label="Στο πλαίσιο της συνομιλίας είναι γραμμένο /ph και από πάνω εμφανίζεται η επιλογή @@SKILL@@."><span class="menu"><b>@@SKILL@@</b></span><span class="typed">/ph</span></p>
+<p class="get"><b>Κατεβάστε την τελευταία έκδοση, @@VERSION@@:</b></p>
+<p class="llms"><!--@GET--></p>
+<p id="got" class="muted" role="status"></p>
 <!--@REUSE-->
 <p class="muted">Όταν βγει νεότερη έκδοση, σας το λέει αυτή η σελίδα, και ο ίδιος ο βοηθός αν το AI σας ανοίγει σελίδες. Με επικόλληση παίρνετε πάντα την τελευταία.</p>
 <p class="muted">Σε άλλο AI, ή αν κάτι δεν το βρίσκετε, η επικόλληση δουλεύει πάντα. Τα ονόματα των μενού είναι από την αγγλική έκδοση και αλλάζουν. Γράψτε μας αν κολλήσετε.</p>
-<p><a href="diy/">Κι άλλα skills και LLM hacks</a> <span class="muted">στην άλλη σελίδα του Ι. Θεοδώνη, στα αγγλικά</span></p>
 
 <h2>Τι μπορείτε να φτιάξετε</h2>
 
@@ -135,9 +136,13 @@ footer{margin-top:64px;padding-top:20px;padding-bottom:48px;border-top:1px solid
   // Και ποια έκδοση κατέβασε για κάθε AI. Μέσα στο ίδιο το AI η σελίδα δεν μπορεί να κοιτάξει.
   const LATEST = "@@VERSION@@", older = v => v.localeCompare(LATEST, undefined, { numeric: true }) < 0;
   let took = {}; try { took = JSON.parse(localStorage.getItem("voithos-ekdosi")) || {}; } catch {}
-  document.querySelectorAll("[data-ph] a[download]").forEach(a => a.addEventListener("click", () => {
-    took[a.closest("[data-ph]").dataset.ph] = LATEST;
-    try { localStorage.setItem("voithos-ekdosi", JSON.stringify(took)); } catch {}
+  const keep = n => { took[n] = LATEST; try { localStorage.setItem("voithos-ekdosi", JSON.stringify(took)); } catch {} };
+  document.querySelectorAll("[data-ph] a[download]").forEach(a => a.addEventListener("click", () => keep(a.closest("[data-ph]").dataset.ph)));
+  document.querySelectorAll("[data-get]").forEach(a => a.addEventListener("click", () => {
+    const n = a.dataset.get;
+    keep(n); remember(n);
+    document.querySelectorAll("details[data-ph]").forEach(d => { d.open = d === steps(n); });
+    document.getElementById("got").textContent = `Κατεβαίνει το αρχείο για το ${n}. Μην το ανοίξετε, τα βήματα είναι από κάτω.`;
   }));
   const newer = n => `Για το ${n} έχετε κατεβάσει την ${took[n]}. Βγήκε νεότερη, η ${LATEST}. `;
   let last = ""; try { last = localStorage.getItem("voithos-ai") || ""; } catch {}

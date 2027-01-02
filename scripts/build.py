@@ -466,6 +466,13 @@ def render_reuse(meta: dict) -> str:
     return "\n".join(out)
 
 
+def render_get(meta: dict, root: str = "", css: str = "btn") -> str:
+    """Ένα κουμπί λήψης ανά AI, πάντα με την τελευταία έκδοση."""
+    return "\n".join(
+        f'<a class="{css}" data-get="{html.escape(l["name"])}" data-count="/ph" href="{root}downloads/{reuse_file(meta, l["reuse"]["file"])}" download>{html.escape(l["name"])}</a>'
+        for l in load_llms() if l.get("reuse"))
+
+
 def render_llm_list(meta: dict) -> str:
     """Ένα <details> ανά LLM με τους υπόλοιπους τρόπους εγκατάστασης."""
     out = []
@@ -622,6 +629,7 @@ def render_site(meta: dict) -> str:
         "<!--@DEMO-->": read_text(ROOT / "site" / "paste-demo.html").strip(),
         "<!--@LLM_LIST-->": render_llm_list(meta),
         "<!--@REUSE-->": render_reuse(meta),
+        "<!--@GET-->": render_get(meta),
         **{f"<!--@EX:{use}-->": render_examples(use) for use in USES},
         "<!--@TIPS-->": render_tips("KALYTERO.md"),
         "<!--@PHOTO-->": render_tips("FOTOGRAFIA.md"),
@@ -693,12 +701,13 @@ def render_version(meta: dict) -> str:
 <meta name="robots" content="noindex">
 <title>{title}</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<style>body{{max-width:640px;margin:0 auto;padding:40px 20px;font:18px/1.6 system-ui,sans-serif;color:#1b2a41;background:#fff}}h1{{font-size:28px;line-height:1.2}}a{{color:#2450a6}}</style>
+<style>body{{max-width:640px;margin:0 auto;padding:40px 20px;font:18px/1.6 system-ui,sans-serif;color:#1b2a41;background:#fff}}h1{{font-size:28px;line-height:1.2}}a{{color:#2450a6}}.b{{display:inline-block;margin:0 10px 10px 0;padding:10px 18px;border-radius:8px;background:#2450a6;color:#fff;font-weight:650;text-decoration:none}}</style>
 </head>
 <body>
 <h1>{title}</h1>
-<p>Αυτή είναι η τελευταία έκδοση. <a href="../#ph">Πώς ενημερώνετε τον δικό σας</a> · <a href="{meta["project"]["repository"]}/blob/main/CHANGELOG.md">Τι άλλαξε</a></p>
-<p lang="en">This is the latest version. <a href="../diy/#ph">How to update yours</a></p>
+<p>Αυτή είναι η τελευταία έκδοση. Κατεβάστε την για το AI σας:<br><span lang="en">This is the latest version. Download it for your AI:</span></p>
+<p>{render_get(meta, "../", "b")}</p>
+<p><a href="../#ph">Τα βήματα</a> · <a href="{meta["project"]["repository"]}/blob/main/CHANGELOG.md">Τι άλλαξε</a></p>
 </body>
 </html>
 """

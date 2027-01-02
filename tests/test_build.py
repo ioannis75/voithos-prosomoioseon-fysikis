@@ -137,6 +137,7 @@ class FrontPage(unittest.TestCase):
         for name in ("ChatGPT", "Claude", "Gemini"):
             self.assertIn(f'data-llm="{name}"', page)
             self.assertIn(f'data-ph="{name}"', page)
+            self.assertIn(f'data-get="{name}"', page)
 
     def test_skill_packages_have_the_shape_each_llm_asks(self):
         """Claude: ένας φάκελος με το όνομα του skill, ή plugin με .claude-plugin/ στη ρίζα. Gemini: SKILL.md στη ρίζα."""
@@ -205,7 +206,9 @@ class FrontPage(unittest.TestCase):
         for link in set(re.findall(r'href="\.\./([^"]+)"', page)):
             self.assertTrue((site / link).exists(), link)
         self.assertNotRegex(page, r"@@[A-Z_]+@@|<!--@")
-        self.assertIn('href="diy/"', build.render_site(meta))
+        # Η ελληνική σελίδα δεν την αναφέρει.
+        for text in (build.render_site(meta), build.render_version(meta)):
+            self.assertNotRegex(text, r"(?i)diy|hack")
 
     def test_counter_only_when_it_has_an_address_and_then_the_page_says_so(self):
         import copy
