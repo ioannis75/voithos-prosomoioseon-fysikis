@@ -170,6 +170,9 @@ class FrontPage(unittest.TestCase):
             if any(n.endswith("SKILL.md") for n in files):
                 for author in meta["project"]["authors"]:
                     self.assertIn(author, texts[channel], channel)
+        # Μία μόνο φορά, στα βήματα του Claude: τι κάνει όποιος βλέπει και το παλιό όνομα δίπλα στο νέο.
+        self.assertEqual(texts["σελίδα"].count("physics-simulation-designer"), 1)
+        texts["σελίδα"] = texts["σελίδα"].replace("physics-simulation-designer", "")
         for where, text in texts.items():
             with self.subTest(where=where):
                 self.assertIn(title, text)

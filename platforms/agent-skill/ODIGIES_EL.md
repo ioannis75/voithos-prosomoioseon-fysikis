@@ -6,7 +6,7 @@
 
 | Πλατφόρμα | Πού μπαίνει |
 |---|---|
-| claude.ai / Claude Desktop | Από υπολογιστή claude.ai/plugins → Add → Upload plugin → το `physics-simulation-assistant.skill` ή το ZIP, όπως είναι. Μετά γράφετε `/physics-simulation-assistant` σε νέα συνομιλία. Αν δεν σας αφήνει: Settings → Capabilities → Code execution and file creation |
+| claude.ai / Claude Desktop | Από υπολογιστή claude.ai/plugins → Add → Upload plugin → το `physics-simulation-assistant.skill` ή το ZIP, όπως είναι. Μετά γράφετε `/physics-simulation-assistant` σε νέα συνομιλία. Αν βλέπετε και το παλιό `physics-simulation-designer`, αφαιρέστε το από τα Plugins. Αν δεν σας αφήνει: Settings → Capabilities → Code execution and file creation |
 | Claude Code | `~/.claude/skills/physics-simulation-assistant/` ή `.claude/skills/…` στο project |
 | OpenAI Codex CLI | `~/.codex/skills/physics-simulation-assistant/` ή `.agents/skills/…` |
 | GitHub Copilot (VS Code / CLI) | `.github/skills/physics-simulation-assistant/` στο αποθετήριο |
